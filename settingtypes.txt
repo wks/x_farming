@@ -1,0 +1,15 @@
+# Deduplication mode for items and blocks shared between x_farming and base games (minetest_game, voxelibre, mineclonia).
+# - both: (Default) Keep all x_farming and base game items registered separately with reciprocal crafting.
+# - game: Intelligently fallback to base game items/blocks (replaces x_farming duplicates with game equivalents).
+# - x_farming: Prefer x_farming items/blocks (aliases game items to x_farming equivalents).
+x_farming_deduplication_mode (Deduplication mode) enum both both,game,x_farming
+
+# Granular category overrides (take effect when master mode is 'game' or 'x_farming')
+x_farming_dedup_crops (Deduplicate common crops: carrot, potato, beetroot) bool true
+x_farming_dedup_cotton (Deduplicate cotton and string) bool true
+x_farming_dedup_pillows (Deduplicate pillows with wool) bool false
+x_farming_dedup_cactus (Deduplicate cactus blocks) bool false
+x_farming_dedup_food (Deduplicate common foods: bread, flour, cookie, pumpkin pie) bool true
+
+# Subsystems
+x_farming_enable_ice_fishing (Enable Ice Fishing subsystem) bool true

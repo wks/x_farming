@@ -1,5 +1,5 @@
 --[[
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -12,7 +12,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 core.register_alias('default:water_source', 'mcl_core:water_source')
@@ -103,7 +103,8 @@ core.register_alias('default:sand', 'mcl_core:sand')
 core.register_alias('default:gravel', 'mcl_core:gravel')
 core.register_alias('default:stone_with_coal', 'mcl_core:stone_with_coal')
 core.register_alias('default:stone_with_iron', 'mcl_core:stone_with_iron')
-core.register_alias('default:stone_with_tin', 'mcl_core:stone_with_copper')
+core.register_alias('default:stone_with_copper', 'mcl_copper:stone_with_copper')
+core.register_alias('default:stone_with_tin', 'mcl_copper:stone_with_copper')
 core.register_alias('default:stone_with_gold', 'mcl_core:stone_with_gold')
 core.register_alias('default:stone_with_mese', 'mcl_core:stone_with_redstone')
 core.register_alias('default:stone_with_diamond', 'mcl_core:stone_with_diamond')
@@ -151,18 +152,18 @@ core.register_alias('doors:hidden', 'air')
 
 -- Dye
 core.register_alias('dye:brown', 'mcl_dye:brown')
-core.register_alias('dye:black', 'mcl:dye:black')
-core.register_alias('dye:blue', 'mcl:dye:blue')
-core.register_alias('dye:cyan', 'mcl:dye:cyan')
-core.register_alias('dye:dark_grey', 'mcl:dye:dark_grey')
-core.register_alias('dye:grey', 'mcl:dye:grey')
-core.register_alias('dye:dark_green', 'mcl:dye:dark_green')
-core.register_alias('dye:green', 'mcl:dye:green')
-core.register_alias('dye:magenta', 'mcl:dye:magenta')
-core.register_alias('dye:orange', 'mcl:dye:orange')
-core.register_alias('dye:pink', 'mcl:dye:pink')
-core.register_alias('dye:violet', 'mcl:dye:violet')
-core.register_alias('dye:red', 'mcl:dye:red')
-core.register_alias('dye:white', 'mcl:dye:white')
-core.register_alias('dye:yellow', 'mcl:dye:yellow')
+core.register_alias('dye:black', 'mcl_dye:black')
+core.register_alias('dye:blue', 'mcl_dye:blue')
+core.register_alias('dye:cyan', 'mcl_dye:cyan')
+core.register_alias('dye:dark_grey', 'mcl_dye:dark_grey')
+core.register_alias('dye:grey', 'mcl_dye:grey')
+core.register_alias('dye:dark_green', 'mcl_dye:dark_green')
+core.register_alias('dye:green', 'mcl_dye:green')
+core.register_alias('dye:magenta', 'mcl_dye:magenta')
+core.register_alias('dye:orange', 'mcl_dye:orange')
+core.register_alias('dye:pink', 'mcl_dye:pink')
+core.register_alias('dye:violet', 'mcl_dye:violet')
+core.register_alias('dye:red', 'mcl_dye:red')
+core.register_alias('dye:white', 'mcl_dye:white')
+core.register_alias('dye:yellow', 'mcl_dye:yellow')
 core.register_alias('default:sand_with_kelp', 'mcl_ocean:kelp')
