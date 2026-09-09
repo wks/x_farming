@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,12 +13,12 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 -- Beetroot
 hunger_ng.add_hunger_data('x_farming:beetroot', { satiates = 3 })
-hunger_ng.add_hunger_data('x_farming:beetroot_soup', { satiates = 6 }, 'x_farming:bowl')
+hunger_ng.add_hunger_data('x_farming:beetroot_soup', { satiates = 6, returns = 'x_farming:bowl' })
 
 -- Carrot
 hunger_ng.add_hunger_data('x_farming:carrot', { satiates = 3 })
@@ -42,6 +42,8 @@ hunger_ng.add_hunger_data('x_farming:poisonouspotato', { satiates = -6, heals= -
 
 -- Pumpkin
 hunger_ng.add_hunger_data('x_farming:pumpkin_pie', { satiates = 6 })
+hunger_ng.add_hunger_data('x_farming:pumpkin_mash', { satiates = 2 })
+hunger_ng.add_hunger_data('x_farming:pumpkin_soup', { satiates = 6, returns = 'x_farming:bowl' })
 
 -- Fish stew
 hunger_ng.add_hunger_data('x_farming:fish_stew', { satiates = 8, returns = 'x_farming:bowl' })
@@ -88,3 +90,29 @@ hunger_ng.add_hunger_data('x_farming:bowl_melon_slush', { satiates = 8, returns 
 hunger_ng.add_hunger_data('x_farming:slice_strawberry_pie', { satiates = 6 })
 hunger_ng.add_hunger_data('x_farming:slice_chocolate_pie', { satiates = 6 })
 hunger_ng.add_hunger_data('x_farming:slice_honey_kiwi_pie', { satiates = 6 })
+
+local empty_bottle = x_farming.vessels and 'vessels:glass_bottle' or 'x_farming:glass_bottle'
+
+-- Corn utility expansion
+hunger_ng.add_hunger_data('x_farming:roasted_corn', { satiates = 5 })
+hunger_ng.add_hunger_data('x_farming:cornbread', { satiates = 7 })
+hunger_ng.add_hunger_data('x_farming:tortilla', { satiates = 3 })
+
+-- Coffee utility expansion
+hunger_ng.add_hunger_data('x_farming:iced_coffee', { satiates = 2, returns = empty_bottle })
+hunger_ng.add_hunger_data('x_farming:mocha', { satiates = 5, returns = empty_bottle })
+hunger_ng.add_hunger_data('x_farming:coffee_cake', { satiates = 6 })
+
+-- Strawberry utility expansion
+hunger_ng.add_hunger_data('x_farming:jam_strawberry', { satiates = 4, returns = empty_bottle })
+hunger_ng.add_hunger_data('x_farming:chocolate_strawberry', { satiates = 4 })
+hunger_ng.add_hunger_data('x_farming:fruit_bowl', { satiates = 7, returns = 'x_farming:bowl' })
+
+-- Soybean utility expansion
+hunger_ng.add_hunger_data('x_farming:bottle_soymilk', { satiates = 2, returns = empty_bottle })
+
+-- Dried foods
+hunger_ng.add_hunger_data('x_farming:dried_fish', { satiates = 4 })
+hunger_ng.add_hunger_data('x_farming:dried_nori', { satiates = 1 })
+hunger_ng.add_hunger_data('x_farming:dried_fruit', { satiates = 3 })
+
