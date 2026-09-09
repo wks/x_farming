@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,13 +13,14 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
 
 x_farming.register_plant('x_farming:rice', {
-    description = S('Rice Seed') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Rice Seed') .. '\n' .. S('Compost chance') .. ': 30%\n'
+        .. S('Must be planted on Silt Loam Soil submerged in 1 block of water (paddy field).'),
     short_description = S('Rice Seed'),
     tiles = { 'x_farming_silt_loam_soil.png' },
     inventory_image = 'x_farming_rice_seed_inv.png',
@@ -27,10 +28,9 @@ x_farming.register_plant('x_farming:rice', {
     minlight = 13,
     maxlight = 14,
     fertility = { 'grassland' },
-    drawtype = 'plantlike_rooted',
-    paramtype2 = 'none',
-    visual_scale = 3.0,
-    special_tiles = 'x_farming_rice_seed.png',
+    drawtype = 'mesh',
+    mesh = 'x_farming_rice_plant.obj',
+    use_texture_alpha = 'clip',
     node_dig_prediction = 'x_farming:silt_loam_soil',
     groups = {
         -- MTG
@@ -93,35 +93,37 @@ x_farming.register_plant('x_farming:rice', {
         type = 'fixed',
         fixed = {
             { -0.5, -0.5, -0.5, 0.5, 0.5, 0.5 },
-            { -4 / 16, 0.5, -4 / 16, 4 / 16, 3, 4 / 16 },
+            { -4 / 16, 0.5, -4 / 16, 4 / 16, 3.5, 4 / 16 },
         },
     },
     selection_box_7 = {
         type = 'fixed',
         fixed = {
             { -0.5, -0.5, -0.5, 0.5, 0.5, 0.5 },
-            { -4 / 16, 0.5, -4 / 16, 4 / 16, 3, 4 / 16 },
+            { -4 / 16, 0.5, -4 / 16, 4 / 16, 3.5, 4 / 16 },
         },
     },
     selection_box_8 = {
         type = 'fixed',
         fixed = {
             { -0.5, -0.5, -0.5, 0.5, 0.5, 0.5 },
-            { -4 / 16, 0.5, -4 / 16, 4 / 16, 3, 4 / 16 },
+            { -4 / 16, 0.5, -4 / 16, 4 / 16, 3.5, 4 / 16 },
         },
     },
     on_place = function(itemstack, placer, pointed_thing)
-        if pointed_thing.type ~= 'node' or not placer then
+        if not pointed_thing or pointed_thing.type ~= 'node' or not placer then
             return itemstack
         end
 
-        local player_name = placer:get_player_name()
+        local player_name = placer and placer:is_player() and placer:get_player_name() or ''
         local pos_under = pointed_thing.under
         local pos_above = pointed_thing.above
         local node_under = core.get_node(pos_under)
         local def_under = core.registered_nodes[node_under.name]
 
-        if def_under and def_under.on_rightclick and not placer:get_player_control().sneak then
+        if def_under and def_under.on_rightclick and
+            not (placer and placer:is_player() and placer:get_player_control().sneak)
+        then
             return def_under.on_rightclick(pos_under, node_under, placer, itemstack, pointed_thing) or itemstack
         end
 
@@ -135,6 +137,9 @@ x_farming.register_plant('x_farming:rice', {
             or core.get_item_group(core.get_node(pos_above).name, 'water') == 0
             or #water_above ~= 1
         then
+            if placer and placer:is_player() then
+                core.chat_send_player(player_name, S('Rice seeds must be planted on Silt Loam Soil submerged under 1 block of water.'))
+            end
             return itemstack
         end
 
@@ -163,17 +168,17 @@ x_farming.register_plant('x_farming:rice', {
         local name = node.name
         local def = core.registered_nodes[name]
 
-        if not def.next_plant then
+        if not def or not def.next_plant then
             -- disable timer for fully grown plant
             return
         end
 
         -- grow seed
-        if core.get_item_group(node.name, 'seed') and def.fertility then
+        if core.get_item_group(node.name, 'seed') > 0 and def.fertility then
             local water_above = core.find_nodes_in_area(
                 vector.new(pos),
                 vector.new(pos.x, pos.y + 2, pos.z),
-                { 'default:water_source' }
+                { 'group:water' }
             )
 
             if #water_above ~= 1 then
@@ -189,7 +194,8 @@ x_farming.register_plant('x_farming:rice', {
 
             core.swap_node(pos, placenode)
 
-            if core.registered_nodes[def.next_plant].next_plant then
+            local next_def = core.registered_nodes[def.next_plant]
+            if next_def and next_def.next_plant then
                 x_farming.tick(pos)
                 return
             end
@@ -201,7 +207,7 @@ x_farming.register_plant('x_farming:rice', {
         local water_above = core.find_nodes_in_area(
             vector.new(pos),
             vector.new(pos.x, pos.y + 2, pos.z),
-            { 'default:water_source' }
+            { 'group:water' }
         )
 
         local air_above = core.find_nodes_in_area(
@@ -233,7 +239,8 @@ x_farming.register_plant('x_farming:rice', {
         core.swap_node(pos, placenode)
 
         -- new timer needed?
-        if core.registered_nodes[def.next_plant].next_plant then
+        local next_def = core.registered_nodes[def.next_plant]
+        if next_def and next_def.next_plant then
             x_farming.tick(pos)
         end
     end
@@ -248,7 +255,7 @@ core.register_craft({
 
 if core.get_modpath('stairs') then
     do
-        local recipe = 'x_farming:rice'
+        local recipe = 'x_farming:rice_stack'
         local groups = { snappy = 3, flammable = 4 }
         local images = { 'x_farming_rice_stack_side.png' }
         local sounds = x_farming.node_sound_leaves_defaults()
@@ -276,8 +283,8 @@ x_farming.register_crate('crate_rice_3', {
 
 -- bag
 x_farming.register_bag('bag_rice_grains', {
-    description = S('Rice Grain') .. ' Bag',
-    short_description = S('Rice Grain') .. ' Bag',
+    description = S('Rice Grain Bag'),
+    short_description = S('Rice Grain Bag'),
     tiles = { 'x_farming_bag_rice_grains.png' },
     _custom = {
         bag_item = 'x_farming:rice_grains'
