@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -34,7 +34,8 @@ x_farming.register_plant('x_farming:barley', {
 
 -- needed
 local override_def = {
-    description = S('Barley') .. '\n' .. S('Compost chance') .. ': 50%',
+    description = S('Barley') .. '\n' .. S('Compost chance') .. ': 50%\n'
+        .. S('Hardy grain crop. Used for brewing, flour, and animal feed.'),
     short_description = S('Barley'),
     groups = {
         -- X Farming
@@ -56,7 +57,7 @@ core.register_craft({
 
 if core.get_modpath('stairs') then
     do
-        local recipe = 'x_farming:barley'
+        local recipe = 'x_farming:barley_stack'
         local groups = { snappy = 3, flammable = 4 }
         local images = { 'x_farming_barley_stack_side.png' }
         local sounds = x_farming.node_sound_leaves_defaults()

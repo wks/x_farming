@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -42,8 +42,15 @@ function x_farming.grow_cocoa_plant(pos, elapsed)
     local direction = core.facedir_to_dir(node.param2)
     local below_pos = vector.add(pos, direction)
     local below = core.get_node(below_pos)
-    if below.name ~= 'default:jungletree' and below.name ~= 'x_farming:jungle_tree' then
-        tick_again(pos)
+    if below.name ~= 'default:jungletree' and below.name ~= 'x_farming:jungle_tree'
+        and below.name ~= 'mcl_core:jungletree'
+    then
+        core.remove_node(pos)
+        core.check_for_falling(pos)
+        local drops = core.get_node_drops(node.name)
+        for _, item in ipairs(drops) do
+            core.add_item(pos, item)
+        end
         return
     end
 
@@ -88,12 +95,12 @@ function x_farming.place_cocoa_bean(itemstack, placer, pointed_thing)
 
     if core.is_protected(pt.under, player_name) then
         core.record_protection_violation(pt.under, player_name)
-        return
+        return itemstack
     end
 
     if core.is_protected(pt.above, player_name) then
         core.record_protection_violation(pt.above, player_name)
-        return
+        return itemstack
     end
 
     -- return if any of the nodes is not registered
@@ -117,7 +124,12 @@ function x_farming.place_cocoa_bean(itemstack, placer, pointed_thing)
     end
 
     -- check if pointing at soil
-    if under.name ~= 'default:jungletree' and under.name ~= 'x_farming:jungle_tree' then
+    if under.name ~= 'default:jungletree' and under.name ~= 'x_farming:jungle_tree'
+        and under.name ~= 'mcl_core:jungletree'
+    then
+        if placer and placer:is_player() then
+            core.chat_send_player(player_name, S('Cocoa beans must be planted on the side of a jungle tree trunk.'))
+        end
         return itemstack
     end
 
@@ -137,9 +149,9 @@ end
 
 -- COCOA
 core.register_craftitem('x_farming:cocoa_bean', {
-    description = S('Cocoa bean') .. ' (' .. S('plant on jungle tree trunk') .. ')'
-        .. '\n' .. S('Compost chance') .. ': 65%',
-    short_description = S('Cocoa bean'),
+    description = S('Cocoa Bean') .. '\n' .. S('Compost chance') .. ': 65%\n'
+        .. S('Plant on the side of jungle tree trunks.'),
+    short_description = S('Cocoa Bean'),
     tiles = { 'x_farming_cocoa_bean.png' },
     inventory_image = 'x_farming_cocoa_bean.png',
     wield_image = 'x_farming_cocoa_bean.png',
@@ -200,6 +212,8 @@ core.register_node('x_farming:cocoa_1', {
         choppy = 3,
         flammable = 2,
         plant = 1,
+        leafdecay = 3,
+        leafdecay_drop = 1,
         cocoa = 1,
         -- MCL
         handy = 1,
@@ -273,6 +287,8 @@ core.register_node('x_farming:cocoa_2', {
         choppy = 3,
         flammable = 2,
         plant = 1,
+        leafdecay = 3,
+        leafdecay_drop = 1,
         cocoa = 2,
         -- MCL
         handy = 1,
@@ -389,7 +405,7 @@ core.register_node('x_farming:jungle_with_cocoa_sapling', {
     paramtype = 'light',
     sunlight_propagates = true,
     walkable = false,
-    on_timer = x_farming.grow_jungle_tree,
+    on_timer = x_farming.grow_sapling,
     selection_box = {
         type = 'fixed',
         fixed = { -4 / 16, -0.5, -4 / 16, 4 / 16, 7 / 16, 4 / 16 }
@@ -515,8 +531,10 @@ core.register_node('x_farming:jungle_leaves', {
 
 -- leafdecay
 x_farming.register_leafdecay({
-    trunks = { 'x_farming:jungle_tree' },
+    trunks = { 'x_farming:jungle_tree', 'default:jungletree' },
     leaves = {
+        'x_farming:cocoa_1',
+        'x_farming:cocoa_2',
         'x_farming:cocoa_3',
         'x_farming:jungle_leaves'
     },
@@ -556,7 +574,9 @@ core.register_node('x_farming:jungle_wood', {
 -- Cookie
 local cookie_def = {
     description = S('Cookie') .. '\n' .. S('Compost chance') .. ': 85%\n'
-        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2'),
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2') .. '\n'
+        .. S('Sweet crispy chocolate chip snack.'),
+    short_description = S('Cookie'),
     inventory_image = 'x_farming_cookie.png',
     groups = {
         -- MTG
@@ -566,14 +586,10 @@ local cookie_def = {
         eatable = 2,
         compostability = 85
     },
+    on_use = core.item_eat(2),
 }
 
-if core.get_modpath('farming') then
-    cookie_def.on_use = core.item_eat(2)
-end
-
 if core.get_modpath('mcl_farming') then
-    cookie_def.on_place = core.item_eat(2)
     cookie_def.on_secondary_use = core.item_eat(2)
 end
 
@@ -582,7 +598,9 @@ core.register_craftitem('x_farming:cookie', cookie_def)
 -- Chocolate
 local chocolate_def = {
     description = S('Chocolate') .. '\n' .. S('Compost chance') .. ': 65%\n'
-        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 3'),
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 3') .. '\n'
+        .. S('Rich sweet chocolate confection.'),
+    short_description = S('Chocolate'),
     inventory_image = 'x_farming_chocolate.png',
     groups = {
         -- MTG
@@ -592,28 +610,24 @@ local chocolate_def = {
         eatable = 2,
         compostability = 65
     },
+    on_use = core.item_eat(3),
 }
 
-if core.get_modpath('farming') then
-    chocolate_def.on_use = core.item_eat(3)
-end
-
 if core.get_modpath('mcl_farming') then
-    chocolate_def.on_place = core.item_eat(3)
     chocolate_def.on_secondary_use = core.item_eat(3)
 end
 
 core.register_craftitem('x_farming:chocolate', chocolate_def)
 
 -- Stairs
-if core.global_exists('stairs') and core.get_modpath('stairs') then
+if core.get_modpath('stairs') then
     stairs.register_stair_and_slab(
         'jungle_wood',
         'x_farming:jungle_wood',
         { choppy = 2, oddly_breakable_by_hand = 2, flammable = 2 },
         { 'x_farming_jungle_wood.png' },
-        'Jungle Wooden Stair',
-        'Jungle Wooden Slab',
+        S('Jungle Wooden Stair'),
+        S('Jungle Wooden Slab'),
         x_farming.node_sound_wood_defaults(),
         false
     )

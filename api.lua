@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -21,13 +21,15 @@ local S = core.get_translator(core.get_current_modname())
 -- main class
 x_farming = {
     hunger_ng = core.get_modpath('hunger_ng'),
-    hbhunger = core.get_modpath('hbhunger') and core.global_exists('hbhunger'),
+    hbhunger = core.get_modpath('hbhunger') ~= nil,
     vessels = core.get_modpath('vessels'),
     bucket = core.get_modpath('bucket'),
     colors = {
         brown = '#DEB887',
         red = '#FF8080',
-        green = '#98E698'
+        green = '#98E698',
+        blue = '#80C0FF',
+        gold = '#FFD700',
     },
     x_bonemeal = {
         tree_defs = {
@@ -187,105 +189,164 @@ x_farming = {
             mcl_groups = { basecolor_brown = 1, excolor_orange = 1, unicolor_dark_orange = 1 }
         }
     },
+    registered_drying_recipes = {},
 }
 
-function x_farming.node_sound_grass_defaults(table)
-    table = table or {}
-    table.footstep = table.footstep or { name = 'x_farming_grass_footstep', gain = 0.4 }
-    table.dig = table.dig or { name = 'x_farming_grass_hit', gain = 1.2 }
-    table.dug = table.dug or { name = 'x_farming_dirt_hit', gain = 1.0 }
-    table.place = table.place or { name = 'x_farming_dirt_hit', gain = 1.0 }
-    return table
+--
+-- Drying Recipes API
+--
+
+function x_farming.register_drying(input, output, time)
+    x_farming.registered_drying_recipes[input] = {
+        output = output,
+        time = time or 20,
+    }
 end
 
-function x_farming.node_sound_leaves_defaults(table)
-    table = table or {}
-    table.footstep = table.footstep or { name = 'x_farming_leaves_footstep', gain = 0.1 }
-    table.dig = table.dig or { name = 'x_farming_leaves_hit', gain = 0.25 }
-    table.dug = table.dug or { name = 'x_farming_leaves_dug', gain = 0.5 }
-    table.place = table.place or { name = 'x_farming_leaves_place', gain = 0.4 }
-    return table
+function x_farming.get_drying_output(itemname)
+    if not itemname or itemname == '' then
+        return nil
+    end
+
+    -- Explicit recipe lookup
+    if x_farming.registered_drying_recipes[itemname] then
+        return x_farming.registered_drying_recipes[itemname]
+    end
+
+    -- Group or name based fallbacks
+    local item_def = core.registered_items[itemname]
+    if item_def and item_def.groups then
+        local g = item_def.groups
+        -- Fish & raw seafood
+        if (g.fish and g.fish > 0)
+            or (g.fish_raw and g.fish_raw > 0)
+            or (g.food_fish_raw and g.food_fish_raw > 0)
+        then
+            return { output = 'x_farming:dried_fish', time = 25 }
+        end
+
+        -- Kelp & Seaweed
+        if (g.kelp and g.kelp > 0)
+            or (g.seaweed and g.seaweed > 0)
+        then
+            return { output = 'x_farming:dried_nori', time = 20 }
+        end
+
+        -- Fruits & Berries
+        if (g.fruit and g.fruit > 0)
+            or (g.food_fruit and g.food_fruit > 0)
+            or (g.food_berry and g.food_berry > 0)
+            or (g.berry and g.berry > 0)
+            or (g.food_apple and g.food_apple > 0)
+            or (g.food_melon and g.food_melon > 0)
+            or (g.food_grapes and g.food_grapes > 0)
+            or (g.food_banana and g.food_banana > 0)
+            or (g.food_orange and g.food_orange > 0)
+        then
+            return { output = 'x_farming:dried_fruit', time = 20 }
+        end
+    end
+
+    return nil
 end
 
-function x_farming.node_sound_wood_defaults(table)
-    table = table or {}
-    table.footstep = table.footstep or { name = 'x_farming_wood_footstep', gain = 0.15 }
-    table.dig = table.dig or { name = 'x_farming_wood_hit', gain = 0.5 }
-    table.dug = table.dug or { name = 'x_farming_wood_place', gain = 0.1 }
-    table.place = table.place or { name = 'x_farming_wood_place', gain = 0.15 }
-    return table
+function x_farming.node_sound_grass_defaults(tbl)
+    tbl = tbl or {}
+    tbl.footstep = tbl.footstep or { name = 'x_farming_grass_footstep', gain = 0.4 }
+    tbl.dig = tbl.dig or { name = 'x_farming_grass_hit', gain = 1.2 }
+    tbl.dug = tbl.dug or { name = 'x_farming_dirt_hit', gain = 1.0 }
+    tbl.place = tbl.place or { name = 'x_farming_dirt_hit', gain = 1.0 }
+    return tbl
 end
 
-function x_farming.node_sound_sand_defaults(table)
-    table = table or {}
-    table.footstep = table.footstep or { name = 'x_farming_sand_footstep', gain = 0.1 }
-    table.dig = table.dig or { name = 'x_farming_sand_hit', gain = 0.5 }
-    table.dug = table.dug or { name = 'x_farming_sand_dug', gain = 0.1 }
-    table.place = table.place or { name = 'x_farming_sand_place', gain = 0.15 }
-    return table
+function x_farming.node_sound_leaves_defaults(tbl)
+    tbl = tbl or {}
+    tbl.footstep = tbl.footstep or { name = 'x_farming_leaves_footstep', gain = 0.1 }
+    tbl.dig = tbl.dig or { name = 'x_farming_leaves_hit', gain = 0.25 }
+    tbl.dug = tbl.dug or { name = 'x_farming_leaves_dug', gain = 0.5 }
+    tbl.place = tbl.place or { name = 'x_farming_leaves_place', gain = 0.4 }
+    return tbl
 end
 
-function x_farming.node_sound_thin_glass_defaults(table)
-    table = table or {}
-    table.footstep = table.footstep or { name = 'x_farming_thin_glass_footstep', gain = 0.3 }
-    table.dig = table.dig or { name = 'x_farming_thin_glass_footstep', gain = 0.5 }
-    table.dug = table.dug or { name = 'x_farming_break_thin_glass', gain = 1.0 }
-    table.place = table.place or { name = 'x_farming_glass_place', gain = 0.2 }
-    return table
+function x_farming.node_sound_wood_defaults(tbl)
+    tbl = tbl or {}
+    tbl.footstep = tbl.footstep or { name = 'x_farming_wood_footstep', gain = 0.15 }
+    tbl.dig = tbl.dig or { name = 'x_farming_wood_hit', gain = 0.5 }
+    tbl.dug = tbl.dug or { name = 'x_farming_wood_place', gain = 0.1 }
+    tbl.place = tbl.place or { name = 'x_farming_wood_place', gain = 0.15 }
+    return tbl
 end
 
-function x_farming.node_sound_dirt_defaults(table)
-    table = table or {}
-    table.footstep = table.footstep or { name = 'x_farming_dirt_footstep', gain = 0.15 }
-    table.dig = table.dig or { name = 'x_farming_dirt_hit', gain = 0.4 }
-    table.dug = table.dug or { name = 'x_farming_dirt_hit', gain = 1.0 }
-    table.place = table.place or { name = 'x_farming_dirt_hit', gain = 1.0 }
-    return table
+function x_farming.node_sound_sand_defaults(tbl)
+    tbl = tbl or {}
+    tbl.footstep = tbl.footstep or { name = 'x_farming_sand_footstep', gain = 0.1 }
+    tbl.dig = tbl.dig or { name = 'x_farming_sand_hit', gain = 0.5 }
+    tbl.dug = tbl.dug or { name = 'x_farming_sand_dug', gain = 0.1 }
+    tbl.place = tbl.place or { name = 'x_farming_sand_place', gain = 0.15 }
+    return tbl
 end
 
-function x_farming.node_sound_ice_defaults(table)
-    table = table or {}
-    table.footstep = table.footstep or { name = 'x_farming_ice_footstep', gain = 0.2 }
-    table.dig = table.dig or { name = 'x_farming_ice_hit', gain = 0.4 }
-    table.dug = table.dug or { name = 'x_farming_ice_hit', gain = 1.0 }
-    table.place = table.place or { name = 'x_farming_ice_hit', gain = 1.0 }
-    return table
+function x_farming.node_sound_thin_glass_defaults(tbl)
+    tbl = tbl or {}
+    tbl.footstep = tbl.footstep or { name = 'x_farming_thin_glass_footstep', gain = 0.3 }
+    tbl.dig = tbl.dig or { name = 'x_farming_thin_glass_footstep', gain = 0.5 }
+    tbl.dug = tbl.dug or { name = 'x_farming_break_thin_glass', gain = 1.0 }
+    tbl.place = tbl.place or { name = 'x_farming_glass_place', gain = 0.2 }
+    return tbl
 end
 
-function x_farming.node_sound_stone_defaults(table)
-    table = table or {}
-    table.footstep = table.footstep or { name = 'x_farming_stone_footstep', gain = 0.2 }
-    table.dig = table.dig or { name = 'x_farming_stone_hit', gain = 1.0 }
-    table.dug = table.dug or { name = 'x_farming_stone_dug', gain = 0.6 }
-    table.place = table.place or { name = 'x_farming_stone_place', gain = 1.0 }
-    return table
+function x_farming.node_sound_dirt_defaults(tbl)
+    tbl = tbl or {}
+    tbl.footstep = tbl.footstep or { name = 'x_farming_dirt_footstep', gain = 0.15 }
+    tbl.dig = tbl.dig or { name = 'x_farming_dirt_hit', gain = 0.4 }
+    tbl.dug = tbl.dug or { name = 'x_farming_dirt_hit', gain = 1.0 }
+    tbl.place = tbl.place or { name = 'x_farming_dirt_hit', gain = 1.0 }
+    return tbl
 end
 
-function x_farming.node_sound_slime_defaults(table)
-    table = table or {}
-    table.footstep = table.footstep or { name = 'x_farming_slime_footstep', gain = 0.2 }
-    table.dig = table.dig or { name = 'x_farming_slime_dig', gain = 1.0 }
-    table.dug = table.dug or { name = 'x_farming_slime_dug', gain = 0.3 }
-    table.place = table.place or { name = 'x_farming_slime_footstep', gain = 1.0 }
-    return table
+function x_farming.node_sound_ice_defaults(tbl)
+    tbl = tbl or {}
+    tbl.footstep = tbl.footstep or { name = 'x_farming_ice_footstep', gain = 0.2 }
+    tbl.dig = tbl.dig or { name = 'x_farming_ice_hit', gain = 0.4 }
+    tbl.dug = tbl.dug or { name = 'x_farming_ice_hit', gain = 1.0 }
+    tbl.place = tbl.place or { name = 'x_farming_ice_hit', gain = 1.0 }
+    return tbl
 end
 
-function x_farming.node_sound_rope_defaults(table)
-    table = table or {}
-    table.footstep = table.footstep or { name = 'x_farming_rope_footstep', gain = 0.05 }
-    table.dig = table.dig or { name = 'x_farming_rope_hit', gain = 0.7 }
-    table.dug = table.dug or { name = 'x_farming_rope_dug', gain = 0.2 }
-    table.place = table.place or { name = 'x_farming_rope_hit', gain = 0.8 }
-    return table
+function x_farming.node_sound_stone_defaults(tbl)
+    tbl = tbl or {}
+    tbl.footstep = tbl.footstep or { name = 'x_farming_stone_footstep', gain = 0.2 }
+    tbl.dig = tbl.dig or { name = 'x_farming_stone_hit', gain = 1.0 }
+    tbl.dug = tbl.dug or { name = 'x_farming_stone_dug', gain = 0.6 }
+    tbl.place = tbl.place or { name = 'x_farming_stone_place', gain = 1.0 }
+    return tbl
 end
 
-function x_farming.node_sound_pillow_defaults(table)
-    table = table or {}
-    table.footstep = table.footstep or { name = 'x_farming_pillow_footstep', gain = 0.1 }
-    table.dig = table.dig or { name = 'x_farming_pillow_hit', gain = 0.15 }
-    table.dug = table.dug or { name = 'x_farming_pillow_dug', gain = 0.2 }
-    table.place = table.place or { name = 'x_farming_pillow_footstep', gain = 0.25 }
-    return table
+function x_farming.node_sound_slime_defaults(tbl)
+    tbl = tbl or {}
+    tbl.footstep = tbl.footstep or { name = 'x_farming_slime_footstep', gain = 0.2 }
+    tbl.dig = tbl.dig or { name = 'x_farming_slime_dig', gain = 1.0 }
+    tbl.dug = tbl.dug or { name = 'x_farming_slime_dug', gain = 0.3 }
+    tbl.place = tbl.place or { name = 'x_farming_slime_footstep', gain = 1.0 }
+    return tbl
+end
+
+function x_farming.node_sound_rope_defaults(tbl)
+    tbl = tbl or {}
+    tbl.footstep = tbl.footstep or { name = 'x_farming_rope_footstep', gain = 0.05 }
+    tbl.dig = tbl.dig or { name = 'x_farming_rope_hit', gain = 0.7 }
+    tbl.dug = tbl.dug or { name = 'x_farming_rope_dug', gain = 0.2 }
+    tbl.place = tbl.place or { name = 'x_farming_rope_hit', gain = 0.8 }
+    return tbl
+end
+
+function x_farming.node_sound_pillow_defaults(tbl)
+    tbl = tbl or {}
+    tbl.footstep = tbl.footstep or { name = 'x_farming_pillow_footstep', gain = 0.1 }
+    tbl.dig = tbl.dig or { name = 'x_farming_pillow_hit', gain = 0.15 }
+    tbl.dug = tbl.dug or { name = 'x_farming_pillow_dug', gain = 0.2 }
+    tbl.place = tbl.place or { name = 'x_farming_pillow_footstep', gain = 0.25 }
+    return tbl
 end
 
 ---how often node timers for plants will tick, +/- some random value
@@ -307,13 +368,13 @@ function x_farming.tick_again(pos)
     core.get_node_timer(pos):start(math.random(40, 80))
 end
 
----just shorthand for minetest metadata handling
+---just shorthand for Luanti metadata handling
 function x_farming.meta_get_str(key, pos)
     local meta = core.get_meta(pos)
     return meta:get_string(key)
 end
 
----just shorthand for minetest metadata handling
+---just shorthand for Luanti metadata handling
 function x_farming.meta_set_str(key, value, pos)
     local meta = core.get_meta(pos)
     meta:set_string(key, value)
@@ -321,14 +382,14 @@ end
 
 ---merge two indexed tables
 function x_farming.mergeTables(t1, t2)
-    local _t1 = { unpack(t1) }
-    local _t2 = { unpack(t2) }
-
-    for k, v in ipairs(_t2) do
-        table.insert(_t1, v)
+    local result = {}
+    for _, v in ipairs(t1) do
+        table.insert(result, v)
     end
-
-    return _t1
+    for _, v in ipairs(t2) do
+        table.insert(result, v)
+    end
+    return result
 end
 
 ---Change an entire string to Title Case (i.e. capitalise the first letter of each word)
@@ -341,11 +402,8 @@ end
 x_farming.hoe_on_use = function(itemstack, user, pointed_thing, uses)
     local pt = pointed_thing
     -- check if pointing at a node
-    if not pt then
-        return
-    end
-    if pt.type ~= 'node' then
-        return
+    if not pt or pt.type ~= 'node' then
+        return itemstack
     end
 
     local under = core.get_node(pt.under)
@@ -353,43 +411,41 @@ x_farming.hoe_on_use = function(itemstack, user, pointed_thing, uses)
     local above = core.get_node(p)
 
     -- return if any of the nodes is not registered
-    if not core.registered_nodes[under.name] then
-        return
-    end
-    if not core.registered_nodes[above.name] then
-        return
+    local under_def = core.registered_nodes[under.name]
+    local above_def = core.registered_nodes[above.name]
+    if not under_def or not above_def then
+        return itemstack
     end
 
     -- check if the node above the pointed thing is air
     if above.name ~= 'air' then
-        return
+        return itemstack
     end
 
     -- check if pointing at soil
     if core.get_item_group(under.name, 'soil') ~= 1 then
-        return
+        return itemstack
     end
 
     -- check if (wet) soil defined
-    local regN = core.registered_nodes
-    if regN[under.name].soil == nil or regN[under.name].soil.wet == nil or regN[under.name].soil.dry == nil then
-        return
+    if not under_def.soil or not under_def.soil.wet or not under_def.soil.dry then
+        return itemstack
     end
 
-    local player_name = user and user:get_player_name() or ''
+    local player_name = user and user:is_player() and user:get_player_name() or ''
 
     if core.is_protected(pt.under, player_name) then
         core.record_protection_violation(pt.under, player_name)
-        return
+        return itemstack
     end
 
     if core.is_protected(pt.above, player_name) then
         core.record_protection_violation(pt.above, player_name)
-        return
+        return itemstack
     end
 
     -- turn the node into soil and play sound
-    core.set_node(pt.under, { name = regN[under.name].soil.dry })
+    core.set_node(pt.under, { name = under_def.soil.dry })
     core.sound_play('x_farming_dirt_hit', {
         pos = pt.under,
         gain = 0.3,
@@ -426,7 +482,7 @@ x_farming.register_hoe = function(name, def)
         _def.max_uses = 30
     end
 
-    if core.get_modpath('farming') then
+    if not _def.on_use then
         _def.on_use = function(itemstack, user, pointed_thing)
             return x_farming.hoe_on_use(itemstack, user, pointed_thing, _def.max_uses)
         end
@@ -437,24 +493,25 @@ x_farming.register_hoe = function(name, def)
     end
 
     -- MCL
-    _def.groups = _def.groups
+    _def.groups = _def.groups or {}
     _def.sound = { breaks = 'x_farming_tool_breaks' }
     _def.wield_scale = _def.wield_scale or { x = 1, y = 1, z = 1 }
 
     -- Register the tool
     core.register_tool(name, _def)
     -- Register its recipe
+    local craft_output = name:sub(1, 1) == ':' and name:sub(2) or name
     if _def.recipe then
         core.register_craft({
-            output = name:sub(2),
+            output = craft_output,
             recipe = _def.recipe
         })
     elseif _def.material then
         core.register_craft({
-            output = name:sub(2),
+            output = craft_output,
             recipe = {
-                { _def.material, 'group:stick' },
-                { _def.material, 'group:stick' },
+                { _def.material, _def.material },
+                { '', 'group:stick' },
                 { '', 'group:stick' }
             }
         })
@@ -473,8 +530,13 @@ local is_pos = function(v)
 end
 
 function x_farming.log_player_action(player, ...)
-    local msg = player:get_player_name()
-    if player.is_fake_player or not player:is_player() then
+    if not player then
+        return
+    end
+
+    local is_p = player:is_player()
+    local msg = is_p and player:get_player_name() or ''
+    if player.is_fake_player or not is_p then
         if not log_non_player_actions then
             return
         end
@@ -507,6 +569,10 @@ end
 --
 
 function x_farming.sapling_on_place(itemstack, placer, pointed_thing, sapling_name, minp_relative, maxp_relative, interval)
+    if not pointed_thing or pointed_thing.type ~= 'node' then
+        return itemstack
+    end
+
     -- Position of sapling
     local pos = pointed_thing.under
     local node = core.get_node_or_nil(pos)
@@ -532,7 +598,7 @@ function x_farming.sapling_on_place(itemstack, placer, pointed_thing, sapling_na
         end
     end
 
-    local player_name = placer and placer:get_player_name() or ''
+    local player_name = placer and placer:is_player() and placer:get_player_name() or ''
 
     -- Check sapling position for protection
     if core.is_protected(pos, player_name) then
@@ -609,7 +675,8 @@ local function leafdecay_after_destruct(pos, oldnode, def)
     for _, v in pairs(core.find_nodes_in_area(vector.subtract(pos, def.radius), vector.add(pos, def.radius), def.leaves)) do
         local node = core.get_node(v)
         local timer = core.get_node_timer(v)
-        if (node.param2 ~= 1 or core.get_item_group('cocoa') == 0) and not timer:is_started() then
+        local is_cocoa = core.get_item_group(node.name, 'cocoa') > 0
+        if (node.param2 ~= 1 or is_cocoa) and not timer:is_started() then
             timer:start(math.random(20, 120) / 10)
         end
     end
@@ -618,11 +685,27 @@ end
 local movement_gravity = tonumber(core.settings:get('movement_gravity')) or 9.81
 
 local function leafdecay_on_timer(pos, def)
-    if core.find_node_near(pos, def.radius, def.trunks) then
+    local node = core.get_node(pos)
+    local is_cocoa = core.get_item_group(node.name, 'cocoa') > 0
+
+    if is_cocoa then
+        local direction = core.facedir_to_dir(node.param2)
+        local trunk_pos = vector.add(pos, direction)
+        local trunk_node = core.get_node(trunk_pos)
+        local has_trunk = false
+        for _, t in ipairs(def.trunks) do
+            if trunk_node.name == t then
+                has_trunk = true
+                break
+            end
+        end
+        if has_trunk then
+            return false
+        end
+    elseif core.find_node_near(pos, def.radius, def.trunks) then
         return false
     end
 
-    local node = core.get_node(pos)
     local drops = core.get_node_drops(node.name)
     for _, item in ipairs(drops) do
         local is_leaf
@@ -665,20 +748,62 @@ function x_farming.register_leafdecay(def)
     assert(def.trunks)
     assert(def.radius)
 
+    -- Expand trunks to include any registered aliases or canonical targets
+    local trunk_set = {}
     for _, v in pairs(def.trunks) do
-        core.override_item(v, {
-            after_destruct = function(pos, oldnode)
-                leafdecay_after_destruct(pos, oldnode, def)
-            end,
-        })
+        trunk_set[v] = true
+        if core.registered_aliases then
+            local target = core.registered_aliases[v]
+            if target then
+                trunk_set[target] = true
+            end
+            for alias, tgt in pairs(core.registered_aliases) do
+                if tgt == v then
+                    trunk_set[alias] = true
+                end
+            end
+        end
+    end
+
+    local expanded_trunks = {}
+    for t in pairs(trunk_set) do
+        table.insert(expanded_trunks, t)
+    end
+    def.trunks = expanded_trunks
+
+    for _, v in ipairs(def.trunks) do
+        local old_def = core.registered_nodes[v]
+        if old_def then
+            local old_after_destruct = old_def.after_destruct
+            core.override_item(v, {
+                after_destruct = function(pos, oldnode)
+                    if old_after_destruct then
+                        old_after_destruct(pos, oldnode)
+                    end
+                    leafdecay_after_destruct(pos, oldnode, def)
+                end,
+            })
+        end
     end
 
     for _, v in pairs(def.leaves) do
-        core.override_item(v, {
-            on_timer = function(pos)
-                leafdecay_on_timer(pos, def)
-            end,
-        })
+        local old_def = core.registered_nodes[v]
+        if old_def then
+            local old_on_timer = old_def.on_timer
+            core.override_item(v, {
+                on_timer = function(pos, elapsed)
+                    local res
+                    if old_on_timer then
+                        res = old_on_timer(pos, elapsed)
+                    end
+                    local decay_res = leafdecay_on_timer(pos, def)
+                    if decay_res ~= nil then
+                        return decay_res
+                    end
+                    return res
+                end,
+            })
+        end
     end
 end
 
@@ -696,7 +821,7 @@ function x_farming.place_seed(itemstack, placer, pointed_thing, plantname)
     local under = core.get_node(pt.under)
     local above = core.get_node(pt.above)
 
-    local player_name = placer and placer:get_player_name() or ''
+    local player_name = placer and placer:is_player() and placer:get_player_name() or ''
 
     if core.is_protected(pt.under, player_name) then
         core.record_protection_violation(pt.under, player_name)
@@ -726,7 +851,10 @@ function x_farming.place_seed(itemstack, placer, pointed_thing, plantname)
     end
 
     -- check if pointing at soil
-    if core.get_item_group(under.name, 'soil') < 2 then
+    if core.get_item_group(under.name, 'soil') < 2
+        and not string.find(under.name, 'mcl_farming:soil')
+        and under.name ~= 'x_farming:silt_loam_soil'
+    then
         return itemstack
     end
 
@@ -746,13 +874,13 @@ x_farming.grow_plant = function(pos, elapsed)
     local name = node.name
     local def = core.registered_nodes[name]
 
-    if not def.next_plant then
+    if not def or not def.next_plant then
         -- disable timer for fully grown plant
         return
     end
 
     -- grow seed
-    if core.get_item_group(node.name, 'seed') and def.fertility then
+    if core.get_item_group(node.name, 'seed') > 0 and def.fertility then
         local soil_node = core.get_node_or_nil({ x = pos.x, y = pos.y - 1, z = pos.z })
         if not soil_node then
             x_farming.tick_again(pos)
@@ -766,20 +894,28 @@ x_farming.grow_plant = function(pos, elapsed)
                     placenode.param2 = def.place_param2
                 end
                 core.swap_node(pos, placenode)
-                if core.registered_nodes[def.next_plant].next_plant then
+                local next_def = core.registered_nodes[def.next_plant]
+                if next_def and next_def.next_plant then
                     x_farming.tick(pos)
-                    return
                 end
+                return
             end
         end
 
+        x_farming.tick_again(pos)
         return
     end
 
     -- check if on wet soil
     local below = core.get_node({ x = pos.x, y = pos.y - 1, z = pos.z })
-    if core.get_item_group(below.name, 'soil') < 3 then
-        x_farming.tick_again(pos)
+    local soil_group = core.get_item_group(below.name, 'soil')
+    if soil_group < 3
+        and below.name ~= 'mcl_farming:soil_wet'
+        and below.name ~= 'x_farming:silt_loam_soil'
+    then
+        if soil_group > 0 or string.find(below.name, 'mcl_farming:soil') then
+            x_farming.tick_again(pos)
+        end
         return
     end
 
@@ -798,7 +934,8 @@ x_farming.grow_plant = function(pos, elapsed)
     core.swap_node(pos, placenode)
 
     -- new timer needed?
-    if core.registered_nodes[def.next_plant].next_plant then
+    local next_def = core.registered_nodes[def.next_plant]
+    if next_def and next_def.next_plant then
         x_farming.tick(pos)
     end
     return
@@ -861,15 +998,27 @@ x_farming.register_plant = function(name, def)
         end
     end
 
+    local seed_tiles = def.tiles or { def.inventory_image }
+    if def.mesh and def.tiles and #def.tiles > 0 then
+        local base_tile = type(def.tiles[1]) == 'table' and def.tiles[1] or { name = def.tiles[1] }
+        seed_tiles = {
+            base_tile,
+            { name = def.special_tiles or (mname .. '_' .. pname .. '_seed.png'), backface_culling = false }
+        }
+    end
+
     core.register_node(':' .. mname .. ':seed_' .. pname, {
         description = def.description,
-        tiles = def.tiles or { def.inventory_image },
+        short_description = def.short_description or def.description,
+        tiles = seed_tiles,
         inventory_image = def.inventory_image,
         wield_image = def.inventory_image,
         drawtype = def.drawtype or 'signlike',
+        mesh = def.mesh,
+        use_texture_alpha = def.use_texture_alpha or (def.drawtype == 'mesh' and 'clip' or nil),
         groups = g,
         paramtype = 'light',
-        paramtype2 = def.paramtype2 or 'wallmounted',
+        paramtype2 = def.paramtype2 or (def.drawtype == 'mesh' and 'facedir' or 'wallmounted'),
         place_param2 = def.place_param2 or nil, -- this isn't actually used for placement
         walkable = false,
         sunlight_propagates = true,
@@ -879,12 +1028,15 @@ x_farming.register_plant = function(name, def)
         },
         fertility = def.fertility,
         sounds = x_farming.node_sound_grass_defaults(),
-        special_tiles = def.special_tiles and { { name = def.special_tiles, tileable_vertical = true } } or nil,
-        visual_scale = def.visual_scale or 1,
+        special_tiles = (def.drawtype ~= 'mesh' and def.special_tiles) and { { name = def.special_tiles, tileable_vertical = true } } or nil,
+        visual_scale = def.visual_scale,
         node_dig_prediction = def.node_dig_prediction or '',
         node_placement_prediction = def.node_placement_prediction or nil,
 
         on_place = def.on_place or function(itemstack, placer, pointed_thing)
+            if not pointed_thing or pointed_thing.type ~= 'node' then
+                return itemstack
+            end
             local under = pointed_thing.under
             local node = core.get_node(under)
             local udef = core.registered_nodes[node.name]
@@ -905,6 +1057,9 @@ x_farming.register_plant = function(name, def)
         _mcl_blast_resistance = 0,
         _mcl_hardness = 0,
     })
+
+    core.register_alias(mname .. ':' .. pname .. '_seed', mname .. ':seed_' .. pname)
+    core.register_alias(mname .. ':' .. pname .. '_seeds', mname .. ':seed_' .. pname)
 
     -- Register harvest
     core.register_craftitem(':' .. mname .. ':' .. pname, {
@@ -963,15 +1118,27 @@ x_farming.register_plant = function(name, def)
             _buildable_to = def.buildable_to
         end
 
+        local step_tiles = def.tiles or { mname .. '_' .. pname .. '_' .. i .. '.png' }
+        if def.mesh and def.tiles and #def.tiles > 0 then
+            local base_tile = type(def.tiles[1]) == 'table' and def.tiles[1] or { name = def.tiles[1] }
+            step_tiles = {
+                base_tile,
+                { name = mname .. '_' .. pname .. '_' .. i .. '.png', backface_culling = false }
+            }
+        end
+
         core.register_node(':' .. mname .. ':' .. pname .. '_' .. i, {
             drawtype = def.drawtype or 'plantlike',
-            waving = 1,
-            tiles = def.tiles or { mname .. '_' .. pname .. '_' .. i .. '.png' },
-            special_tiles = def.special_tiles and { { name = mname .. '_' .. pname .. '_' .. i .. '.png', tileable_vertical = true } } or nil,
+            mesh = def.mesh,
+            use_texture_alpha = def.use_texture_alpha or (def.drawtype == 'mesh' and 'clip' or nil),
+            waving = def.drawtype == 'mesh' and 0 or (def.waving or 1),
+            tiles = step_tiles,
+            special_tiles = (def.drawtype ~= 'mesh' and def.special_tiles) and { { name = mname .. '_' .. pname .. '_' .. i .. '.png', tileable_vertical = true } } or nil,
             paramtype = 'light',
-            paramtype2 = def.paramtype2 or nil,
+            sunlight_propagates = true,
+            paramtype2 = def.paramtype2 or (def.drawtype == 'mesh' and 'facedir' or nil),
             place_param2 = def.place_param2 or nil,
-            visual_scale = def.visual_scale or 1,
+            visual_scale = def.visual_scale,
             node_dig_prediction = def.node_dig_prediction or '',
             node_placement_prediction = def.node_placement_prediction or nil,
             walkable = false,
@@ -1013,7 +1180,7 @@ end
 ---grow blocks next to the plant
 function x_farming.grow_block(pos, elapsed)
     local node = core.get_node(pos)
-    local random_pos = false
+    local random_pos
     local spawn_positions = {}
     local right_pos = { x = pos.x + 1, y = pos.y, z = pos.z }
     local front_pos = { x = pos.x, y = pos.y, z = pos.z + 1 }
@@ -1024,6 +1191,9 @@ function x_farming.grow_block(pos, elapsed)
     local left = core.get_node(left_pos)
     local back = core.get_node(back_pos)
     local def = core.registered_nodes[node.name]
+    if not def or not def.next_plant then
+        return
+    end
 
     local children = {}
 
@@ -1052,17 +1222,23 @@ function x_farming.grow_block(pos, elapsed)
         end
     end
 
-    ---make sure that at least one side of the plant has space to put fruit
-    if right.name == 'air' then
+    local function has_floor(p)
+        local under = core.get_node({ x = p.x, y = p.y - 1, z = p.z })
+        local under_def = core.registered_nodes[under.name]
+        return under_def and under_def.walkable and under_def.drawtype ~= 'airlike'
+    end
+
+    ---make sure that at least one side of the plant has space to put fruit with a solid floor
+    if right.name == 'air' and has_floor(right_pos) then
         table.insert(spawn_positions, right_pos)
     end
-    if front.name == 'air' then
+    if front.name == 'air' and has_floor(front_pos) then
         table.insert(spawn_positions, front_pos)
     end
-    if left.name == 'air' then
+    if left.name == 'air' and has_floor(left_pos) then
         table.insert(spawn_positions, left_pos)
     end
-    if back.name == 'air' then
+    if back.name == 'air' and has_floor(back_pos) then
         table.insert(spawn_positions, back_pos)
     end
 
@@ -1072,24 +1248,15 @@ function x_farming.grow_block(pos, elapsed)
         return
     else
         ---pick random from the open sides
-        local pick_random
-
-        if #spawn_positions == 1 then
-            pick_random = #spawn_positions
-        else
-            pick_random = math.random(1, #spawn_positions)
-        end
-
-        for k, v in pairs(spawn_positions) do
-            if k == pick_random then
-                random_pos = v
-            end
-        end
+        local pick_random = math.random(1, #spawn_positions)
+        random_pos = spawn_positions[pick_random]
     end
 
     ---check light
     local light = core.get_node_light(pos)
-    if not light or light < 13 or light > 14 then
+    local minlight = def.minlight or 13
+    local maxlight = def.maxlight or 15
+    if not light or light < minlight or light > maxlight then
         x_farming.tick_block_short(pos)
         return
     end
@@ -1117,7 +1284,9 @@ function x_farming.can_grow(pos)
         return false
     end
 
-    if core.get_item_group(node_under.name, 'soil') == 0 then
+    if core.get_item_group(node_under.name, 'soil') == 0
+        and core.get_item_group(node_under.name, 'soil_sapling') == 0
+    then
         return false
     end
 
@@ -1144,6 +1313,18 @@ function x_farming.grow_sapling(pos)
         core.log('action', 'A sapling grows into a tree at ' ..
             core.pos_to_string(pos))
         x_farming.grow_kiwi_tree(pos)
+    elseif node.name == 'x_farming:christmas_tree_sapling' then
+        core.log('action', 'A sapling grows into a tree at ' ..
+            core.pos_to_string(pos))
+        x_farming.grow_christmas_tree(pos)
+    elseif node.name == 'x_farming:pine_nut_sapling' then
+        core.log('action', 'A sapling grows into a tree at ' ..
+            core.pos_to_string(pos))
+        x_farming.grow_pine_nut_tree(pos)
+    elseif node.name == 'x_farming:jungle_with_cocoa_sapling' then
+        core.log('action', 'A sapling grows into a tree at ' ..
+            core.pos_to_string(pos))
+        x_farming.grow_jungle_tree(pos)
     end
 end
 
@@ -1285,8 +1466,8 @@ function x_farming.register_crate(name, def)
 
     _def.after_place_node = function(pos, placer, itemstack, pointed_thing)
         local meta = core.get_meta(pos)
-        local meta_st = itemstack:get_meta()
-        local crate_inv = core.deserialize(meta_st:get_string('crate_inv'))
+        local meta_st = itemstack and itemstack:get_meta()
+        local crate_inv = meta_st and core.deserialize(meta_st:get_string('crate_inv'))
         local inv = meta:get_inventory()
 
         if crate_inv then
@@ -1294,8 +1475,9 @@ function x_farming.register_crate(name, def)
         end
 
         local node = core.get_node(pos)
+        local p_name = placer and placer:is_player() and placer:get_player_name() or ''
 
-        meta:set_string('owner', placer:get_player_name() or '')
+        meta:set_string('owner', p_name)
 
         if not inv:is_empty('main') then
             local inv_stack = inv:get_stack('main', 1)
@@ -1303,6 +1485,10 @@ function x_farming.register_crate(name, def)
             meta:set_string('infotext', _def.short_description
                 .. ' (' .. S('owned by') .. ' ' .. meta:get_string('owner') .. ')\n'
                 .. inv_stack:get_description() .. '\n' .. S('Quantity') .. ': ' .. inv_stack:get_count())
+
+            if not core.get_node_timer(pos):is_started() then
+                x_farming.tick_crates(pos)
+            end
         else
             local swap_node = core.registered_nodes['x_farming:crate_empty']
             if swap_node and inv:is_empty('main') and node.name ~= swap_node.name then
@@ -1314,8 +1500,13 @@ function x_farming.register_crate(name, def)
     end
 
     _def.on_rightclick = function(pos, node, clicker, itemstack, pointed_thing)
+        if not clicker or not clicker:is_player() then
+            return itemstack
+        end
+
         local p_name = clicker:get_player_name()
         if core.is_protected(pos, p_name) then
+            core.record_protection_violation(pos, p_name)
             return itemstack
         end
 
@@ -1345,24 +1536,34 @@ function x_farming.register_crate(name, def)
             end
         end
 
-        drops[#drops + 1] = name
+        drops[#drops + 1] = _def.name
         core.remove_node(pos)
         return drops
     end
 
     _def.can_dig = function(pos, player)
-        return not core.is_protected(pos, player:get_player_name())
+        local p_name = player and player:is_player() and player:get_player_name() or ''
+        return not core.is_protected(pos, p_name)
     end
 
     _def.preserve_metadata = function(pos, oldnode, oldmeta, drops)
+        local stack = drops and drops[1]
+        if not stack then
+            return
+        end
+
         local meta = core.get_meta(pos)
         local inv = meta:get_inventory()
-        local stack = drops[1]
         local meta_drop = stack:get_meta()
 
+        local inv_stack
         if not inv:is_empty('main') then
-            local inv_stack = inv:get_stack('main', 1)
+            inv_stack = inv:get_stack('main', 1)
+        elseif oldmeta and oldmeta.inventory and oldmeta.inventory.main and oldmeta.inventory.main[1] then
+            inv_stack = ItemStack(oldmeta.inventory.main[1])
+        end
 
+        if inv_stack and not inv_stack:is_empty() then
             meta_drop:set_string('crate_inv', core.serialize(inv_stack:to_table()))
             meta_drop:set_string('description', stack:get_description() .. '\n' .. inv_stack:get_description()
                 .. '\n' .. S('Quantity') .. ': ' .. inv_stack:get_count())
@@ -1372,9 +1573,10 @@ function x_farming.register_crate(name, def)
     end
 
     _def.allow_metadata_inventory_put = function(pos, listname, index, stack, player)
+        local p_name = player and player:is_player() and player:get_player_name() or ''
         local st_name = stack:get_name()
 
-        if core.is_protected(pos, player:get_player_name())
+        if core.is_protected(pos, p_name)
             or (
                 not x_farming.allowed_crate_items[st_name]
                 and core.get_item_group(st_name, 'fish') == 0
@@ -1387,14 +1589,8 @@ function x_farming.register_crate(name, def)
     end
 
     _def.allow_metadata_inventory_take = function(pos, listname, index, stack, player)
-        local st_name = stack:get_name()
-
-        if core.is_protected(pos, player:get_player_name())
-            or (
-                not x_farming.allowed_crate_items[st_name]
-                and core.get_item_group(st_name, 'fish') == 0
-            )
-        then
+        local p_name = player and player:is_player() and player:get_player_name() or ''
+        if core.is_protected(pos, p_name) then
             return 0
         end
 
@@ -1413,35 +1609,41 @@ function x_farming.register_crate(name, def)
         local node = core.get_node(pos)
         local inv_stack = inv:get_stack('main', 1)
         local split_name = stack_name:split(':')
+        local item_key = split_name[2] and split_name[2]:gsub('_item$', '') or ''
 
         if core.get_item_group(stack_name, 'fish') ~= 0 then
-            split_name = { 'x_farming', 'fish' }
+            item_key = 'fish'
+        elseif stack_name == 'x_farming:cotton' then
+            item_key = 'cotton2'
+        elseif item_key == 'pumpkin' then
+            item_key = 'pumpkin_block'
         end
 
-        if stack_name == 'x_farming:cotton' then
-            split_name = { 'x_farming', 'cotton2' }
-        end
-
-        local swap_node = core.registered_nodes['x_farming:crate_' .. split_name[2] .. '_3']
+        local swap_node = core.registered_nodes['x_farming:crate_' .. item_key .. '_3']
 
         if not swap_node then
             return
         end
 
         if not inv:is_empty(listname) and node.name ~= swap_node.name then
-            local p_name = player:get_player_name()
-
             core.swap_node(pos, { name = swap_node.name, param2 = node.param2 })
 
-            local label_copy = swap_node.short_description .. ' (' .. S('owned by') .. ' ' .. meta:get_string('owner') .. ')\n'
-                .. inv_stack:get_description()
+            if player and player:is_player() then
+                local p_name = player:get_player_name()
+                local label_copy = swap_node.short_description .. ' (' .. S('owned by') .. ' ' .. meta:get_string('owner') .. ')\n'
+                    .. inv_stack:get_description()
 
-            core.show_formspec(p_name, _def.name, x_farming.get_crate_or_bag_formspec(pos, label_copy))
+                core.show_formspec(p_name, _def.name, x_farming.get_crate_or_bag_formspec(pos, label_copy))
+            end
         end
 
         meta:set_string('infotext', swap_node.short_description .. ' (' .. S('owned by')
             .. ' ' .. meta:get_string('owner') .. ')\n'
             .. inv_stack:get_description() .. '\n' .. S('Quantity') .. ': ' .. inv_stack:get_count())
+
+        if not core.get_node_timer(pos):is_started() then
+            x_farming.tick_crates(pos)
+        end
     end
 
     _def.on_metadata_inventory_take = function(pos, listname, index, stack, player)
@@ -1451,7 +1653,7 @@ function x_farming.register_crate(name, def)
         local node = core.get_node(pos)
 
         if inv:is_empty(listname) then
-            local p_name = player:get_player_name()
+            core.get_node_timer(pos):stop()
             local swap_node = core.registered_nodes['x_farming:crate_empty']
 
             if swap_node then
@@ -1459,10 +1661,13 @@ function x_farming.register_crate(name, def)
                 meta:set_string('infotext', swap_node.short_description
                     .. ' (' .. S('owned by') .. ' ' .. meta:get_string('owner') .. ')')
 
-                local label_copy = swap_node.short_description .. ' (' .. S('owned by') .. ' '
-                    .. meta:get_string('owner') .. ')\n' .. inv_stack:get_description()
+                if player and player:is_player() then
+                    local p_name = player:get_player_name()
+                    local label_copy = swap_node.short_description .. ' (' .. S('owned by') .. ' '
+                        .. meta:get_string('owner') .. ')\n' .. inv_stack:get_description()
 
-                core.show_formspec(p_name, _def.name, x_farming.get_crate_or_bag_formspec(pos, label_copy))
+                    core.show_formspec(p_name, _def.name, x_farming.get_crate_or_bag_formspec(pos, label_copy))
+                end
             end
         else
             local node_def = core.registered_nodes[node.name]
@@ -1476,6 +1681,16 @@ function x_farming.register_crate(name, def)
     end
 
     _def.on_timer = function(pos, elapsed)
+        if _def.name == 'x_farming:crate_empty' then
+            return false
+        end
+
+        local meta = core.get_meta(pos)
+        local inv = meta:get_inventory()
+        if not inv or inv:is_empty('main') then
+            return false
+        end
+
         local pos_above = { x = pos.x, y = pos.y + 1, z = pos.z }
         local node_above = core.get_node(pos_above)
 
@@ -1570,8 +1785,8 @@ function x_farming.register_bag(name, def)
 
     _def.after_place_node = function(pos, placer, itemstack, pointed_thing)
         local meta = core.get_meta(pos)
-        local meta_st = itemstack:get_meta()
-        local bag_inv = core.deserialize(meta_st:get_string('bag_inv'))
+        local meta_st = itemstack and itemstack:get_meta()
+        local bag_inv = meta_st and core.deserialize(meta_st:get_string('bag_inv'))
         local inv = meta:get_inventory()
 
         if bag_inv then
@@ -1579,8 +1794,9 @@ function x_farming.register_bag(name, def)
         end
 
         local node = core.get_node(pos)
+        local p_name = placer and placer:is_player() and placer:get_player_name() or ''
 
-        meta:set_string('owner', placer:get_player_name() or '')
+        meta:set_string('owner', p_name)
 
         if not inv:is_empty('main') then
             local inv_stack = inv:get_stack('main', 1)
@@ -1599,9 +1815,14 @@ function x_farming.register_bag(name, def)
     end
 
     _def.on_rightclick = function(pos, node, clicker, itemstack, pointed_thing)
+        if not clicker or not clicker:is_player() then
+            return itemstack
+        end
+
         local p_name = clicker:get_player_name()
 
         if core.is_protected(pos, p_name) then
+            core.record_protection_violation(pos, p_name)
             return itemstack
         end
 
@@ -1631,24 +1852,34 @@ function x_farming.register_bag(name, def)
             end
         end
 
-        drops[#drops + 1] = name
+        drops[#drops + 1] = _def.name
         core.remove_node(pos)
         return drops
     end
 
     _def.can_dig = function(pos, player)
-        return not core.is_protected(pos, player:get_player_name())
+        local p_name = player and player:is_player() and player:get_player_name() or ''
+        return not core.is_protected(pos, p_name)
     end
 
     _def.preserve_metadata = function(pos, oldnode, oldmeta, drops)
+        local stack = drops and drops[1]
+        if not stack then
+            return
+        end
+
         local meta = core.get_meta(pos)
         local inv = meta:get_inventory()
-        local stack = drops[1]
         local meta_drop = stack:get_meta()
 
+        local inv_stack
         if not inv:is_empty('main') then
-            local inv_stack = inv:get_stack('main', 1)
+            inv_stack = inv:get_stack('main', 1)
+        elseif oldmeta and oldmeta.inventory and oldmeta.inventory.main and oldmeta.inventory.main[1] then
+            inv_stack = ItemStack(oldmeta.inventory.main[1])
+        end
 
+        if inv_stack and not inv_stack:is_empty() then
             meta_drop:set_string('bag_inv', core.serialize(inv_stack:to_table()))
             meta_drop:set_string('description', stack:get_description() .. '\n'
                 .. inv_stack:get_description() .. '\n' .. S('Quantity') .. ': ' .. inv_stack:get_count())
@@ -1658,7 +1889,8 @@ function x_farming.register_bag(name, def)
     end
 
     _def.allow_metadata_inventory_put = function(pos, listname, index, stack, player)
-        if core.is_protected(pos, player:get_player_name()) or not x_farming.allowed_bag_items[stack:get_name()] then
+        local p_name = player and player:is_player() and player:get_player_name() or ''
+        if core.is_protected(pos, p_name) or not x_farming.allowed_bag_items[stack:get_name()] then
             return 0
         end
 
@@ -1666,7 +1898,8 @@ function x_farming.register_bag(name, def)
     end
 
     _def.allow_metadata_inventory_take = function(pos, listname, index, stack, player)
-        if core.is_protected(pos, player:get_player_name()) or not x_farming.allowed_bag_items[stack:get_name()] then
+        local p_name = player and player:is_player() and player:get_player_name() or ''
+        if core.is_protected(pos, p_name) then
             return 0
         end
 
@@ -1692,14 +1925,15 @@ function x_farming.register_bag(name, def)
         end
 
         if not inv:is_empty(listname) and node.name ~= swap_node.name then
-            local p_name = player:get_player_name()
-
             core.swap_node(pos, { name = swap_node.name, param2 = node.param2 })
 
-            local label_copy = swap_node.short_description .. ' (' .. S('owned by') .. ' ' .. meta:get_string('owner') .. ')\n'
-                .. inv_stack:get_description()
+            if player and player:is_player() then
+                local p_name = player:get_player_name()
+                local label_copy = swap_node.short_description .. ' (' .. S('owned by') .. ' ' .. meta:get_string('owner') .. ')\n'
+                    .. inv_stack:get_description()
 
-            core.show_formspec(p_name, _def.name, x_farming.get_crate_or_bag_formspec(pos, label_copy))
+                core.show_formspec(p_name, _def.name, x_farming.get_crate_or_bag_formspec(pos, label_copy))
+            end
         end
 
         meta:set_string('infotext', swap_node.short_description .. ' (' .. S('owned by')
@@ -1714,7 +1948,6 @@ function x_farming.register_bag(name, def)
         local node = core.get_node(pos)
 
         if inv:is_empty(listname) then
-            local p_name = player:get_player_name()
             local swap_node = core.registered_nodes['x_farming:bag_empty']
 
             if swap_node then
@@ -1722,10 +1955,13 @@ function x_farming.register_bag(name, def)
                 meta:set_string('infotext', swap_node.short_description
                     .. ' (' .. S('owned by') .. ' ' .. meta:get_string('owner') .. ')')
 
-                local label_copy = swap_node.short_description
-                    .. ' (' .. S('owned by') .. ' ' .. meta:get_string('owner') .. ')\n' .. inv_stack:get_description()
+                if player and player:is_player() then
+                    local p_name = player:get_player_name()
+                    local label_copy = swap_node.short_description
+                        .. ' (' .. S('owned by') .. ' ' .. meta:get_string('owner') .. ')\n' .. inv_stack:get_description()
 
-                core.show_formspec(p_name, _def.name, x_farming.get_crate_or_bag_formspec(pos, label_copy))
+                    core.show_formspec(p_name, _def.name, x_farming.get_crate_or_bag_formspec(pos, label_copy))
+                end
             end
         else
             local node_def = core.registered_nodes[node.name]
@@ -1751,14 +1987,11 @@ end
 ---@license GNU LGPL 2.1
 ----
 
----Get creative mode setting from core.conf
-local creative_mod_cache = core.settings:get_bool('creative_mode')
-
----Check if creating mode is enabled or player has creative privs
+---Check if creative mode is enabled for player
 ---@param name string name
 ---@return boolean
 function x_farming.x_bonemeal.is_creative(name)
-    return creative_mod_cache or core.check_player_privs(name, { creative = true })
+    return core.is_creative_enabled(name)
 end
 
 ---Check if node has a soil below its self
@@ -1771,7 +2004,10 @@ function x_farming.x_bonemeal.is_on_soil(under)
         return false
     end
 
-    if core.get_item_group(below.name, 'soil') == 0 and below.name ~= 'mcl_farming:soil_wet' then
+    if core.get_item_group(below.name, 'soil') == 0
+        and core.get_item_group(below.name, 'soil_sapling') == 0
+        and below.name ~= 'mcl_farming:soil_wet'
+    then
         return false
     end
 
@@ -1802,6 +2038,10 @@ end
 local farming_steps = {
     ['farming:wheat'] = 8,
     ['farming:cotton'] = 8,
+    ['mcl_farming:wheat'] = 8,
+    ['mcl_farming:beetroot'] = 4,
+    ['mcl_farming:carrot'] = 8,
+    ['mcl_farming:potato'] = 8,
     ['x_farming:coffee'] = 5,
     ['x_farming:corn'] = 10,
     ['x_farming:obsidian_wart'] = 6,
@@ -1816,6 +2056,7 @@ local farming_steps = {
     ['x_farming:salt'] = 7,
     ['x_farming:barley'] = 8,
     ['x_farming:cotton'] = 8,
+    ['x_farming:rice'] = 8,
 }
 
 ---Particle and sound effect after the bone meal is successfully used
@@ -1833,8 +2074,8 @@ function x_farming.x_bonemeal.particle_effect(pos)
         maxpos = { x = pos.x + 0.4, y = pos.y, z = pos.z + 0.4 },
         minvel = { x = 0, y = 0, z = 0 },
         maxvel = { x = 0, y = 0.1, z = 0 },
-        minacc = vector.new({ x = 0, y = 0, z = 0 }),
-        maxacc = vector.new({ x = 0, y = 0.1, z = 0 }),
+        minacc = { x = 0, y = 0, z = 0 },
+        maxacc = { x = 0, y = 0.1, z = 0 },
         minexptime = 2,
         maxexptime = 3,
         minsize = 1,
@@ -1849,14 +2090,14 @@ function x_farming.x_bonemeal.particle_effect(pos)
     })
 end
 
-function x_farming.x_bonemeal.tableContains(table, value)
+function x_farming.x_bonemeal.tableContains(tbl, value)
     local found = false
 
-    if not table or type(table) ~= 'table' then
+    if not tbl or type(tbl) ~= 'table' then
         return found
     end
 
-    for k, v in ipairs(table) do
+    for _, v in ipairs(tbl) do
         if v == value then
             found = true
             break
@@ -2023,7 +2264,7 @@ function x_farming.x_bonemeal.grow_grass_and_flowers(itemstack, user, pointed_th
                 end
             end
 
-            if water_nodes_above2 == 2 and decor_place_on[test_node.name] then
+            if water_nodes_above2 == 2 and decor_place_on[node_at_pos.name] then
                 table.insert(positions, pos_value)
             end
         else
@@ -2067,54 +2308,43 @@ function x_farming.x_bonemeal.grow_grass_and_flowers(itemstack, user, pointed_th
 
             local random_decor_item_def = core.registered_nodes[random_decor_item]
 
-            if random_pos ~= nil and random_decor_item_def.drawtype ~= 'airlike' then
-                if random_decor_item_def.on_place ~= nil and node_def and not node_def.on_rightclick then
-                    ---on_place
-                    local pt = {
-                        type = 'node',
-                        above = {
-                            x = random_pos.x,
-                            y = random_pos.y + 1,
-                            z = random_pos.z
-                        },
-                        under = {
-                            x = random_pos.x,
-                            y = random_pos.y,
-                            z = random_pos.z
+            if random_pos and random_decor_item_def and random_decor_item_def.drawtype ~= 'airlike' then
+                local player_name = user and user:is_player() and user:get_player_name() or ''
+                local pos_y = floats_on_water and 0 or (random_decor.place_offset_y or 1)
+                local target_pos = {
+                    x = random_pos.x,
+                    y = random_pos.y + pos_y,
+                    z = random_pos.z
+                }
+
+                if not core.is_protected(target_pos, player_name) then
+                    if random_decor_item_def.on_place and node_def and not node_def.on_rightclick then
+                        ---on_place
+                        local pt = {
+                            type = 'node',
+                            above = target_pos,
+                            under = {
+                                x = random_pos.x,
+                                y = floats_on_water and (random_pos.y - 1) or random_pos.y,
+                                z = random_pos.z
+                            }
                         }
-                    }
 
-                    if floats_on_water then
-                        pt.above.y = random_pos.y
-                        pt.under.y = random_pos.y - 1
-                    end
+                        returned_itemstack = random_decor_item_def.on_place(ItemStack(random_decor_item), user, pt)
 
-                    returned_itemstack = random_decor_item_def.on_place(ItemStack(random_decor_item), user, pt)
-
-                    if returned_itemstack and returned_itemstack:is_empty() then
+                        if returned_itemstack and returned_itemstack:is_empty() then
+                            returned_itemstack_success = returned_itemstack_success + 1
+                            x_farming.x_bonemeal.particle_effect(pt.above)
+                        end
+                    else
+                        ---everything else
+                        x_farming.x_bonemeal.particle_effect(random_pos)
+                        core.set_node(target_pos, { name = random_decor_item })
                         returned_itemstack_success = returned_itemstack_success + 1
-                        x_farming.x_bonemeal.particle_effect(pt.above)
                     end
-                elseif random_decor_item_def ~= nil then
-                    ---everything else
-                    local pos_y = 1
-
-                    if random_decor.place_offset_y ~= nil then
-                        pos_y = random_decor.place_offset_y
-                    end
-
-                    x_farming.x_bonemeal.particle_effect(random_pos)
-                    core.set_node({
-                        x = random_pos.x,
-                        y = random_pos.y + pos_y,
-                        z = random_pos.z
-                    },
-                    { name = random_decor_item })
                 end
 
                 table.remove(positions, idx)
-            else
-                return result
             end
         end
     else
@@ -2122,118 +2352,137 @@ function x_farming.x_bonemeal.grow_grass_and_flowers(itemstack, user, pointed_th
     end
 
     ---take item
-    if user and returned_itemstack_success > 0
-        and not x_farming.x_bonemeal.is_creative(user:get_player_name())
+    local p_name = user and user:is_player() and user:get_player_name() or ''
+    if p_name ~= '' and returned_itemstack_success > 0
+        and not x_farming.x_bonemeal.is_creative(p_name)
     then
         itemstack:take_item()
     end
 
-    result.success = true
+    if returned_itemstack_success > 0 then
+        result.success = true
+    end
     result.itemstack = itemstack
     return result
 end
 
 ---Handle farming and farming addons plants.
----Needed to copy this function from minetest_game and modify it in order to ommit some checks (e.g. light..)
+---Adapted from farming mod to omit unnecessary checks (e.g. light)
 ---@param itemstack ItemStack
 ---@param user ObjectRef | nil
 ---@param pointed_thing PointedThingDef
 ---@return { ['success']: boolean, ['itemstack']: ItemStack }
 function x_farming.x_bonemeal.grow_farming(itemstack, user, pointed_thing)
-    local result = {
-        success = false,
-        itemstack = itemstack
-    }
-    local pos_under = pointed_thing.under
-    local replace_node_name = core.get_node(pos_under).name
-    local ndef = core.registered_nodes[replace_node_name]
-    local take_item = false
-
-    if not ndef.next_plant
-        or ndef.next_plant == 'x_farming:pumpkin_fruit'
-        or ndef.next_plant == 'x_farming:melon_fruit'
-    then
-        return result
+    local pos_center = pointed_thing.under
+    if pointed_thing.above then
+        local above_node = core.get_node(pointed_thing.above)
+        if core.get_item_group(above_node.name, 'plant') > 0 or core.get_item_group(above_node.name, 'seed') > 0 then
+            pos_center = pointed_thing.above
+        end
     end
 
-    local pos0 = vector.subtract(pointed_thing.under, 3)
-    local pos1 = vector.add(pointed_thing.under, 3)
+    local pos0 = vector.subtract(pos_center, 3)
+    local pos1 = vector.add(pos_center, 3)
     local positions = core.find_nodes_in_area(pos0, pos1, { 'group:plant', 'group:seed' })
+    local player_name = user and user:get_player_name() or ''
+    local take_item = false
 
-    for i, pos in ipairs(positions) do
-        local isFertile = false
-        replace_node_name = core.get_node(pos).name
+    for _, pos in ipairs(positions) do
+        if not core.is_protected(pos, player_name) then
+            local isFertile = false
+            local replace_node_name = core.get_node(pos).name
 
         ---check if on wet soil
         local below = core.get_node({ x = pos.x, y = pos.y - 1, z = pos.z })
         local below_def = core.registered_nodes[below.name]
 
-        if core.get_item_group(below.name, 'soil') == 3 or below.name == 'mcl_farming:soil_wet' then
-            local current_step = tonumber(string.reverse(string.reverse(replace_node_name):split('_')[1]))
+        if core.get_item_group(below.name, 'soil') == 3
+            or below.name == 'mcl_farming:soil_wet'
+            or below.name == 'x_farming:silt_loam_soil'
+        then
+            local current_step = tonumber(replace_node_name:match('_(%d+)$'))
             local max_step = farming_steps[replace_node_name:gsub('_%d+', '', 1)]
 
             ---check if seed
             ---farming:seed_wheat
             local mod_plant = replace_node_name:split(':')
-            ---seed_wheat
-            local seed_plant = mod_plant[2]:split('_')
+            local modname = mod_plant[1]
+            local nodename = mod_plant[2] or ''
             local seed_name = replace_node_name
 
-            if seed_plant[1] == 'seed' then
+            if nodename:sub(1, 5) == 'seed_' then
                 current_step = 0
-                if replace_node_name == 'x_farming:seed_obsidian_wart' then
-                    replace_node_name = mod_plant[1] .. ':' .. seed_plant[2] .. '_' .. seed_plant[3]
-                else
-                    replace_node_name = mod_plant[1] .. ':' .. seed_plant[2]
-                end
+                local crop_base = nodename:sub(6)
+                replace_node_name = modname .. ':' .. crop_base
                 max_step = farming_steps[replace_node_name]
                 replace_node_name = replace_node_name .. '_' .. current_step
             else
-                if string.find(replace_node_name, 'obsidian_wart') then
-                    seed_name = mod_plant[1] .. ':seed_' .. seed_plant[1] .. '_' .. seed_plant[2]
-                else
-                    seed_name = mod_plant[1] .. ':seed_' .. seed_plant[1]
+                local crop_base = nodename:gsub('_%d+$', '')
+                seed_name = modname .. ':seed_' .. crop_base
+                if not core.registered_nodes[seed_name] and not core.registered_items[seed_name] then
+                    seed_name = modname .. ':' .. crop_base
                 end
             end
 
             ---search for fertility (again after checking soil)
             local seed_def = core.registered_nodes[seed_name]
 
-            if seed_def and below_def then
-                if below_def.groups then
-                    for _, v in ipairs(seed_def.fertility) do
-                        if not isFertile then
-                            isFertile = x_farming.x_bonemeal.groupContains(below_def.groups, v, 1) or below.name == 'mcl_farming:soil_wet'
+            if seed_def and seed_def.fertility and below_def and below_def.groups then
+                for _, v in ipairs(seed_def.fertility) do
+                    if not isFertile then
+                        isFertile = x_farming.x_bonemeal.groupContains(below_def.groups, v, 1)
+                            or below.name == 'mcl_farming:soil_wet'
+                            or below.name == 'x_farming:silt_loam_soil'
+                    end
+                end
+            elseif below.name == 'mcl_farming:soil_wet'
+                or below.name == 'x_farming:silt_loam_soil'
+                or core.get_item_group(below.name, 'soil') == 3
+            then
+                isFertile = true
+            end
+
+            if current_step and max_step and isFertile then
+                if current_step ~= max_step then
+                    local available_steps = max_step - current_step
+                    local new_step = max_step - available_steps + math.random(available_steps)
+                    local new_plant = replace_node_name:gsub('_%d+', '_' .. new_step, 1)
+                    take_item = true
+
+                    local placenode_def = core.registered_nodes[new_plant]
+
+                    local placenode = { name = new_plant }
+                    if placenode_def and placenode_def.place_param2 then
+                        placenode.param2 = placenode_def.place_param2
+                    end
+                    x_farming.x_bonemeal.particle_effect(pos)
+                    core.swap_node(pos, placenode)
+                else
+                    local stem_def = core.registered_nodes[replace_node_name]
+                    if stem_def and (stem_def.next_plant == 'x_farming:pumpkin_fruit' or stem_def.next_plant == 'x_farming:melon_fruit') then
+                        local fruit_before = core.find_node_near(pos, 1, { stem_def.next_plant })
+                        if not fruit_before then
+                            x_farming.grow_block(pos)
+                            local fruit_after = core.find_node_near(pos, 1, { stem_def.next_plant })
+                            if fruit_after then
+                                x_farming.x_bonemeal.particle_effect(fruit_after)
+                                take_item = true
+                            end
                         end
                     end
                 end
             end
-
-            if current_step ~= nil and max_step ~= nil and current_step ~= max_step and isFertile then
-                local available_steps = max_step - current_step
-                local new_step = max_step - available_steps + math.random(available_steps)
-                local new_plant = replace_node_name:gsub('_%d+', '_' .. new_step, 1)
-                take_item = true
-
-                local placenode_def = core.registered_nodes[new_plant]
-
-                local placenode = { name = new_plant }
-                if placenode_def and placenode_def.place_param2 then
-                    placenode.param2 = placenode_def.place_param2
-                end
-                x_farming.x_bonemeal.particle_effect(pos)
-                core.swap_node(pos, placenode)
-            end
+        end
         end
     end
 
     ---take item if not in creative
-    if user and not x_farming.x_bonemeal.is_creative(user:get_player_name()) and take_item then
+    if user and not x_farming.x_bonemeal.is_creative(player_name) and take_item then
         itemstack:take_item()
     end
 
     return {
-        success = true,
+        success = take_item,
         itemstack = itemstack
     }
 end
@@ -2250,7 +2499,7 @@ function x_farming.x_bonemeal.on_use(self, itemstack, user, pointed_thing)
         itemstack = itemstack
     }
 
-    if not user then
+    if not user or not user:is_player() then
         return result
     end
 
@@ -2262,7 +2511,10 @@ function x_farming.x_bonemeal.on_use(self, itemstack, user, pointed_thing)
     if pointed_thing.type ~= 'node' then
         return result
     end
-    if core.is_protected(under, user:get_player_name()) then
+
+    local player_name = user:get_player_name()
+    if core.is_protected(under, player_name) then
+        core.record_protection_violation(under, player_name)
         return result
     end
 
@@ -2276,15 +2528,30 @@ function x_farming.x_bonemeal.on_use(self, itemstack, user, pointed_thing)
     end
 
     local mod = node.name:split(':')[1]
+    local above_node = pointed_thing.above and core.get_node(pointed_thing.above)
+    local above_mod = above_node and above_node.name:split(':')[1]
 
-    if (mod == 'farming' or mod == 'x_farming')
+    local is_farming = (mod == 'farming' or mod == 'x_farming' or mod == 'mcl_farming')
         and not string.find(node.name, '_sapling')
         and not string.find(node.name, '_seedling')
-    then
+
+    local is_above_farming = above_mod
+        and (above_mod == 'farming' or above_mod == 'x_farming' or above_mod == 'mcl_farming')
+        and not string.find(above_node.name, '_sapling')
+        and not string.find(above_node.name, '_seedling')
+
+    if is_farming or is_above_farming then
         --
         -- Farming
         --
-        return self.grow_farming(itemstack, user, pointed_thing)
+        local farming_result = self.grow_farming(itemstack, user, pointed_thing)
+        if farming_result.success then
+            return farming_result
+        elseif not is_farming then
+            return self.grow_grass_and_flowers(itemstack, user, pointed_thing)
+        else
+            return farming_result
+        end
     elseif self.tree_defs[node.name] then
         --
         -- Default (Trees, Bushes, Papyrus)
@@ -2303,7 +2570,7 @@ function x_farming.x_bonemeal.on_use(self, itemstack, user, pointed_thing)
         end
 
         -- take item if not in creative
-        if not self.is_creative(user:get_player_name()) then
+        if not self.is_creative(player_name) then
             itemstack:take_item()
         end
 
@@ -2320,12 +2587,12 @@ end
 function x_farming.x_bonemeal.register_tree_defs(self, defs)
     if not defs or type(defs) ~= 'table' then
         core.log('warning', '[x_farming][x_bonemeal] Missing or incorrect definition: \n' .. dump(defs))
+        return
     end
 
-    for _, value in ipairs(defs) do
-        local def = table.copy(value)
-        if not self.tree_defs[def.name] then
-            self.tree_defs[def.name] = value
+    for _, value in pairs(defs) do
+        if value and value.name and not self.tree_defs[value.name] then
+            self.tree_defs[value.name] = value
         end
     end
 end
@@ -2333,14 +2600,10 @@ end
 -- TheTermos (MIT)
 -- vec components can be omitted e.g. vec={y=1}
 function x_farming.pos_shift(pos, vec)
-    vec.x = vec.x or 0
-    vec.y = vec.y or 0
-    vec.z = vec.z or 0
-
     return {
-        x = pos.x + vec.x,
-        y = pos.y + vec.y,
-        z = pos.z + vec.z
+        x = pos.x + (vec.x or 0),
+        y = pos.y + (vec.y or 0),
+        z = pos.z + (vec.z or 0),
     }
 end
 
@@ -2434,27 +2697,33 @@ end
 -- TheTermos (MIT)
 -- modified by SaKeL
 function x_farming.get_spawn_pos_abr(dtime, intrvl, radius, chance, reduction)
-    dtime = math.min(dtime, 0.1)
+    dtime = math.min(dtime, 1.0)
     local players = core.get_connected_players()
+    if #players == 0 then
+        return
+    end
     intrvl = 1 / intrvl
 
     if math.random() < dtime * (intrvl * #players) then
         -- choose random player
         local player = players[math.random(#players)]
         local vel = player:get_velocity()
+        local pos = player:get_pos()
+        if not vel or not pos then
+            return
+        end
         local spd = vector.length(vel)
         chance = (1 - chance) * 1 / (spd * 0.75 + 1)
 
         local yaw
         if spd > 1 then
             -- spawn in the front arc
-            yaw = core.dir_to_yaw(vel) + math.random() * 0.35 - 0.75
+            yaw = core.dir_to_yaw(vel) + (math.random() - 0.5) * 0.7
         else
             -- random yaw
             yaw = math.random() * math.pi * 2 - math.pi
         end
 
-        local pos = player:get_pos()
         local dir = vector.multiply(core.yaw_to_dir(yaw), radius)
         local pos2 = vector.add(pos, dir)
 
@@ -2462,18 +2731,16 @@ function x_farming.get_spawn_pos_abr(dtime, intrvl, radius, chance, reduction)
 
         local height, liquidflag = x_farming.get_terrain_height(pos2, 32)
         if height then
-            local objs = core.find_node_near(pos, radius * 1.1, { 'group:bee' }) or {}
-
-            -- count mobs in abrange
-            for _, obj in ipairs(objs) do
+            local bee_near = core.find_node_near(pos2, math.min(radius * 1.1, 24), { 'group:bee' })
+            if bee_near then
                 chance = chance + (1 - chance) * reduction
             end
 
             if chance < math.random() then
                 pos2.y = height
-                objs = core.get_objects_inside_radius(pos2, radius * 0.95)
+                local objs = core.get_objects_inside_radius(pos2, 10)
 
-                -- do not spawn if another player around
+                -- do not spawn if a player is right at the spawn location
                 for _, obj in ipairs(objs) do
                     if obj:is_player() then
                         return
@@ -2613,8 +2880,18 @@ function x_farming.register_feast(name, def)
         end
 
         d.on_rightclick = function(pos, node, clicker, itemstack, pointed_thing)
-            local n = core.registered_nodes[node.name]
+            if not clicker or not clicker:is_player() then
+                return itemstack
+            end
+
             local p_name = clicker:get_player_name()
+
+            if core.is_protected(pos, p_name) then
+                core.record_protection_violation(pos, p_name)
+                return itemstack
+            end
+
+            local n = core.registered_nodes[node.name]
             local inv = clicker:get_inventory()
             local stack_name = itemstack:get_name()
 
@@ -2658,38 +2935,33 @@ function x_farming.register_feast(name, def)
 
         -- Node
         core.register_node('x_farming:' .. name .. '_' .. i, d)
-
-        -- Craftitem definition
-        local craftitem_def = {
-            description = def.short_description .. ' ' .. S('Bowl') .. '\n' .. S('Compost chance') .. ': 100%\n'
-            .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 8'),
-            inventory_image = 'x_farming_bowl_' .. name .. '.png',
-            wield_image = 'x_farming_bowl_' .. name .. '.png',
-            groups = {
-                -- MTG
-                -- X Farming
-                compost = 100,
-                -- MCL
-                food = 3,
-                eatable = 10,
-                compostability = 100,
-            },
-            -- MCL
-            _mcl_saturation = 12.0,
-        }
-
-        if core.get_modpath('farming') then
-            craftitem_def.on_use = core.item_eat(8)
-        end
-
-        if core.get_modpath('mcl_farming') then
-            craftitem_def.on_place = core.item_eat(8)
-            craftitem_def.on_secondary_use = core.item_eat(8)
-        end
-
-        -- Craftitem
-        core.register_craftitem('x_farming:bowl_' .. name, craftitem_def)
     end
+
+    -- Craftitem definition
+    local craftitem_def = {
+        description = def.short_description .. ' ' .. S('Bowl') .. '\n' .. S('Compost chance') .. ': 100%\n'
+            .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 8') .. '\n'
+            .. S('A generous portion served in a bowl. Returns an empty bowl when consumed.'),
+        short_description = def.short_description .. ' ' .. S('Bowl'),
+        inventory_image = 'x_farming_bowl_' .. name .. '.png',
+        wield_image = 'x_farming_bowl_' .. name .. '.png',
+        groups = {
+            -- MTG
+            -- X Farming
+            compost = 100,
+            -- MCL
+            food = 3,
+            eatable = 10,
+            compostability = 100,
+        },
+        -- MCL
+        _mcl_saturation = 12.0,
+        on_use = core.item_eat(8, 'x_farming:bowl'),
+        on_secondary_use = core.item_eat(8, 'x_farming:bowl'),
+    }
+
+    -- Craftitem
+    core.register_craftitem('x_farming:bowl_' .. name, craftitem_def)
 end
 
 -- Pies
@@ -2711,8 +2983,6 @@ function x_farming.register_pie(name, def)
         dig_by_water = 1,
         destroy_by_lava_flow = 1,
         compostability = 100,
-        food = 2,
-        eatable = 1,
         -- ALL
         flammable = 2,
         attached_node = 1,
@@ -2792,7 +3062,24 @@ function x_farming.register_pie(name, def)
             }
         }
 
+        d.on_construct = function(pos)
+            local meta = core.get_meta(pos)
+            local remaining = def.steps - i + 1
+            meta:set_string('infotext', _def.short_description .. ' (' .. S('@1/@2 slices left', tostring(remaining), tostring(def.steps)) .. ')')
+        end
+
         d.on_rightclick = function(pos, node, clicker, itemstack, pointed_thing)
+            if not clicker or not clicker:is_player() then
+                return itemstack
+            end
+
+            local p_name = clicker:get_player_name()
+
+            if core.is_protected(pos, p_name) then
+                core.record_protection_violation(pos, p_name)
+                return itemstack
+            end
+
             local n = core.registered_nodes[node.name]
 
             if not n then
@@ -2801,6 +3088,9 @@ function x_farming.register_pie(name, def)
 
             if i < def.steps then
                 core.swap_node(pos, { name = 'x_farming:' .. name .. '_' .. n._next_step, param2 = node.param2 })
+                local meta = core.get_meta(pos)
+                local remaining = def.steps - i
+                meta:set_string('infotext', _def.short_description .. ' (' .. S('@1/@2 slices left', tostring(remaining), tostring(def.steps)) .. ')')
             else
                 core.remove_node(pos)
                 core.check_for_falling(pos)
@@ -2809,14 +3099,14 @@ function x_farming.register_pie(name, def)
             local sound_name = 'x_farming_wooden_bowl'
 
             if core.get_modpath('hunger_ng') then
-                hunger_ng.alter_hunger(clicker:get_player_name(), _def.item_eat)
+                hunger_ng.alter_hunger(p_name, _def.item_eat)
                 sound_name = 'hunger_ng_eat'
             elseif core.get_modpath('hbhunger') then
                 hbhunger.eat(_def.item_eat, nil, ItemStack({ name = 'x_farming:' .. name .. '_1' }), clicker, pointed_thing)
                 sound_name = nil
             elseif core.get_modpath('stamina') and core.global_exists('stamina') then
                 -- extra check for global variable since there are some mods called "stamina" without registering global "stamina" namespace
-                -- @see https://content.core.net/threads/6791/
+                -- @see https://forum.luanti.org/viewtopic.php?t=6791
                 stamina.change_saturation(clicker, _def.item_eat)
                 sound_name = 'stamina_eat'
             elseif core.get_modpath('mcl_hunger') then
@@ -2824,7 +3114,7 @@ function x_farming.register_pie(name, def)
                 mcl_hunger.set_hunger(clicker, math.min(h + _def.item_eat, 20))
                 sound_name = 'mcl_hunger_bite'
             else
-                core.item_eat(_def.item_eat)
+                clicker:set_hp(clicker:get_hp() + _def.item_eat, { type = 'eat', from = 'x_farming' })
             end
 
             if sound_name then
@@ -2836,37 +3126,32 @@ function x_farming.register_pie(name, def)
 
         -- Node
         core.register_node('x_farming:' .. name .. '_' .. i, d)
-
-        local craftitem_def = {
-            description = def.short_description .. ' ' .. S('Slice') .. '\n' .. S('Compost chance') .. ': 100%\n'
-            .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': ' .. _def.item_eat),
-            inventory_image = 'x_farming_slice_' .. name .. '.png',
-            wield_image = 'x_farming_slice_' .. name .. '.png',
-            groups = {
-                -- MTG
-                -- X Farming
-                compost = 100,
-                -- MCL
-                food = 3,
-                eatable = 10,
-                compostability = 100,
-            },
-            -- MCL
-            _mcl_saturation = 10.0,
-        }
-
-        if core.get_modpath('farming') then
-            craftitem_def.on_use = core.item_eat(_def.item_eat)
-        end
-
-        if core.get_modpath('mcl_farming') then
-            craftitem_def.on_place = core.item_eat(_def.item_eat)
-            craftitem_def.on_secondary_use = core.item_eat(_def.item_eat)
-        end
-
-        -- Craftitem
-        core.register_craftitem('x_farming:slice_' .. name, craftitem_def)
     end
+
+    local craftitem_def = {
+        description = def.short_description .. ' ' .. S('Slice') .. '\n' .. S('Compost chance') .. ': 100%\n'
+            .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': ' .. _def.item_eat) .. '\n'
+            .. S('A delicious slice of freshly baked pie.'),
+        short_description = def.short_description .. ' ' .. S('Slice'),
+        inventory_image = 'x_farming_slice_' .. name .. '.png',
+        wield_image = 'x_farming_slice_' .. name .. '.png',
+        groups = {
+            -- MTG
+            -- X Farming
+            compost = 100,
+            -- MCL
+            food = 3,
+            eatable = 10,
+            compostability = 100,
+        },
+        -- MCL
+        _mcl_saturation = 10.0,
+        on_use = core.item_eat(_def.item_eat),
+        on_secondary_use = core.item_eat(_def.item_eat),
+    }
+
+    -- Craftitem
+    core.register_craftitem('x_farming:slice_' .. name, craftitem_def)
 end
 
 --
@@ -2900,34 +3185,38 @@ end
 
 function x_farming.mcl.hoe_on_place_function(uses)
     return function(itemstack, user, pointed_thing)
+        if not user or not user:is_player() or not pointed_thing or pointed_thing.type ~= 'node' then
+            return itemstack
+        end
+
         -- Call on_rightclick if the pointed node defines it
         local node = core.get_node(pointed_thing.under)
+        local ndef = core.registered_nodes[node.name]
 
         -- Custom: add support for MTG definition farming
-        local regN = core.registered_nodes
-        if regN[node.name].soil ~= nil
-            and regN[node.name].soil.wet ~= nil
-            and regN[node.name].soil.dry ~= nil
-        then
+        if ndef and ndef.soil and ndef.soil.wet and ndef.soil.dry then
             return x_farming.hoe_on_use(itemstack, user, pointed_thing, uses)
         end
 
-        if user and not user:get_player_control().sneak then
-            if core.registered_nodes[node.name] and core.registered_nodes[node.name].on_rightclick then
-                return core.registered_nodes[node.name].on_rightclick(pointed_thing.under, node, user, itemstack) or itemstack
+        if not user:get_player_control().sneak then
+            if ndef and ndef.on_rightclick then
+                return ndef.on_rightclick(pointed_thing.under, node, user, itemstack) or itemstack
             end
         end
 
-        if core.is_protected(pointed_thing.under, user:get_player_name()) then
-            core.record_protection_violation(pointed_thing.under, user:get_player_name())
+        local p_name = user:get_player_name()
+
+        if core.is_protected(pointed_thing.under, p_name) then
+            core.record_protection_violation(pointed_thing.under, p_name)
             return itemstack
         end
 
         if x_farming.mcl.create_soil(pointed_thing.under, user:get_inventory()) then
-            if not core.is_creative_enabled(user:get_player_name()) then
+            if not core.is_creative_enabled(p_name) then
                 itemstack:add_wear_by_uses(uses)
             end
-            return itemstack
         end
+
+        return itemstack
     end
 end

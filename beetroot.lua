@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -37,7 +37,8 @@ x_farming.register_plant('x_farming:beetroot', {
 ---needed
 local beetroot_def = {
     description = S('Beetroot') .. '\n' .. S('Compost chance') .. ': 65%\n'
-        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 3'),
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 3') .. '\n'
+        .. S('Sweet root vegetable. Cook with a bowl to prepare hearty Beetroot Soup.'),
     short_description = S('Beetroot'),
     groups = {
         -- X Farming
@@ -49,26 +50,39 @@ local beetroot_def = {
     },
     _mcl_saturation = 1.2,
     _mcl_blast_resistance = 0,
+    on_use = core.item_eat(3),
+    on_secondary_use = core.item_eat(3),
 }
-
-if core.get_modpath('farming') then
-    beetroot_def.on_use = core.item_eat(3)
-end
-
-if core.get_modpath('mcl_farming') then
-    beetroot_def.on_place = core.item_eat(3)
-    beetroot_def.on_secondary_use = core.item_eat(3)
-end
 
 core.override_item('x_farming:beetroot', beetroot_def)
 
 ---crate
 x_farming.register_crate('crate_beetroot_3', {
     description = S('Beetroot Crate'),
+    short_description = S('Beetroot Crate'),
     tiles = { 'x_farming_crate_beetroot_3.png' },
     _custom = {
         crate_item = 'x_farming:beetroot'
     }
+})
+
+x_farming.register_crop_deduplication({
+    x_name = 'x_farming:beetroot',
+    x_seed = 'x_farming:seed_beetroot',
+    mtg_name = 'farming:beetroot',
+    mtg_seed = { 'farming:seed_beetroot', 'farming:beetroot' },
+    mtg_stage_prefix = 'farming:beetroot_',
+    mcl_name = { 'mcl_farming:beetroot_item', 'mcl_farming:beetroot' },
+    mcl_seed = 'mcl_farming:beetroot_seeds',
+    mcl_stages = { 'mcl_farming:beetroot_1', 'mcl_farming:beetroot_2', 'mcl_farming:beetroot_3', 'mcl_farming:beetroot' },
+    mcl_node = 'mcl_farming:beetroots',
+    steps = 8,
+})
+
+x_farming.register_item_deduplication('food', {
+    x_name = 'x_farming:beetroot_soup',
+    mtg_name = 'farming:beetroot_soup',
+    mcl_name = 'mcl_farming:beetroot_soup',
 })
 
 core.register_on_mods_loaded(function()

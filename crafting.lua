@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,12 +13,14 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 --
 -- Crafting recipes
 --
+
+local empty_bottle = x_farming.vessels and 'vessels:glass_bottle' or 'x_farming:glass_bottle'
 
 -- Cocoa
 core.register_craft({
@@ -66,7 +68,7 @@ core.register_craft({
 core.register_craft({
     output = 'x_farming:bowl 3',
     recipe = {
-        { 'group:wood', '', 'group:wood' },
+        { 'group:wood', 'group:stick', 'group:wood' },
         { '', 'group:wood', '' }
     }
 })
@@ -107,30 +109,92 @@ core.register_craft({
     recipe = { 'x_farming:coffee', 'x_farming:bottle_water' }
 })
 
-if x_farming.vessels then
+core.register_craft({
+    type = 'cooking',
+    cooktime = 7,
+    output = 'x_farming:coffee_cup_hot',
+    recipe = 'x_farming:bottle_coffee',
+    replacements = { { 'x_farming:bottle_coffee', empty_bottle } }
+})
+
+-- Iced Coffee
+if core.get_modpath('default') then
     core.register_craft({
-        type = 'cooking',
-        cooktime = 7,
-        output = 'x_farming:coffee_cup_hot',
-        recipe = 'x_farming:bottle_coffee',
-        replacements = { { 'x_farming:bottle_coffee', 'vessels:glass_bottle' } }
+        type = 'shapeless',
+        output = 'x_farming:iced_coffee',
+        recipe = { 'x_farming:bottle_coffee', 'default:ice' }
+    })
+    core.register_craft({
+        type = 'shapeless',
+        output = 'x_farming:iced_coffee',
+        recipe = { 'x_farming:bottle_coffee', 'default:snow' }
+    })
+    core.register_craft({
+        type = 'shapeless',
+        output = 'x_farming:iced_coffee',
+        recipe = { 'x_farming:bottle_coffee', 'default:snowblock' }
+    })
+elseif core.get_modpath('mcl_core') then
+    core.register_craft({
+        type = 'shapeless',
+        output = 'x_farming:iced_coffee',
+        recipe = { 'x_farming:bottle_coffee', 'group:ice' }
+    })
+    core.register_craft({
+        type = 'shapeless',
+        output = 'x_farming:iced_coffee',
+        recipe = { 'x_farming:bottle_coffee', 'mcl_core:snowball' }
+    })
+    core.register_craft({
+        type = 'shapeless',
+        output = 'x_farming:iced_coffee',
+        recipe = { 'x_farming:bottle_coffee', 'mcl_core:snow' }
     })
 else
     core.register_craft({
-        type = 'cooking',
-        cooktime = 7,
-        output = 'x_farming:coffee_cup_hot',
-        recipe = 'x_farming:bottle_coffee',
-        replacements = { { 'x_farming:bottle_coffee', 'x_farming:glass_bottle' } }
+        type = 'shapeless',
+        output = 'x_farming:iced_coffee',
+        recipe = { 'x_farming:bottle_coffee', 'group:ice' }
     })
 end
+
+-- Mocha
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:mocha',
+    recipe = { 'x_farming:bottle_coffee', 'x_farming:chocolate' }
+})
+
+-- Coffee Cake
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:coffee_cake',
+    recipe = { 'x_farming:flour', 'x_farming:bottle_coffee', 'x_farming:sugar', 'x_farming:bottle_soymilk' },
+    replacements = {
+        { 'x_farming:bottle_coffee', empty_bottle },
+        { 'x_farming:bottle_soymilk', empty_bottle }
+    }
+})
 
 -- Corn
 core.register_craft({
     type = 'cooking',
     cooktime = 10,
-    output = 'x_farming:corn_pop',
+    output = 'x_farming:roasted_corn',
     recipe = 'x_farming:corn'
+})
+
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:seed_corn 2',
+    recipe = { 'x_farming:corn' }
+})
+
+core.register_craft({
+    type = 'cooking',
+    cooktime = 5,
+    output = 'x_farming:corn_pop',
+    recipe = 'x_farming:seed_corn'
 })
 
 core.register_craft({
@@ -140,6 +204,37 @@ core.register_craft({
         { 'default:paper', 'x_farming:salt', 'default:paper' },
         { 'default:paper', 'default:paper', 'default:paper' },
     }
+})
+
+-- Cornbread
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:cornbread',
+    recipe = { 'x_farming:corn', 'x_farming:corn', 'x_farming:flour', 'x_farming:bottle_water' },
+    replacements = { { 'x_farming:bottle_water', empty_bottle } }
+})
+
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:cornbread',
+    recipe = { 'x_farming:corn', 'x_farming:corn', 'x_farming:flour', 'x_farming:bottle_soymilk' },
+    replacements = { { 'x_farming:bottle_soymilk', empty_bottle } }
+})
+
+if core.get_modpath('bucket') then
+    core.register_craft({
+        type = 'shapeless',
+        output = 'x_farming:cornbread',
+        recipe = { 'x_farming:corn', 'x_farming:corn', 'x_farming:flour', 'bucket:bucket_water' },
+        replacements = { { 'bucket:bucket_water', 'bucket:bucket_empty' } }
+    })
+end
+
+-- Tortilla
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:tortilla 2',
+    recipe = { 'x_farming:corn', 'x_farming:flour' }
 })
 
 -- Melon
@@ -211,21 +306,64 @@ core.register_craft({
 })
 
 -- Pumpkin
--- pumpkin lantern recipe
+-- pumpkin lantern recipe (with carved pumpkin or full block)
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:pumpkin_lantern',
+    recipe = { 'x_farming:pumpkin_carved', 'group:torch' }
+})
+
 core.register_craft({
     output = 'x_farming:pumpkin_lantern',
     recipe = {
         { '', '', '' },
-        { '', 'x_farming:bottle_soymilk', '' },
+        { '', 'x_farming:pumpkin_block', '' },
         { '', 'group:torch', '' }
     },
 })
 
--- pumpkin pie crafting recipe
+-- pumpkin pie crafting recipe (with pumpkin mash or pumpkin block)
 core.register_craft({
     type = 'shapeless',
     output = 'x_farming:pumpkin_pie',
-    recipe = { 'x_farming:pumpkin_block', 'x_farming:flour', 'x_farming:bottle_soymilk', 'x_farming:sugar' }
+    recipe = { 'x_farming:pumpkin_mash', 'x_farming:flour', 'x_farming:bottle_soymilk', 'x_farming:sugar' },
+    replacements = {
+        { 'x_farming:bottle_soymilk', empty_bottle }
+    }
+})
+
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:pumpkin_pie',
+    recipe = { 'x_farming:pumpkin_block', 'x_farming:flour', 'x_farming:bottle_soymilk', 'x_farming:sugar' },
+    replacements = {
+        { 'x_farming:bottle_soymilk', empty_bottle }
+    }
+})
+
+-- pumpkin soup recipes
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:pumpkin_soup',
+    recipe = { 'x_farming:pumpkin_mash', 'x_farming:pumpkin_mash', 'x_farming:bowl' }
+})
+
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:pumpkin_soup',
+    recipe = { 'x_farming:pumpkin_mash', 'x_farming:bottle_soymilk', 'x_farming:bowl' },
+    replacements = {
+        { 'x_farming:bottle_soymilk', empty_bottle }
+    }
+})
+
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:pumpkin_soup',
+    recipe = { 'x_farming:pumpkin_mash', 'x_farming:bottle_water', 'x_farming:bowl' },
+    replacements = {
+        { 'x_farming:bottle_water', empty_bottle }
+    }
 })
 
 --- FUELS
@@ -239,8 +377,20 @@ core.register_craft({
 
 core.register_craft({
     type = 'fuel',
+    recipe = 'x_farming:pumpkin_carved',
+    burntime = 20,
+})
+
+core.register_craft({
+    type = 'fuel',
     recipe = 'x_farming:pumpkin_lantern',
     burntime = 20,
+})
+
+core.register_craft({
+    type = 'fuel',
+    recipe = 'x_farming:pumpkin_mash',
+    burntime = 5,
 })
 
 core.register_craft({
@@ -288,7 +438,7 @@ if x_farming.vessels then
             'vessels:glass_bottle', 'vessels:glass_bottle', 'vessels:glass_bottle',
             'vessels:glass_bottle', 'vessels:glass_bottle', 'bucket:bucket_water'
         },
-        replacements = { { 'bucket:water_bucket', 'bucket:bucket_empty' } },
+        replacements = { { 'bucket:bucket_water', 'bucket:bucket_empty' } },
     })
 
     core.register_craft({
@@ -308,7 +458,7 @@ else
             'x_farming:glass_bottle', 'x_farming:glass_bottle', 'x_farming:glass_bottle',
             'x_farming:glass_bottle', 'x_farming:glass_bottle', 'bucket:bucket_water'
         },
-        replacements = { { 'bucket:water_bucket', 'bucket:bucket_empty' } },
+        replacements = { { 'bucket:bucket_water', 'bucket:bucket_empty' } },
     })
 
     core.register_craft({
@@ -347,15 +497,16 @@ core.register_craft({
 })
 
 -- Ice Fishing
-
-core.register_craft({
-    output = 'x_farming:seed_icefishing',
-    recipe = {
-        { 'group:pillow', 'x_farming:string', 'group:stick' },
-        { '', 'x_farming:string', 'group:stick' },
-        { '', 'x_farming:string', 'group:stick' }
-    },
-})
+if core.settings:get_bool('x_farming_enable_ice_fishing', true) then
+    core.register_craft({
+        output = 'x_farming:seed_icefishing',
+        recipe = {
+            { 'group:pillow', 'x_farming:string', 'group:stick' },
+            { '', 'x_farming:string', 'group:stick' },
+            { '', 'x_farming:string', 'group:stick' }
+        },
+    })
+end
 
 core.register_craft({
     output = 'dye:black 4',
@@ -469,32 +620,57 @@ core.register_craft({
     }
 })
 
-core.register_craft({
-    output = 'default:gold_lump',
-    recipe = {
-        { 'x_farming:goldfish' }
-    }
-})
+if core.settings:get_bool('x_farming_enable_ice_fishing', true) then
+    core.register_craft({
+        output = 'default:gold_lump',
+        recipe = {
+            { 'x_farming:goldfish' }
+        }
+    })
+
+    core.register_craft({
+        output = 'default:gold_ingot',
+        recipe = {
+            { 'x_farming:true_goldfish' }
+        }
+    })
+
+    core.register_craft({
+        output = 'default:iron_lump',
+        recipe = {
+            { 'x_farming:ironfish' }
+        }
+    })
+end
 
 core.register_craft({
-    output = 'default:gold_ingot',
-    recipe = {
-        { 'x_farming:true_goldfish' }
-    }
-})
-
-core.register_craft({
-    output = 'default:iron_lump',
-    recipe = {
-        { 'x_farming:ironfish' }
-    }
-})
-
-core.register_craft({
+    type = 'shapeless',
     output = 'x_farming:seed_pumpkin',
-    recipe = {
-        { 'x_farming:pumpkinseed' }
-    }
+    recipe = { 'x_farming:pumpkinseed' }
+})
+
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:seed_pumpkin 4',
+    recipe = { 'x_farming:pumpkin_block' }
+})
+
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:seed_pumpkin 4',
+    recipe = { 'x_farming:pumpkin' }
+})
+
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:seed_melon',
+    recipe = { 'x_farming:melon' }
+})
+
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:seed_melon 4',
+    recipe = { 'x_farming:melon_block' }
 })
 
 
@@ -639,8 +815,8 @@ core.register_craft({
 core.register_craft({
     output = 'x_farming:pillow_white',
     recipe = {
-        { 'x_farming:cotton', 'x_farming:cotton' },
-        { 'x_farming:cotton', 'x_farming:cotton' },
+        { 'x_farming:cotton', 'x_farming:string' },
+        { 'x_farming:string', 'x_farming:cotton' },
     }
 })
 
@@ -649,6 +825,22 @@ core.register_craft({
     recipe = {
         { 'x_farming:cotton' },
         { 'x_farming:cotton' },
+    }
+})
+
+-- Medical Bandage
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:bandage',
+    recipe = { 'x_farming:cotton', 'x_farming:cotton', 'x_farming:cotton' }
+})
+
+-- Canvas / Tarp Block
+core.register_craft({
+    output = 'x_farming:canvas 2',
+    recipe = {
+        { 'x_farming:cotton', 'x_farming:cotton' },
+        { 'x_farming:cotton', 'x_farming:cotton' },
     }
 })
 
@@ -729,19 +921,7 @@ core.register_craft({
     },
 })
 
-core.register_craft({
-    output = 'x_farming:honey_block',
-    recipe = {
-        { 'x_farming:bottle_honey', 'x_farming:bottle_honey' },
-        { 'x_farming:bottle_honey', 'x_farming:bottle_honey' },
-    },
-    replacements = {
-        { 'x_farming:bottle_honey', 'x_farming:glass_bottle' },
-        { 'x_farming:bottle_honey', 'x_farming:glass_bottle' },
-        { 'x_farming:bottle_honey', 'x_farming:glass_bottle' },
-        { 'x_farming:bottle_honey', 'x_farming:glass_bottle' },
-    },
-})
+local honey_bottle_empty = x_farming.vessels and 'vessels:glass_bottle' or 'x_farming:glass_bottle'
 
 core.register_craft({
     output = 'x_farming:honey_block',
@@ -750,10 +930,10 @@ core.register_craft({
         { 'x_farming:bottle_honey', 'x_farming:bottle_honey' },
     },
     replacements = {
-        { 'x_farming:bottle_honey', 'vessels:glass_bottle' },
-        { 'x_farming:bottle_honey', 'vessels:glass_bottle' },
-        { 'x_farming:bottle_honey', 'vessels:glass_bottle' },
-        { 'x_farming:bottle_honey', 'vessels:glass_bottle' },
+        { 'x_farming:bottle_honey', honey_bottle_empty },
+        { 'x_farming:bottle_honey', honey_bottle_empty },
+        { 'x_farming:bottle_honey', honey_bottle_empty },
+        { 'x_farming:bottle_honey', honey_bottle_empty },
     },
 })
 
@@ -896,6 +1076,12 @@ core.register_craft({
 core.register_craft({
     type = 'shapeless',
     output = 'x_farming:sushi_maki',
+    recipe = { 'x_farming:rice_grains', 'x_farming:dried_nori', 'group:fish' }
+})
+
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:sushi_maki',
     recipe = { 'x_farming:rice_grains', 'default:sand_with_kelp', 'group:fish' }
 })
 
@@ -997,3 +1183,176 @@ core.register_craft({
     output = 'x_farming:honey_kiwi_pie_1',
     recipe = { 'x_farming:slice_honey_kiwi_pie', 'x_farming:slice_honey_kiwi_pie', 'x_farming:slice_honey_kiwi_pie', 'x_farming:slice_honey_kiwi_pie' }
 })
+
+-- Slice pies into individual slices
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:slice_strawberry_pie 4',
+    recipe = { 'x_farming:strawberry_pie_1' }
+})
+
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:slice_chocolate_pie 4',
+    recipe = { 'x_farming:chocolate_pie_1' }
+})
+
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:slice_honey_kiwi_pie 4',
+    recipe = { 'x_farming:honey_kiwi_pie_1' }
+})
+
+-- Potato and Carrot reciprocal seed crafting
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:seed_potato',
+    recipe = { 'x_farming:potato' }
+})
+
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:potato',
+    recipe = { 'x_farming:seed_potato' }
+})
+
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:seed_carrot',
+    recipe = { 'x_farming:carrot' }
+})
+
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:carrot',
+    recipe = { 'x_farming:seed_carrot' }
+})
+
+-- Strawberry Culinary Expansion
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:jam_strawberry',
+    recipe = { 'x_farming:strawberry', 'x_farming:strawberry', 'x_farming:strawberry', 'x_farming:sugar', empty_bottle }
+})
+
+if x_farming.vessels then
+    core.register_craft({
+        type = 'shapeless',
+        output = 'x_farming:jam_strawberry',
+        recipe = { 'x_farming:strawberry', 'x_farming:strawberry', 'x_farming:strawberry', 'x_farming:sugar', 'x_farming:glass_bottle' }
+    })
+end
+
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:chocolate_strawberry 2',
+    recipe = { 'x_farming:strawberry', 'x_farming:strawberry', 'x_farming:chocolate' }
+})
+
+-- Fruit Bowl
+local apple_item = core.get_modpath('mcl_core') and 'mcl_core:apple' or 'default:apple'
+local berry_item = core.get_modpath('mcl_core') and 'mcl_core:sweet_berries' or 'default:blueberries'
+
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:fruit_bowl',
+    recipe = { 'x_farming:strawberry', 'x_farming:melon', berry_item, apple_item, 'x_farming:bowl' }
+})
+
+if core.get_modpath('default') then
+    core.register_craft({
+        type = 'shapeless',
+        output = 'x_farming:fruit_bowl',
+        recipe = { 'x_farming:strawberry', 'x_farming:melon', 'default:blueberries', 'default:apple', 'x_farming:bowl' }
+    })
+end
+
+if core.get_modpath('mcl_core') then
+    core.register_craft({
+        type = 'shapeless',
+        output = 'x_farming:fruit_bowl',
+        recipe = { 'x_farming:strawberry', 'x_farming:melon', 'mcl_core:sweet_berries', 'mcl_core:apple', 'x_farming:bowl' }
+    })
+end
+
+--
+-- Farming Expansion Tools & Nodes
+--
+
+-- Watering Can (Empty)
+core.register_craft({
+    output = 'x_farming:watering_can',
+    recipe = {
+        { 'group:wood', '', '' },
+        { 'default:steel_ingot', 'group:wood', 'default:steel_ingot' },
+        { '', 'default:steel_ingot', '' },
+    }
+})
+
+-- Sickles
+core.register_craft({
+    output = 'x_farming:sickle_wood',
+    recipe = {
+        { 'group:wood', 'group:wood', '' },
+        { '', 'group:wood', '' },
+        { '', 'group:stick', '' },
+    }
+})
+
+core.register_craft({
+    output = 'x_farming:sickle_stone',
+    recipe = {
+        { 'group:stone', 'group:stone', '' },
+        { '', 'group:stone', '' },
+        { '', 'group:stick', '' },
+    }
+})
+
+core.register_craft({
+    output = 'x_farming:sickle_steel',
+    recipe = {
+        { 'default:steel_ingot', 'default:steel_ingot', '' },
+        { '', 'default:steel_ingot', '' },
+        { '', 'group:stick', '' },
+    }
+})
+
+core.register_craft({
+    output = 'x_farming:sickle_diamond',
+    recipe = {
+        { 'default:diamond', 'default:diamond', '' },
+        { '', 'default:diamond', '' },
+        { '', 'group:stick', '' },
+    }
+})
+
+-- Irrigation Trough
+local water_bucket_item = 'bucket:bucket_water'
+local empty_bucket_item = 'bucket:bucket_empty'
+if core.get_modpath('mcl_buckets') then
+    water_bucket_item = 'mcl_buckets:bucket_water'
+    empty_bucket_item = 'mcl_buckets:bucket_empty'
+end
+
+core.register_craft({
+    output = 'x_farming:irrigation_trough',
+    recipe = {
+        { 'group:wood', water_bucket_item, 'group:wood' },
+        { 'group:wood', 'default:steel_ingot', 'group:wood' },
+        { 'group:wood', 'group:wood', 'group:wood' },
+    },
+    replacements = {
+        { water_bucket_item, empty_bucket_item }
+    }
+})
+
+-- Solar Drying Rack
+core.register_craft({
+    output = 'x_farming:drying_rack',
+    recipe = {
+        { 'group:wood', 'x_farming:string', 'group:wood' },
+        { 'x_farming:string', 'group:wood', 'x_farming:string' },
+        { 'group:stick', '', 'group:stick' },
+    }
+})
+

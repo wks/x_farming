@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,18 +13,33 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
 
-local function place_rope(pos, itemstack)
+local function place_rope(pos, itemstack, player_name)
     local next_node = core.get_node(pos)
     local stack_name = itemstack:get_name()
+    local is_creative = player_name and player_name ~= '' and core.is_creative_enabled(player_name)
+    local placed = 0
 
     while next_node.name == 'air' and not itemstack:is_empty() do
+        if core.is_protected(pos, player_name or '') then
+            core.record_protection_violation(pos, player_name or '')
+            break
+        end
+
         core.set_node(pos, { name = stack_name, param1 = 0 })
-        itemstack:take_item()
+        if not is_creative then
+            itemstack:take_item()
+        else
+            placed = placed + 1
+            if placed >= 1 then
+                break
+            end
+        end
+
         pos.y = pos.y - 1
         next_node = core.get_node(pos)
     end
@@ -33,7 +48,8 @@ local function place_rope(pos, itemstack)
 end
 
 core.register_node('x_farming:rope', {
-    description = S('Rope') .. '. ' .. S('Placing rope on rope will prelong the rope downwards.'),
+    description = S('Rope') .. '\n' .. S('Climbable. Placing rope on rope extends it downwards. Punch rope to retrieve the column below.'),
+    short_description = S('Rope'),
     drawtype = 'plantlike',
     walkable = false,
     paramtype = 'light',
@@ -55,20 +71,27 @@ core.register_node('x_farming:rope', {
     },
     sounds = x_farming.node_sound_rope_defaults(),
     on_place = function(itemstack, placer, pointed_thing)
-        local control = placer:get_player_control()
+        if not placer then
+            return itemstack
+        end
+
+        local is_player = placer:is_player()
+        local control = is_player and placer:get_player_control() or {}
+        local player_name = is_player and placer:get_player_name() or ''
         local pt_pos = core.get_pointed_thing_position(pointed_thing)
 
         if pt_pos and pointed_thing.type == 'node' then
             local pt_node = core.get_node(pt_pos)
 
-            if core.is_protected(pt_pos, placer:get_player_name()) then
+            if core.is_protected(pt_pos, player_name) then
+                core.record_protection_violation(pt_pos, player_name)
                 return itemstack
             end
 
             local pt_node_def = core.registered_nodes[pt_node.name]
 
             -- check if we have to use default on_place first
-            if pt_node_def.on_rightclick then
+            if pt_node_def and pt_node_def.on_rightclick and not control.sneak then
                 return pt_node_def.on_rightclick(pt_pos, pt_node, placer, itemstack, pointed_thing)
             end
         end
@@ -87,24 +110,31 @@ core.register_node('x_farming:rope', {
                     next_node = core.get_node(_pos)
                 end
 
-                return place_rope(_pos, itemstack)
+                return place_rope(_pos, itemstack, player_name)
             end
         end
 
         if pointed_thing.type == 'node' then
             local pos = pointed_thing.above
 
-            if core.is_protected(pos, placer:get_player_name()) then
+            if core.is_protected(pos, player_name) then
+                core.record_protection_violation(pos, player_name)
                 return itemstack
             end
 
-            return place_rope(pos, itemstack)
+            return place_rope(pos, itemstack, player_name)
         end
 
         return itemstack
     end,
     on_punch = function(pos, node, puncher, pointed_thing)
-        if core.is_protected(pos, puncher:get_player_name()) then
+        if not puncher or not puncher:is_player() then
+            return
+        end
+
+        local puncher_name = puncher:get_player_name()
+        if core.is_protected(pos, puncher_name) then
+            core.record_protection_violation(pos, puncher_name)
             return
         end
 
@@ -113,6 +143,11 @@ core.register_node('x_farming:rope', {
         local node_below = core.get_node(below)
 
         while core.get_item_group(node_below.name, 'rope') > 0 do
+            if core.is_protected(below, puncher_name) then
+                core.record_protection_violation(below, puncher_name)
+                break
+            end
+
             core.remove_node(below)
             below.y = below.y - 1
             count = count + 1
@@ -143,13 +178,14 @@ core.register_node('x_farming:rope', {
         end
 
         local inv = puncher:get_inventory()
+        local drop_pos = puncher:get_pos()
 
         for _, stack in ipairs(stacks) do
             if inv and inv:room_for_item('main', stack) then
                 inv:add_item('main', stack)
             else
                 -- drop on the ground
-                core.add_item(puncher:get_pos(), stack)
+                core.add_item(drop_pos, stack)
             end
         end
 
@@ -158,7 +194,8 @@ core.register_node('x_farming:rope', {
 })
 
 core.register_node('x_farming:safety_net', {
-    description = S('Safety Net. No fall damage when landing on this net.'),
+    description = S('Safety Net') .. '\n' .. S('Bouncy net that completely negates fall damage when landing on it.'),
+    short_description = S('Safety Net'),
     drawtype = 'nodebox',
     node_box = {
         type = 'fixed',
@@ -196,7 +233,8 @@ core.register_node('x_farming:safety_net', {
 })
 
 core.register_node('x_farming:rope_fence', {
-    description = S('Rope') .. ' ' .. S('Fence'),
+    description = S('Rope Fence') .. '\n' .. S('Climbable decorative fence woven from strong ropes.'),
+    short_description = S('Rope Fence'),
     drawtype = 'nodebox',
     paramtype = 'light',
     climbable = true,

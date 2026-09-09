@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -25,16 +25,15 @@ end
 
 -- SALT
 core.register_craftitem('x_farming:salt', {
-    description = S('Salt'),
+    description = S('Salt') .. '\n' .. S('Mineral seasoning used in cooking recipes.'),
     short_description = S('Salt'),
-    tiles = { 'x_farming_salt.png' },
     inventory_image = 'x_farming_salt.png',
     wield_image = 'x_farming_salt.png'
 })
 
 core.register_node('x_farming:seed_salt', {
-    description = S('Salty Water (plant soil)'),
-    short_description = S('Salty Water (plant soil)'),
+    description = S('Salt Water Pool') .. '\n' .. S('Place on soil in sunlight to evaporate water and harvest salt crystals.'),
+    short_description = S('Salt Water Pool'),
     inventory_image = 'x_farming_salt_water.png',
     wield_image = 'x_farming_salt_water.png',
     fertility = { 'grassland' },
@@ -97,6 +96,10 @@ core.register_node('x_farming:seed_salt', {
     on_timer = x_farming.grow_plant,
 
     on_place = function(itemstack, placer, pointed_thing)
+        if not pointed_thing or pointed_thing.type ~= 'node' then
+            return itemstack
+        end
+
         local under = pointed_thing.under
         local node = core.get_node(under)
         local udef = core.registered_nodes[node.name]
@@ -692,8 +695,8 @@ core.register_lbm({
 
 ---bag
 x_farming.register_bag('bag_salt', {
-    description = S('Salt') .. ' Bag',
-    short_description = S('Salt') .. ' Bag',
+    description = S('Salt Bag'),
+    short_description = S('Salt Bag'),
     tiles = { 'x_farming_bag_salt.png' },
     _custom = {
         bag_item = 'x_farming:salt'

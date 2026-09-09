@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -34,7 +34,8 @@ x_farming.register_plant('x_farming:corn', {
 
 -- needed
 local corn_def = {
-    description = S('Corn') .. '\n' .. S('Compost chance') .. ': 50%',
+    description = S('Corn') .. '\n' .. S('Compost chance') .. ': 50%\n'
+        .. S('Sweet yellow corn cob. Can be roasted on a stove or ground into flour.'),
     short_description = S('Corn'),
     groups = {
         -- X Farming
@@ -87,7 +88,7 @@ core.override_item('x_farming:corn_10', {
 })
 
 -- Popped corn
-local popperd_corn_def = {
+local popped_corn_def = {
     description = S('Popped corn') .. '\n' .. S('Compost chance') .. ': 50%\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 1'),
     short_description = S('Popped corn'),
@@ -97,21 +98,87 @@ local popperd_corn_def = {
         compost = 50,
         -- MCL
         food = 2,
-        eatable = 2,
+        eatable = 1,
         compostability = 50
     },
+    on_use = core.item_eat(1),
+    on_secondary_use = core.item_eat(1),
 }
 
-if core.get_modpath('farming') then
-    popperd_corn_def.on_use = core.item_eat(1)
-end
+core.register_craftitem('x_farming:corn_pop', popped_corn_def)
+core.register_alias('x_farming:popped_corn', 'x_farming:corn_pop')
 
-if core.get_modpath('mcl_farming') then
-    popperd_corn_def.on_place = core.item_eat(1)
-    popperd_corn_def.on_secondary_use = core.item_eat(1)
-end
+-- Roasted Corn on the Cob
+local roasted_corn_def = {
+    description = S('Roasted Corn on the Cob') .. '\n' .. S('Compost chance') .. ': 50%\n'
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 5') .. '\n'
+        .. S('Charred juicy corn on the cob roasted over heat.'),
+    short_description = S('Roasted Corn on the Cob'),
+    inventory_image = 'x_farming_corn_roasted.png',
+    groups = {
+        -- MTG
+        compost = 50,
+        flammable = 2,
+        -- MCL
+        food = 2,
+        eatable = 5,
+        compostability = 50,
+    },
+    _mcl_saturation = 6.0,
+    on_use = core.item_eat(5),
+    on_secondary_use = core.item_eat(5),
+}
 
-core.register_craftitem('x_farming:corn_pop', popperd_corn_def)
+core.register_craftitem('x_farming:roasted_corn', roasted_corn_def)
+core.register_alias('x_farming:corn_roasted', 'x_farming:roasted_corn')
+
+-- Cornbread
+local cornbread_def = {
+    description = S('Cornbread') .. '\n' .. S('Compost chance') .. ': 85%\n'
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 7') .. '\n'
+        .. S('Hearty golden bread baked from corn and flour.'),
+    short_description = S('Cornbread'),
+    inventory_image = 'x_farming_cornbread.png',
+    groups = {
+        -- MTG
+        food_bread = 1,
+        compost = 85,
+        flammable = 2,
+        -- MCL
+        food = 2,
+        eatable = 7,
+        compostability = 85,
+    },
+    _mcl_saturation = 7.2,
+    on_use = core.item_eat(7),
+    on_secondary_use = core.item_eat(7),
+}
+
+core.register_craftitem('x_farming:cornbread', cornbread_def)
+
+-- Tortilla
+local tortilla_def = {
+    description = S('Tortilla') .. '\n' .. S('Compost chance') .. ': 65%\n'
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 3') .. '\n'
+        .. S('Thin unleavened flatbread made from cornmeal.'),
+    short_description = S('Tortilla'),
+    inventory_image = 'x_farming_tortilla.png',
+    groups = {
+        -- MTG
+        food_bread = 1,
+        compost = 65,
+        flammable = 2,
+        -- MCL
+        food = 2,
+        eatable = 3,
+        compostability = 65,
+    },
+    _mcl_saturation = 3.6,
+    on_use = core.item_eat(3),
+    on_secondary_use = core.item_eat(3),
+}
+
+core.register_craftitem('x_farming:tortilla', tortilla_def)
 
 -- Popcorn
 local popcorn_def = {
@@ -165,6 +232,8 @@ if core.get_modpath('mcl_farming') then
 end
 
 core.register_node('x_farming:corn_popcorn', popcorn_def)
+core.register_alias('x_farming:popcorn', 'x_farming:corn_popcorn')
+core.register_alias('x_farming:popcorn_bucket', 'x_farming:corn_popcorn')
 
 ---crate
 x_farming.register_crate('crate_corn_3', {

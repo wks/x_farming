@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -108,7 +108,7 @@ core.register_node('x_farming:pine_nut_sapling', {
     paramtype = 'light',
     sunlight_propagates = true,
     walkable = false,
-    on_timer = x_farming.grow_pine_nut_tree,
+    on_timer = x_farming.grow_sapling,
     selection_box = {
         type = 'fixed',
         fixed = { -4 / 16, -0.5, -4 / 16, 4 / 16, 7 / 16, 4 / 16 }
@@ -154,7 +154,8 @@ core.register_node('x_farming:pine_nut_sapling', {
 
 -- fruit
 local pine_nut_def = {
-    description = S('Pine Nut') .. '\n' .. S('Compost chance') .. ': 65%',
+    description = S('Pine Nut') .. '\n' .. S('Compost chance') .. ': 65%\n'
+        .. S('Edible nut harvested from pine cones. Roast in a furnace or stove to eat.'),
     short_description = S('Pine Nut'),
     drawtype = 'plantlike',
     tiles = { 'x_farming_pine_nut.png' },
@@ -193,6 +194,9 @@ local pine_nut_def = {
         -- ALL
         flammable = 2,
         attached_node = 1,
+        food = 2,
+        fruit = 1,
+        food_fruit = 1,
     },
     _mcl_blast_resistance = 0,
     _mcl_hardness = 0,
@@ -213,9 +217,10 @@ local pine_nut_def = {
 core.register_node('x_farming:pine_nut', pine_nut_def)
 
 local pine_nut_roasted_def = {
-    description = S('Pine Nut Roasted') .. '\n' .. S('Compost chance') .. ': 85%\n'
-        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2'),
-    short_description = S('Pine Nut Roasted'),
+    description = S('Roasted Pine Nut') .. '\n' .. S('Compost chance') .. ': 85%\n'
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2') .. '\n'
+        .. S('Crunchy and nutritious roasted snack.'),
+    short_description = S('Roasted Pine Nut'),
     inventory_image = 'x_farming_pine_nut_roasted.png',
     groups = {
         -- MTG
@@ -240,24 +245,19 @@ local pine_nut_roasted_def = {
     },
     _mcl_blast_resistance = 0,
     _mcl_hardness = 0,
+    on_use = core.item_eat(2),
+    on_secondary_use = core.item_eat(2),
 }
 
-if core.get_modpath('farming') then
-    pine_nut_roasted_def.on_use = core.item_eat(2)
-end
-
-if core.get_modpath('mcl_farming') then
-    pine_nut_roasted_def.on_place = core.item_eat(2)
-    pine_nut_roasted_def.on_secondary_use = core.item_eat(2)
-end
-
 core.register_craftitem('x_farming:pine_nut_roasted', pine_nut_roasted_def)
+core.register_alias('x_farming:roasted_pine_nuts', 'x_farming:pine_nut_roasted')
+core.register_alias('x_farming:roasted_pine_nut', 'x_farming:pine_nut_roasted')
 
 core.register_node('x_farming:pine_nut_mark', {
     description = S('Pine Nut Marker'),
     short_description = S('Pine Nut Marker'),
-    inventory_image = 'x_farming:pine_nut.png^x_farming_invisible_node_overlay.png',
-    wield_image = 'x_farming:pine_nut.png^x_farming_invisible_node_overlay.png',
+    inventory_image = 'x_farming_pine_nut.png^x_farming_invisible_node_overlay.png',
+    wield_image = 'x_farming_pine_nut.png^x_farming_invisible_node_overlay.png',
     drawtype = 'airlike',
     paramtype = 'light',
     sunlight_propagates = true,
@@ -321,7 +321,7 @@ core.register_node('x_farming:pine_nut_wood', {
     sounds = x_farming.node_sound_wood_defaults(),
 })
 
-if core.global_exists('stairs') and core.get_modpath('stairs') then
+if core.get_modpath('stairs') then
     stairs.register_stair_and_slab(
         'pine_nut_wood',
         'x_farming:pine_nut_wood',

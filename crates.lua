@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,14 +13,15 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
 
 ---Crates
 x_farming.register_crate('crate_empty', {
-    description = S('Empty Crate'),
+    description = S('Empty Crate') .. '\n' .. S('Compact crop storage. Place and right-click with crops/produce to store them, or punch to retrieve.'),
+    short_description = S('Empty Crate'),
     tiles = { 'x_farming_crate_empty.png' },
     groups = {
         -- MTG
@@ -38,7 +39,19 @@ x_farming.register_crate('crate_empty', {
     stack_max = tonumber(core.settings:get('default_stack_max')) or 99
 })
 
-if core.get_modpath('farming') then
+if core.get_modpath('mcl_farming') then
+    ---crate wheat for MCL
+    x_farming.register_crate('crate_wheat_3', {
+        description = S('Wheat Crate'),
+        short_description = S('Wheat Crate'),
+        tiles = { 'x_farming_crate_wheat_3.png' },
+        _custom = {
+            crate_item = 'mcl_farming:wheat_item'
+        }
+    })
+    x_farming.allowed_crate_items['mcl_farming:wheat_item'] = true
+    x_farming.allowed_crate_items['farming:wheat'] = true
+elseif core.get_modpath('farming') then
     ---crate wheat
     x_farming.register_crate('crate_wheat_3', {
         description = S('Wheat Crate'),
@@ -59,3 +72,13 @@ if core.get_modpath('farming') then
         }
     })
 end
+
+--- Timer for crates
+core.register_lbm({
+    label = 'x_farming timer for crates',
+    name = 'x_farming:start_nodetimer_crates',
+    nodenames = x_farming.lbm_nodenames_crates,
+    action = function(pos, node)
+        x_farming.tick_again_crates(pos)
+    end
+})

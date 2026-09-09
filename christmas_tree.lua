@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,13 +13,15 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
 
 core.register_node('x_farming:christmas_tree_sapling', {
-    description = S('Christmas Tree Sapling') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Christmas Tree Sapling') .. '\n'
+        .. S('Festive conifer sapling. Grows into a towering illuminated holiday tree.') .. '\n'
+        .. S('Compost chance') .. ': 30%',
     short_description = S('Christmas Tree Sapling'),
     drawtype = 'plantlike',
     tiles = { 'x_farming_christmas_tree_sapling.png' },
@@ -74,7 +76,9 @@ core.register_node('x_farming:christmas_tree_sapling', {
 
 -- Decorated Pine Leaves
 core.register_node('x_farming:christmas_tree_leaves', {
-    description = S('Decorated Pine Leaves') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Decorated Pine Leaves') .. '\n'
+        .. S('Festive pine foliage with blinking colorful lights.') .. '\n'
+        .. S('Compost chance') .. ': 30%',
     short_description = S('Decorated Pine Leaves'),
     drawtype = 'allfaces_optional',
     tiles = {
@@ -122,6 +126,7 @@ core.register_node('x_farming:christmas_tree_leaves', {
 -- Star
 core.register_node('x_farming:christmas_tree_star', {
     description = S('Christmas Tree Star'),
+    short_description = S('Christmas Tree Star'),
     tiles = { 'x_farming_christmas_tree_star.png' },
     inventory_image = 'x_farming_christmas_tree_star.png',
     wield_image = 'x_farming_christmas_tree_star.png',

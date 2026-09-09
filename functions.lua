@@ -1,9 +1,9 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
-    modify it pos the terms of the GNU Lesser General Public
+    modify it under the terms of the GNU Lesser General Public
     License as published by the Free Software Foundation; either
     version 2.1 of the License, or (at your option) any later version.
 
@@ -13,10 +13,15 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
--- Activate timers on bees which were spawned without starting the timer (bug was fixed in 5d04f7fdc5cb43e7573438a864c3730e05cff608)
+local bee_timer_nodes = { 'x_farming:bee' }
+if core.get_modpath('everness') then
+    table.insert(bee_timer_nodes, 'everness:lotus_flower_purple')
+    table.insert(bee_timer_nodes, 'everness:lotus_flower_pink')
+end
+
 core.register_lbm({
     -- Descriptive label for profiling purposes (optional).
     -- Definitions with identical labels will be listed as one.
@@ -28,11 +33,7 @@ core.register_lbm({
     -- List of node names to trigger the LBM on.
     -- Names of non-registered nodes and groups (as group:groupname)
     -- will work as well.
-    nodenames = {
-        'x_farming:bee',
-        'x_farming:lotus_flower_purple',
-        'x_farming:lotus_flower_pink'
-    },
+    nodenames = bee_timer_nodes,
 
     -- Function triggered for each qualifying node.
     -- `dtime_s` is the in-game time (in seconds) elapsed since the block
@@ -41,7 +42,7 @@ core.register_lbm({
         local timer = core.get_node_timer(pos)
 
         if not timer:is_started() then
-            core.get_node_timer(pos):start(1)
+            timer:start(math.random(20, 60))
         end
     end
 })

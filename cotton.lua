@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -55,6 +55,124 @@ x_farming.register_crate('crate_cotton2_3', {
         crate_item = 'x_farming:cotton'
     }
 })
+
+-- Medical Bandage
+local function use_bandage(itemstack, user)
+    if not user or not user:is_player() then
+        return itemstack
+    end
+    local hp = user:get_hp()
+    local hp_max = user:get_properties().hp_max or 20
+    local needs_hp = hp < hp_max
+    local restored_stamina = false
+
+    if core.global_exists('stamina') and stamina.change_saturation then
+        stamina.change_saturation(user, 4)
+        restored_stamina = true
+    end
+    if core.global_exists('mcl_sprint') and mcl_sprint.set_stamina then
+        local s = mcl_sprint.get_stamina and mcl_sprint.get_stamina(user) or 0
+        if s < 20 then
+            mcl_sprint.set_stamina(user, math.min(20, s + 4))
+            restored_stamina = true
+        end
+    end
+
+    if needs_hp or restored_stamina then
+        if needs_hp then
+            user:set_hp(math.min(hp + 3, hp_max))
+        end
+        local pos = user:get_pos()
+        if pos then
+            core.sound_play('x_farming_pillow_footstep', { pos = pos, gain = 0.5 }, true)
+            core.add_particlespawner({
+                amount = 6,
+                time = 0.5,
+                minpos = { x = pos.x - 0.3, y = pos.y + 0.5, z = pos.z - 0.3 },
+                maxpos = { x = pos.x + 0.3, y = pos.y + 1.2, z = pos.z + 0.3 },
+                minvel = { x = -0.1, y = 0.2, z = -0.1 },
+                maxvel = { x = 0.1, y = 0.5, z = 0.1 },
+                minacc = { x = 0, y = 0.1, z = 0 },
+                maxacc = { x = 0, y = 0.2, z = 0 },
+                minexptime = 0.8,
+                maxexptime = 1.5,
+                minsize = 1,
+                maxsize = 2,
+                texture = 'x_farming_x_bonemeal_particles.png',
+            })
+        end
+        if not core.is_creative_enabled(user:get_player_name()) then
+            itemstack:take_item()
+        end
+    end
+    return itemstack
+end
+
+local bandage_def = {
+    description = S('Medical Bandage') .. '\n'
+        .. core.colorize(x_farming.colors.green, S('Heals 3 HP and restores stamina upon use.')),
+    short_description = S('Medical Bandage'),
+    inventory_image = 'x_farming_bandage.png',
+    wield_image = 'x_farming_bandage.png',
+    stack_max = 64,
+    groups = {
+        craftitem = 1,
+        flammable = 2,
+    },
+    on_use = function(itemstack, user, pointed_thing)
+        return use_bandage(itemstack, user)
+    end,
+    on_secondary_use = function(itemstack, user, pointed_thing)
+        return use_bandage(itemstack, user)
+    end,
+}
+
+core.register_craftitem('x_farming:bandage', bandage_def)
+
+-- Canvas / Tarp Block
+core.register_node('x_farming:canvas', {
+    description = S('Canvas Block') .. '\n'
+        .. S('Sturdy woven fabric block crafted from cotton.'),
+    short_description = S('Canvas Block'),
+    tiles = { 'x_farming_canvas.png' },
+    groups = {
+        snappy = 2,
+        choppy = 2,
+        oddly_breakable_by_hand = 3,
+        flammable = 3,
+        wool = 1,
+        cloth = 1,
+        -- MCL
+        handy = 1,
+        shearsy_wool = 1,
+        fire_encouragement = 30,
+        fire_flammability = 60,
+        building_block = 1,
+    },
+    _mcl_hardness = 0.8,
+    _mcl_blast_resistance = 0.8,
+    sounds = x_farming.node_sound_pillow_defaults(),
+})
+
+x_farming.register_crop_deduplication({
+    category = 'cotton',
+    x_name = 'x_farming:cotton',
+    x_seed = 'x_farming:seed_cotton',
+    mtg_name = 'farming:cotton',
+    mtg_seed = 'farming:seed_cotton',
+    mtg_stage_prefix = 'farming:cotton_',
+    steps = 8,
+})
+
+x_farming.register_item_deduplication('cotton', {
+    x_name = 'x_farming:string',
+    mtg_name = 'farming:string',
+    mcl_name = 'mcl_mobitems:string',
+})
+
+if x_farming.should_deduplicate('cotton') and core.registered_nodes['x_farming:crate_cotton_3'] then
+    core.register_alias_force('x_farming:crate_cotton2_3', 'x_farming:crate_cotton_3')
+end
 
 core.register_on_mods_loaded(function()
     local deco_place_on = {}

@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -34,7 +34,8 @@ x_farming.register_plant('x_farming:coffee', {
 
 -- needed
 core.override_item('x_farming:coffee', {
-    description = S('Coffee bean') .. '\n' .. S('Compost chance') .. ': 50%',
+    description = S('Coffee bean') .. '\n' .. S('Compost chance') .. ': 50%\n'
+        .. S('Aromatic bean. Roast and brew with water to prepare Coffee Bottles.'),
     short_description = S('Coffee bean'),
     groups = {
         -- MTG
@@ -45,19 +46,136 @@ core.override_item('x_farming:coffee', {
 })
 
 core.register_craftitem('x_farming:bottle_coffee', {
-    description = S('Coffee Bottle'),
-    tiles = { 'x_farming_bottle_coffee.png' },
+    description = S('Coffee Bottle') .. '\n'
+        .. S('Brewed hot coffee. Used to craft Iced Coffee and specialty drinks.'),
+    short_description = S('Coffee Bottle'),
     inventory_image = 'x_farming_bottle_coffee.png',
     wield_image = 'x_farming_bottle_coffee.png',
     groups = { vessel = 1 },
 })
 
+core.register_alias('x_farming:coffee_bottle', 'x_farming:bottle_coffee')
+core.register_alias('x_farming:cold_coffee', 'x_farming:bottle_coffee')
+
+local empty_bottle = x_farming.vessels and 'vessels:glass_bottle' or 'x_farming:glass_bottle'
+
+local function apply_iced_coffee_boost(player)
+    if not player or not player:is_player() then
+        return
+    end
+    local name = player:get_player_name()
+    local duration = 20
+
+    -- Speed boost
+    if core.global_exists('mcl_potions') and mcl_potions.give_effect_by_name then
+        mcl_potions.give_effect_by_name(player, 'speed', duration, 0)
+    elseif core.global_exists('playerphysics') and playerphysics.add_physics_factor then
+        playerphysics.add_physics_factor(player, 'speed', 'x_farming:iced_coffee', 1.25)
+        core.after(duration, function()
+            local p = core.get_player_by_name(name)
+            if p then
+                playerphysics.remove_physics_factor(p, 'speed', 'x_farming:iced_coffee')
+            end
+        end)
+    elseif player.set_physics_override and player.get_physics_override then
+        local cur = player:get_physics_override()
+        player:set_physics_override({ speed = (cur.speed or 1) * 1.25 })
+        core.after(duration, function()
+            local p = core.get_player_by_name(name)
+            if p then
+                local c = p:get_physics_override()
+                p:set_physics_override({ speed = math.max(1, (c.speed or 1.25) / 1.25) })
+            end
+        end)
+    end
+
+    -- Stamina restore
+    if core.global_exists('stamina') and stamina.change_saturation then
+        stamina.change_saturation(player, 6)
+    end
+    if core.global_exists('mcl_sprint') and mcl_sprint.set_stamina then
+        local s = mcl_sprint.get_stamina and mcl_sprint.get_stamina(player) or 0
+        mcl_sprint.set_stamina(player, math.min(20, s + 6))
+    end
+end
+
+-- Iced Coffee
+local eat_iced_coffee = core.item_eat(2, empty_bottle)
+local iced_coffee_def = {
+    description = S('Iced Coffee') .. '\n'
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2') .. '\n'
+        .. core.colorize(x_farming.colors.blue, S('Speed & Stamina Boost') .. ' (20s)'),
+    short_description = S('Iced Coffee'),
+    inventory_image = 'x_farming_iced_coffee.png',
+    wield_image = 'x_farming_iced_coffee.png',
+    groups = {
+        vessel = 1,
+        food = 3,
+        eatable = 2,
+        can_eat_when_full = 1,
+    },
+    _mcl_saturation = 1.0,
+    on_use = function(itemstack, user, pointed_thing)
+        apply_iced_coffee_boost(user)
+        return eat_iced_coffee(itemstack, user, pointed_thing)
+    end,
+    on_secondary_use = function(itemstack, user, pointed_thing)
+        apply_iced_coffee_boost(user)
+        return eat_iced_coffee(itemstack, user, pointed_thing)
+    end,
+}
+
+core.register_craftitem('x_farming:iced_coffee', iced_coffee_def)
+
+-- Mocha
+local mocha_def = {
+    description = S('Mocha') .. '\n'
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 5') .. '\n'
+        .. S('Rich espresso with chocolate and milk. High saturation. Returns an empty bottle.'),
+    short_description = S('Mocha'),
+    inventory_image = 'x_farming_mocha.png',
+    wield_image = 'x_farming_mocha.png',
+    groups = {
+        vessel = 1,
+        food = 3,
+        eatable = 5,
+        can_eat_when_full = 1,
+    },
+    _mcl_saturation = 8.0,
+    on_use = core.item_eat(5, empty_bottle),
+    on_secondary_use = core.item_eat(5, empty_bottle),
+}
+
+core.register_craftitem('x_farming:mocha', mocha_def)
+
+-- Coffee Cake
+local coffee_cake_def = {
+    description = S('Coffee Cake') .. '\n' .. S('Compost chance') .. ': 85%\n'
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 6') .. '\n'
+        .. S('Sweet crumb cake flavored with espresso.'),
+    short_description = S('Coffee Cake'),
+    inventory_image = 'x_farming_coffee_cake.png',
+    groups = {
+        food_bread = 1,
+        food = 2,
+        eatable = 6,
+        compostability = 85,
+        compost = 85,
+        flammable = 2,
+    },
+    _mcl_saturation = 6.0,
+    on_use = core.item_eat(6),
+    on_secondary_use = core.item_eat(6),
+}
+
+core.register_craftitem('x_farming:coffee_cake', coffee_cake_def)
+
 -- Hot cup of coffee
 local coffee_cup_hot_def = {
     description = S('Hot Cup of Coffee') .. '\n'
-        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 6'),
-    short_description = S('Hot Cup of Coffee') .. '\n'
-        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 6'),
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 6') .. '\n'
+        .. S('Freshly brewed hot coffee mug. Can be drunk or placed on surfaces.'),
+    short_description = S('Hot Cup of Coffee'),
     drawtype = 'mesh',
     mesh = 'x_farming_coffee_cup_hot.obj',
     tiles = { 'x_farming_coffee_cup_hot_mesh.png' },
@@ -90,6 +208,7 @@ local coffee_cup_hot_def = {
         destroy_by_lava_flow = 1,
     },
     on_use = core.item_eat(6),
+    on_secondary_use = core.item_eat(6),
     sounds = x_farming.node_sound_thin_glass_defaults(),
     sunlight_propagates = true,
     -- MCL
@@ -98,16 +217,13 @@ local coffee_cup_hot_def = {
     _mcl_hardness = 0,
 }
 
-if x_farming.hbhunger ~= nil or x_farming.hunger_ng ~= nil then
+if x_farming.hbhunger or x_farming.hunger_ng then
     coffee_cup_hot_def.description = coffee_cup_hot_def.description .. '\n' .. core.colorize(x_farming.colors.red, S('Heal') .. ': 4')
-    coffee_cup_hot_def.short_description = coffee_cup_hot_def.short_description .. '\n' .. core.colorize(x_farming.colors.red, S('Heal') .. ': 4')
-end
-
-if core.get_modpath('mcl_farming') then
-    coffee_cup_hot_def.on_secondary_use = core.item_eat(6)
 end
 
 core.register_node('x_farming:coffee_cup_hot', coffee_cup_hot_def)
+core.register_alias('x_farming:coffee_cup', 'x_farming:coffee_cup_hot')
+core.register_alias('x_farming:hot_coffee', 'x_farming:coffee_cup_hot')
 
 -- Crate
 x_farming.register_crate('crate_coffee_3', {

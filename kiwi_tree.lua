@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -218,8 +218,8 @@ core.register_node('x_farming:kiwi', {
 core.register_node('x_farming:kiwi_mark', {
     description = S('Kiwi Marker'),
     short_description = S('Kiwi Marker'),
-    inventory_image = 'x_farming:kiwi_fruit.png^x_farming_invisible_node_overlay.png',
-    wield_image = 'x_farming:kiwi_fruit.png^x_farming_invisible_node_overlay.png',
+    inventory_image = 'x_farming_kiwi_fruit.png^x_farming_invisible_node_overlay.png',
+    wield_image = 'x_farming_kiwi_fruit.png^x_farming_invisible_node_overlay.png',
     drawtype = 'airlike',
     paramtype = 'light',
     sunlight_propagates = true,
@@ -243,7 +243,8 @@ core.register_node('x_farming:kiwi_mark', {
 -- Kiwi eatable fruit
 local kiwi_fruit_def = {
     description = S('Kiwi') .. '\n' .. S('Compost chance') .. ': 65%\n'
-        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2'),
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2') .. '\n'
+        .. S('Tangy green fruit. Can be eaten or placed as a decorative food item.'),
     short_description = S('Kiwi'),
     drawtype = 'mesh',
     mesh = 'x_farming_kiwi_fruit.obj',
@@ -278,6 +279,8 @@ local kiwi_fruit_def = {
         compostability = 65,
         food = 2,
         eatable = 1,
+        fruit = 1,
+        food_fruit = 1,
         -- ALL
         flammable = 2,
         attached_node = 1,
@@ -286,12 +289,9 @@ local kiwi_fruit_def = {
     _mcl_hardness = 0,
     sounds = x_farming.node_sound_leaves_defaults(),
     on_use = core.item_eat(2),
+    on_secondary_use = core.item_eat(2),
     sunlight_propagates = true
 }
-
-if core.get_modpath('mcl_farming') then
-    kiwi_fruit_def.on_secondary_use = core.item_eat(2)
-end
 
 core.register_node('x_farming:kiwi_fruit', kiwi_fruit_def)
 
@@ -333,7 +333,7 @@ core.register_node('x_farming:kiwi_wood', {
 })
 
 -- Stairs
-if core.global_exists('stairs') and core.get_modpath('stairs') then
+if core.get_modpath('stairs') then
     stairs.register_stair_and_slab(
         'kiwi_wood',
         'x_farming:kiwi_wood',
@@ -384,8 +384,8 @@ core.register_on_mods_loaded(function()
 
     -- Everness
     if core.get_modpath('everness') then
-        table.insert(deco_place_on, 'everness:dirt_with_coral_grass')
-        table.insert(deco_biomes, 'everness:dry_dirt_with_dry_grass')
+        table.insert(deco_place_on, 'everness:dry_dirt_with_dry_grass')
+        table.insert(deco_biomes, 'everness:baobab_savanna')
     end
 
     -- MCL

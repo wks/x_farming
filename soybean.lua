@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -32,9 +32,12 @@ x_farming.register_plant('x_farming:soybean', {
     place_param2 = 3,
 })
 
+local empty_bottle = x_farming.vessels and 'vessels:glass_bottle' or 'x_farming:glass_bottle'
+
 -- needed
 core.override_item('x_farming:soybean', {
-    description = S('Soybean') .. '\n' .. S('Compost chance') .. ': 65%',
+    description = S('Soybean') .. '\n' .. S('Compost chance') .. ': 65%\n'
+        .. S('Protein-rich legume. Combine with water to extract Raw Soymilk.'),
     short_description = S('Soybean'),
     groups = {
         -- X Farming
@@ -45,23 +48,37 @@ core.override_item('x_farming:soybean', {
 })
 
 core.register_craftitem('x_farming:bottle_soymilk', {
-    description = S('Soymilk Bottle'),
+    description = S('Soymilk Bottle') .. '\n'
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2') .. '\n'
+        .. S('Nutritious plant-based milk used in baking and cooking. Returns an empty bottle.'),
     short_description = S('Soymilk Bottle'),
-    tiles = { 'x_farming_bottle_soymilk.png' },
     inventory_image = 'x_farming_bottle_soymilk.png',
     wield_image = 'x_farming_bottle_soymilk.png',
-    groups = { vessel = 1 },
-    sounds = x_farming.node_sound_thin_glass_defaults(),
+    groups = {
+        vessel = 1,
+        food = 2,
+        eatable = 2,
+    },
+    _mcl_saturation = 2.0,
+    on_use = core.item_eat(2, empty_bottle),
+    on_secondary_use = core.item_eat(2, empty_bottle),
 })
 
+core.register_alias('x_farming:soymilk', 'x_farming:bottle_soymilk')
+core.register_alias('x_farming:soymilk_bottle', 'x_farming:bottle_soymilk')
+
 core.register_craftitem('x_farming:bottle_soymilk_raw', {
-    description = S('Raw Soymilk Bottle'),
+    description = S('Raw Soymilk Bottle') .. '\n'
+        .. S('Unpasteurized soy extract. Cook in a furnace or stove to make drinkable Soymilk.'),
     short_description = S('Raw Soymilk Bottle'),
-    tiles = { 'x_farming_bottle_soymilk_raw.png' },
     inventory_image = 'x_farming_bottle_soymilk_raw.png',
     wield_image = 'x_farming_bottle_soymilk_raw.png',
-    groups = { vessel = 1, dig_immediate = 3, attached_node = 1 },
+    groups = { vessel = 1 },
 })
+
+core.register_alias('x_farming:soymilk_raw', 'x_farming:bottle_soymilk_raw')
+core.register_alias('x_farming:raw_soymilk', 'x_farming:bottle_soymilk_raw')
+core.register_alias('x_farming:raw_soymilk_bottle', 'x_farming:bottle_soymilk_raw')
 
 core.register_craft({
     type = 'shapeless',

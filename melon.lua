@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -33,34 +33,35 @@ x_farming.register_plant('x_farming:melon', {
 
 -- needed
 local melon_def = {
-    description = S('Melon') .. '\n' .. S('Compost chance') .. ': 50%\n'
-        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2'),
+    description = S('Melon Slice') .. '\n' .. S('Compost chance') .. ': 50%\n'
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2') .. '\n'
+        .. S('Juicy and refreshing fruit slice.'),
+    short_description = S('Melon Slice'),
     groups = {
         -- X Farming
         compost = 50,
         -- MCL
         food = 2,
         eatable = 2,
+        fruit = 1,
+        food_fruit = 1,
+        food_melon = 1,
         compostability = 50,
     },
     _mcl_saturation = 1.2,
     wield_image = 'x_farming_melon.png',
+    on_use = core.item_eat(2),
+    on_secondary_use = core.item_eat(2),
 }
 
-if core.get_modpath('farming') then
-    melon_def.on_use = core.item_eat(2)
-end
-
-if core.get_modpath('mcl_farming') then
-    melon_def.on_place = core.item_eat(2)
-    melon_def.on_secondary_use = core.item_eat(2)
-end
-
 core.override_item('x_farming:melon', melon_def)
+core.register_alias('x_farming:melon_slice', 'x_farming:melon')
 
 -- MELON FRUIT - HARVEST
 core.register_node('x_farming:melon_fruit', {
-    description = S('Melon Fruit'),
+    description = S('Melon Fruit') .. '\n'
+        .. S('Whole melon block. Cushions falls by 30%. Dig to harvest melon slices.'),
+    short_description = S('Melon Fruit'),
     tiles = {
         'x_farming_melon_fruit_top.png',
         'x_farming_melon_fruit_bottom.png',
@@ -118,22 +119,17 @@ core.register_node('x_farming:melon_fruit', {
         },
     },
     after_dig_node = function(pos, oldnode, oldmetadata, digger)
-        local parent = oldmetadata.fields.parent
-        local parent_pos_from_child = core.string_to_pos(parent)
+        local parent = oldmetadata and oldmetadata.fields and oldmetadata.fields.parent
+        local parent_pos_from_child = (parent and parent ~= '') and core.string_to_pos(parent) or nil
         local parent_node = nil
 
         -- make sure we have position
-        if parent_pos_from_child
-            and parent_pos_from_child ~= nil then
-
+        if parent_pos_from_child then
             parent_node = core.get_node(parent_pos_from_child)
         end
 
         -- tick parent if parent stem still exists
-        if parent_node
-            and parent_node ~= nil
-            and parent_node.name == 'x_farming:melon_8' then
-
+        if parent_node and parent_node.name == 'x_farming:melon_8' then
             x_farming.tick_block(parent_pos_from_child)
         end
     end
@@ -173,7 +169,7 @@ core.register_node('x_farming:melon_block', {
     _mcl_hardness = 1,
 })
 
--- take over the growth from minetest_game farming from here
+-- take over the growth from farming mod from here
 core.override_item('x_farming:melon_8', {
     next_plant = 'x_farming:melon_fruit',
     on_timer = x_farming.grow_block
@@ -182,30 +178,28 @@ core.override_item('x_farming:melon_8', {
 --  Golden Melon
 local golden_melon_def = {
     description = S('Golden Melon') .. '\n' .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 10'),
+    short_description = S('Golden Melon'),
     inventory_image = 'x_farming_golden_melon.png',
     wield_image = 'x_farming_golden_melon.png',
     groups = {
         -- MCL
         food = 2,
         eatable = 1,
+        fruit = 1,
+        food_fruit = 1,
+        food_melon = 1,
     },
     _mcl_saturation = 14.4,
+    on_use = core.item_eat(10),
 }
 
-if x_farming.hbhunger ~= nil or x_farming.hunger_ng ~= nil then
+if x_farming.hbhunger or x_farming.hunger_ng then
     golden_melon_def.description = golden_melon_def.description .. '\n' .. core.colorize(x_farming.colors.red, S('Heal') .. ': 10')
 end
 
-if core.get_modpath('farming') then
-    golden_melon_def.on_use = core.item_eat(10)
-end
-
-if core.get_modpath('mcl_farming') then
-    golden_melon_def.on_place = core.item_eat(10)
-    golden_melon_def.on_secondary_use = core.item_eat(10)
-end
-
 core.register_craftitem('x_farming:golden_melon', golden_melon_def)
+core.register_alias('x_farming:golden_melon_slice', 'x_farming:golden_melon')
+core.register_alias('x_farming:melon_golden', 'x_farming:golden_melon')
 
 -- replacement LBM for pre-nodetimer plants
 core.register_lbm({
@@ -224,6 +218,28 @@ x_farming.register_crate('crate_melon_3', {
     _custom = {
         crate_item = 'x_farming:melon'
     }
+})
+
+x_farming.register_crop_deduplication({
+    x_name = 'x_farming:melon',
+    x_seed = 'x_farming:seed_melon',
+    mtg_name = 'farming:melon_slice',
+    mtg_seed = 'farming:seed_melon',
+    mcl_name = 'mcl_farming:melon_item',
+    mcl_seed = 'mcl_farming:melon_seeds',
+    steps = 8,
+})
+
+x_farming.register_item_deduplication('crops', {
+    x_name = 'x_farming:melon_block',
+    mtg_name = 'farming:melon',
+    mcl_name = 'mcl_farming:melon',
+})
+
+x_farming.register_item_deduplication('crops', {
+    x_name = 'x_farming:melon_fruit',
+    mtg_name = 'farming:melon',
+    mcl_name = 'mcl_farming:melon',
 })
 
 core.register_on_mods_loaded(function()

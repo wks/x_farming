@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -34,7 +34,8 @@ x_farming.register_plant('x_farming:stevia', {
 
 -- needed
 core.override_item('x_farming:stevia', {
-    description = S('Stevia') .. '\n' .. S('Compost chance') .. ': 65%',
+    description = S('Stevia') .. '\n' .. S('Compost chance') .. ': 65%\n'
+        .. S('Sweet herbal leaves. Can be crafted into sugar.'),
     short_description = S('Stevia'),
     groups = {
         -- X Farming
@@ -45,7 +46,8 @@ core.override_item('x_farming:stevia', {
 })
 
 core.register_craftitem('x_farming:sugar', {
-    description = S('Sugar'),
+    description = S('Sugar') .. '\n'
+        .. S('Sweet crystalline sweetener used in baking, preserves, and brewing.'),
     short_description = S('Sugar'),
     inventory_image = 'x_farming_sugar.png',
     groups = { flammable = 1 },

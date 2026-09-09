@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -35,24 +35,25 @@ x_farming.register_plant('x_farming:strawberry', {
 -- needed
 local strawberry_def = {
     description = S('Strawberry') .. '\n' .. S('Compost chance') .. ': 30%\n'
-        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2'),
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2') .. '\n'
+        .. S('Sweet red berry. Can be eaten raw or used in jams, pies, and bowls.'),
     groups = {
+        food = 2,
+        eatable = 2,
+        fruit = 1,
+        food_fruit = 1,
+        food_berry = 1,
+        flammable = 2,
         -- X Farming
         compost = 30,
         -- MCL
         compostability = 30
     },
+    _mcl_saturation = 1.2,
     short_description = S('Strawberry'),
+    on_use = core.item_eat(2),
+    on_secondary_use = core.item_eat(2),
 }
-
-if core.get_modpath('farming') then
-    strawberry_def.on_use = core.item_eat(2)
-end
-
-if core.get_modpath('mcl_farming') then
-    strawberry_def.on_place = core.item_eat(2)
-    strawberry_def.on_secondary_use = core.item_eat(2)
-end
 
 core.override_item('x_farming:strawberry', strawberry_def)
 
@@ -65,6 +66,74 @@ x_farming.register_crate('crate_strawberry_3', {
         crate_item = 'x_farming:strawberry'
     }
 })
+
+local empty_bottle = x_farming.vessels and 'vessels:glass_bottle' or 'x_farming:glass_bottle'
+
+-- Strawberry Jam
+local jam_strawberry_def = {
+    description = S('Strawberry Jam') .. '\n'
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 4') .. '\n'
+        .. S('Sweet homemade preserve. Returns an empty glass bottle when consumed.'),
+    short_description = S('Strawberry Jam'),
+    inventory_image = 'x_farming_jam_strawberry.png',
+    wield_image = 'x_farming_jam_strawberry.png',
+    groups = {
+        vessel = 1,
+        food = 3,
+        eatable = 4,
+        can_eat_when_full = 1,
+    },
+    _mcl_saturation = 3.0,
+    on_use = core.item_eat(4, empty_bottle),
+    on_secondary_use = core.item_eat(4, empty_bottle),
+}
+
+core.register_craftitem('x_farming:jam_strawberry', jam_strawberry_def)
+core.register_alias('x_farming:strawberry_jam', 'x_farming:jam_strawberry')
+
+-- Chocolate-Covered Strawberry
+local chocolate_strawberry_def = {
+    description = S('Chocolate-Covered Strawberry') .. '\n' .. S('Compost chance') .. ': 65%\n'
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 4') .. '\n'
+        .. S('Fresh strawberry dipped in rich chocolate.'),
+    short_description = S('Chocolate-Covered Strawberry'),
+    inventory_image = 'x_farming_chocolate_strawberry.png',
+    groups = {
+        food = 2,
+        eatable = 4,
+        compostability = 65,
+        compost = 65,
+        flammable = 2,
+    },
+    _mcl_saturation = 5.0,
+    on_use = core.item_eat(4),
+    on_secondary_use = core.item_eat(4),
+}
+
+core.register_craftitem('x_farming:chocolate_strawberry', chocolate_strawberry_def)
+core.register_alias('x_farming:strawberry_chocolate', 'x_farming:chocolate_strawberry')
+
+-- Fruit Bowl
+local fruit_bowl_def = {
+    description = S('Fruit Bowl') .. '\n' .. S('Compost chance') .. ': 85%\n'
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 7') .. '\n'
+        .. S('Refreshing mix of fresh fruits. Returns an empty bowl when consumed.'),
+    short_description = S('Fruit Bowl'),
+    inventory_image = 'x_farming_fruit_bowl.png',
+    wield_image = 'x_farming_fruit_bowl.png',
+    groups = {
+        food = 2,
+        eatable = 7,
+        compostability = 85,
+        compost = 85,
+        flammable = 2,
+    },
+    _mcl_saturation = 7.0,
+    on_use = core.item_eat(7, 'x_farming:bowl'),
+    on_secondary_use = core.item_eat(7, 'x_farming:bowl'),
+}
+
+core.register_craftitem('x_farming:fruit_bowl', fruit_bowl_def)
 
 core.register_on_mods_loaded(function()
     local deco_place_on = {}

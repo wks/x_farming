@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -22,6 +22,7 @@ local S = core.get_translator(core.get_current_modname())
 
 core.register_node('x_farming:cactus', {
     description = S('Cactus'),
+    short_description = S('Cactus'),
     tiles = {
         'x_farming_cactus_top.png',
         'x_farming_cactus_top.png',
@@ -139,12 +140,14 @@ core.register_node('x_farming:cactus_fruit_mark', {
 
 local cactus_fruit_item_def = {
     description = S('Dragon Fruit') .. '\n' .. S('Compost chance') .. ': 65%\n'
-        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2'),
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2') .. '\n'
+        .. S('Exotic cactus fruit. Can be eaten directly or placed down as a block.'),
     short_description = S('Dragon Fruit'),
     drawtype = 'plantlike',
     tiles = { 'x_farming_cactus_fruit_item.png' },
     inventory_image = 'x_farming_cactus_fruit_item.png',
     on_use = core.item_eat(2),
+    on_secondary_use = core.item_eat(2),
     sounds = x_farming.node_sound_leaves_defaults(),
     groups = {
         -- X Farming
@@ -152,6 +155,8 @@ local cactus_fruit_item_def = {
         -- MCL
         food = 2,
         eatable = 1,
+        fruit = 1,
+        food_fruit = 1,
         compostability = 65,
     },
 
@@ -160,15 +165,15 @@ local cactus_fruit_item_def = {
     end,
 }
 
-if core.get_modpath('mcl_farming') then
-    cactus_fruit_item_def.on_secondary_use = core.item_eat(2)
-end
-
-
 core.register_node('x_farming:cactus_fruit_item', cactus_fruit_item_def)
+core.register_alias('x_farming:dragon_fruit', 'x_farming:cactus_fruit_item')
+core.register_alias('x_farming:dragonfruit', 'x_farming:cactus_fruit_item')
+core.register_alias('x_farming:pitaya', 'x_farming:cactus_fruit_item')
 
 core.register_node('x_farming:large_cactus_with_fruit_seedling', {
-    description = S('Large Cactus with Fruit Seedling') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Large Cactus with Fruit Seedling') .. '\n'
+        .. S('Plant on sand with ample open space to grow a towering, fruit-bearing cactus.') .. '\n'
+        .. S('Compost chance') .. ': 30%',
     short_description = S('Large Cactus with Fruit Seedling'),
     drawtype = 'plantlike',
     tiles = { 'x_farming_large_cactus_with_fruit_seedling.png' },
@@ -244,14 +249,22 @@ core.register_node('x_farming:large_cactus_with_fruit_seedling', {
             return
         end
 
-        core.log('action', 'A large cactus seedling grows into a large' ..
+        core.log('action', 'A large cactus seedling grows into a large ' ..
             'cactus at ' .. core.pos_to_string(pos))
         x_farming.grow_large_cactus(pos)
     end,
 })
 
+local cactus_trunks = { 'x_farming:cactus' }
+if core.get_modpath('default') then
+    table.insert(cactus_trunks, 'default:cactus')
+end
+if core.get_modpath('mcl_core') then
+    table.insert(cactus_trunks, 'mcl_core:cactus')
+end
+
 x_farming.register_leafdecay({
-    trunks = { 'x_farming:cactus' },
+    trunks = cactus_trunks,
     leaves = { 'x_farming:cactus_fruit' },
     radius = 1,
 })
@@ -285,6 +298,12 @@ x_farming.register_crate('crate_cactus_fruit_item_3', {
     _custom = {
         crate_item = 'x_farming:cactus_fruit_item'
     }
+})
+
+x_farming.register_item_deduplication('cactus', {
+    x_name = 'x_farming:cactus',
+    mtg_name = 'default:cactus',
+    mcl_name = 'mcl_core:cactus',
 })
 
 core.register_on_mods_loaded(function()

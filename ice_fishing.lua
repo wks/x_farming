@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -240,9 +240,9 @@ icefishing.on_construct = function(pos)
         .. string.gsub(string.gsub(biome_name, "(_)", " "), "(%a)([%w_']*)", x_farming.tchelper))
 end
 
-icefishing.after_destruct = function(pos, oldnode, oldmetadata, digger)
+icefishing.after_destruct = function(pos, oldnode)
     local max_steps = 9
-    local current_step = tonumber(string.reverse(string.reverse(oldnode.name):split("_")[1]))
+    local current_step = tonumber(oldnode.name:match("_(%d+)$"))
 
     ---is a seed
     if not current_step then
@@ -259,21 +259,15 @@ icefishing.after_destruct = function(pos, oldnode, oldmetadata, digger)
     ---get ice nodes around
     local under = { x = pos.x, y = pos.y - 1, z = pos.z }
     local biome_data = core.get_biome_data(under)
-
-    if not biome_data then
-        return
-    end
-
-    local biome_name = core.get_biome_name(biome_data.biome)
+    local biome_name = biome_data and core.get_biome_name(biome_data.biome)
     local positions = core.find_nodes_in_area_under_air(
         { x = under.x - 1, y = under.y, z = under.z - 1 },
         { x = under.x + 1, y = under.y, z = under.z + 1 },
         { 'default:ice', 'group:ice' }
-    )
-    ---subtract 1 - not including the node where the icefishing was
-    local rarity = 8 - (current_step - 1) * 7 / (max_steps - 1)
-    rarity = math.floor(rarity)
-    local positions_count = #positions - 1
+    ) or {}
+    ---surrounding ice positions under air (max 8 in 3x3 surrounding the hole)
+    local rarity = math.max(1, math.floor(8 - (current_step - 1) * 7 / (max_steps - 1)))
+    local positions_count = #positions
     local items_to_drop = {}
     local tier = 1
 
@@ -293,7 +287,7 @@ icefishing.after_destruct = function(pos, oldnode, oldmetadata, digger)
     local biome_items = icefishing.biomes[biome_name]
 
     ---add specific biome items
-    if biome_items ~= nil and tier == 4 then
+    if biome_items and tier == 4 then
         tier_items = x_farming.mergeTables(tier_items, biome_items)
     end
 
@@ -320,16 +314,15 @@ icefishing.after_destruct = function(pos, oldnode, oldmetadata, digger)
         table.insert(items_to_drop, random_item)
     end
 
-    for i, v in ipairs(items_to_drop) do
-        local obj = core.add_item(pos, ItemStack(v))
-
-        if obj and core.registered_items[v] then
+    for _, v in ipairs(items_to_drop) do
+        if core.registered_items[v] then
+            local obj = core.add_item(pos, ItemStack(v))
             if obj then
                 obj:set_velocity({
                     x = math.random(-1, 1),
                     y = 2,
                     z = math.random(-1, 1),
-            })
+                })
             end
         else
             core.log('warning', '[x_farming] Tried to drop non-existing item "' .. dump(v) .. '" ')
@@ -351,15 +344,15 @@ icefishing.place_seed = function(itemstack, placer, pointed_thing, plantname)
     local under = core.get_node(pt.under)
     local above = core.get_node(pt.above)
 
-    local player_name = placer and placer:get_player_name() or ""
+    local player_name = placer and placer:is_player() and placer:get_player_name() or ""
 
     if core.is_protected(pt.under, player_name) then
         core.record_protection_violation(pt.under, player_name)
-        return
+        return itemstack
     end
     if core.is_protected(pt.above, player_name) then
         core.record_protection_violation(pt.above, player_name)
-        return
+        return itemstack
     end
 
     ---return if any of the nodes is not registered
@@ -390,8 +383,7 @@ icefishing.place_seed = function(itemstack, placer, pointed_thing, plantname)
         core.pos_to_string(pt.above))
     core.add_node(pt.above, { name = plantname, param2 = 1 })
     icefishing.tick(pt.above)
-    if not (creative and creative.is_enabled_for
-            and creative.is_enabled_for(player_name)) then
+    if not core.is_creative_enabled(player_name) then
         itemstack:take_item()
     end
     return itemstack
@@ -402,13 +394,13 @@ icefishing.grow_plant = function(pos, elapsed)
     local name = node.name
     local def = core.registered_nodes[name]
 
-    if not def.next_plant then
+    if not def or not def.next_plant then
         ---disable timer for fully grown plant
         return
     end
 
     ---grow seed
-    if core.get_item_group(node.name, "seed") and def.fertility then
+    if core.get_item_group(node.name, "seed") > 0 and def.fertility then
         local soil_node = core.get_node_or_nil({ x = pos.x, y = pos.y - 1, z = pos.z })
         if not soil_node then
             icefishing.tick_again(pos)
@@ -422,7 +414,8 @@ icefishing.grow_plant = function(pos, elapsed)
                     placenode.param2 = def.place_param2
                 end
                 core.swap_node(pos, placenode)
-                if core.registered_nodes[def.next_plant].next_plant then
+                local next_def = core.registered_nodes[def.next_plant]
+                if next_def and next_def.next_plant then
                     icefishing.tick(pos)
                     return
                 end
@@ -456,19 +449,20 @@ icefishing.grow_plant = function(pos, elapsed)
     core.add_particlespawner({
         amount = 7,
         time = 3,
-        minpos = { x = pos.x - 0.2, y = pos.y - 0.2, z = pos.z - 0.2 },
-        maxpos = { x = pos.x + 0.2, y = pos.y - 0.4, z = pos.z + 0.2 },
+        minpos = { x = pos.x - 0.2, y = pos.y - 0.4, z = pos.z - 0.2 },
+        maxpos = { x = pos.x + 0.2, y = pos.y - 0.2, z = pos.z + 0.2 },
         minacc = { x = -0.1, y = 0.1, z = -0.1 },
         maxacc = { x = 0.1, y = 0.1, z = 0.1 },
         minexptime = 0.4,
         maxexptime = 0.8,
         minsize = 1.5,
         maxsize = 2,
-        texture = 'bubble.png'
+        texture = core.get_modpath('default') and 'bubble.png' or 'x_farming_default_particle.png^[colorize:#88CCFF:200'
     })
 
     ---new timer needed?
-    if core.registered_nodes[def.next_plant].next_plant then
+    local next_def = core.registered_nodes[def.next_plant]
+    if next_def and next_def.next_plant then
         icefishing.tick(pos)
     end
     return
@@ -619,7 +613,7 @@ for i, def in ipairs(fishes) do
     local raw_fish_def = {
         description = desc .. "\n"
             .. core.colorize(x_farming.colors.brown, S("Hunger") .. ": " .. def.item_eat),
-        tiles = { img },
+        short_description = desc,
         inventory_image = img,
         wield_image = img .. "^[transformFXR90",
         groups = {
@@ -630,29 +624,23 @@ for i, def in ipairs(fishes) do
             eatable = 2,
             smoker_cookable = 1
         },
-        _mcl_saturation = 0.4
+        _mcl_saturation = 0.4,
+        on_use = core.item_eat(def.item_eat),
     }
 
-    if core.get_modpath('farming') then
-        raw_fish_def.on_use = core.item_eat(def.item_eat)
-    end
-
     if core.get_modpath('mcl_farming') then
-        raw_fish_def.on_place = core.item_eat(def.item_eat)
         raw_fish_def.on_secondary_use = core.item_eat(def.item_eat)
     end
 
     core.register_craftitem(name, raw_fish_def)
 
     -- hbhunger
-    if x_farming.hbhunger and x_farming.hbhunger ~= nil then
-        if hbhunger.register_food ~= nil then
-            hbhunger.register_food(name, def.item_eat)
-        end
+    if x_farming.hbhunger and core.global_exists('hbhunger') and hbhunger.register_food then
+        hbhunger.register_food(name, def.item_eat)
     end
 
     -- hunger_ng
-    if x_farming.hunger_ng ~= nil then
+    if x_farming.hunger_ng and core.global_exists('hunger_ng') and hunger_ng.add_hunger_data then
         hunger_ng.add_hunger_data(name, { satiates = def.item_eat })
     end
 
@@ -662,7 +650,6 @@ for i, def in ipairs(fishes) do
             description = S("Cooked") .. " " .. desc .. "\n"
                 .. core.colorize(x_farming.colors.brown, S("Hunger") .. ": "
                 .. def.item_eat_cooked),
-            tiles = { img },
             inventory_image = img .. '^[colorize:#3B2510:204' ..
                 '^(' .. img .. '^[colorize:#FFFFFF:255^[mask:x_farming_cooked_mask.png^[opacity:191)',
             wield_image = img .. '^[transformFXR90^[colorize:#3B2510:204' ..
@@ -673,14 +660,10 @@ for i, def in ipairs(fishes) do
                 eatable = 5,
             },
             _mcl_saturation = 6,
+            on_use = core.item_eat(def.item_eat_cooked),
         }
 
-        if core.get_modpath('farming') then
-            cooked_fish_def.on_use = core.item_eat(def.item_eat_cooked)
-        end
-
         if core.get_modpath('mcl_farming') then
-            cooked_fish_def.on_place = core.item_eat(def.item_eat_cooked)
             cooked_fish_def.on_secondary_use = core.item_eat(def.item_eat_cooked)
         end
 
@@ -693,15 +676,13 @@ for i, def in ipairs(fishes) do
             recipe = name
         })
 
-        ---hbhunger
-        if x_farming.hbhunger ~= nil then
-            if hbhunger.register_food ~= nil then
-                hbhunger.register_food(name .. "_cooked", def.item_eat_cooked)
-            end
+        -- hbhunger
+        if x_farming.hbhunger and core.global_exists('hbhunger') and hbhunger.register_food then
+            hbhunger.register_food(name .. "_cooked", def.item_eat_cooked)
         end
 
         -- hunger_ng
-        if x_farming.hunger_ng ~= nil then
+        if x_farming.hunger_ng and core.global_exists('hunger_ng') and hunger_ng.add_hunger_data then
             hunger_ng.add_hunger_data(name .. "_cooked", { satiates = def.item_eat_cooked })
         end
     end
@@ -718,6 +699,7 @@ icefishing.register_equipment = function(name, def)
 
     core.register_node(mname .. ":seed_" .. pname, {
         description = def.description,
+        short_description = def.short_description or def.description,
         ---top, bottom, sides
         tiles = {
             "x_farming_icefishing_bottom.png",
@@ -779,6 +761,10 @@ icefishing.register_equipment = function(name, def)
         maxlight = 15,
 
         on_place = function(itemstack, placer, pointed_thing)
+            if not pointed_thing or pointed_thing.type ~= 'node' then
+                return itemstack
+            end
+
             local under = pointed_thing.under
             local node = core.get_node(under)
             local udef = core.registered_nodes[node.name]
@@ -915,14 +901,21 @@ icefishing.register_equipment = function(name, def)
 end
 
 icefishing.register_equipment("x_farming:icefishing", {
-    description = S("Ice Fishing (Place on drilled Ice)"),
+    description = S("Ice Fishing Rig") .. '\n' .. S("Place on Drilled Ice over water to automatically catch fish."),
+    short_description = S("Ice Fishing Rig"),
     steps = 9,
 })
+
+core.register_alias("x_farming:icefishing", "x_farming:seed_icefishing")
+core.register_alias("x_farming:ice_fishing", "x_farming:seed_icefishing")
+core.register_alias("x_farming:ice_fishing_rig", "x_farming:seed_icefishing")
+core.register_alias("x_farming:icefishing_rig", "x_farming:seed_icefishing")
 
 ---nodes
 
 core.register_node("x_farming:drilled_ice", {
-    description = S("Drilled Ice"),
+    description = S("Drilled Ice") .. '\n' .. S("Created by using an Ice Auger on ice over water. Place an Ice Fishing Rig on top."),
+    short_description = S("Drilled Ice"),
     tiles = {
         { name = "x_farming_ice.png^x_farming_drilled_ice.png", tileable_vertical = false },
         "x_farming_ice.png",
@@ -938,12 +931,12 @@ core.register_node("x_farming:drilled_ice", {
         cracky = 3,
         cools_lava = 1,
         not_in_creative_inventory = 1,
+        not_in_craft_guide = 1,
         ice_fishing = 1,
         -- MCL
         handy = 1,
         pickaxey = 1,
         building_block = 1,
-        ice = 1,
         -- ALL
         slippery = 3
     },
@@ -953,22 +946,25 @@ core.register_node("x_farming:drilled_ice", {
 ---tools
 
 core.register_tool("x_farming:ice_auger", {
-    description = S("Ice Auger drills hole in ice for ice fishing."),
+    description = S("Ice Auger") .. '\n' .. S("Right-click on ice above water to drill a fishing hole for an Ice Fishing Rig."),
+    short_description = S("Ice Auger"),
     inventory_image = "x_farming_ice_auger.png",
     wield_image = "x_farming_ice_auger.png^[transformR270",
     stack_max = 1,
     on_use = function(itemstack, user, pointed_thing)
-        if not user then
-            return
+        if not user or not user:is_player() then
+            return itemstack
         end
+
+        local player_name = user:get_player_name()
 
         local pt = pointed_thing
         ---check if pointing at a node
         if not pt then
-            return
+            return itemstack
         end
         if pt.type ~= "node" then
-            return
+            return itemstack
         end
 
         local uses = 500
@@ -978,30 +974,30 @@ core.register_tool("x_farming:ice_auger", {
 
         ---return if any of the nodes is not registered
         if not core.registered_nodes[under.name] then
-            return
+            return itemstack
         end
         if not core.registered_nodes[above.name] then
-            return
+            return itemstack
         end
 
         ---check if the node above the pointed thing is air
         if above.name ~= "air" then
-            return
+            return itemstack
         end
 
         ---check if pointing at soil
         if under.name ~= "default:ice" and core.get_item_group(under.name, 'ice') == 0 then
-            return
+            return itemstack
         end
 
-        if core.is_protected(pt.under, user:get_player_name()) then
-            core.record_protection_violation(pt.under, user:get_player_name())
-            return
+        if core.is_protected(pt.under, player_name) then
+            core.record_protection_violation(pt.under, player_name)
+            return itemstack
         end
 
-        if core.is_protected(pt.above, user:get_player_name()) then
-            core.record_protection_violation(pt.above, user:get_player_name())
-            return
+        if core.is_protected(pt.above, player_name) then
+            core.record_protection_violation(pt.above, player_name)
+            return itemstack
         end
 
         ---turn the node into soil and play sound
@@ -1014,12 +1010,12 @@ core.register_tool("x_farming:ice_auger", {
         core.add_particlespawner({
             amount = 10,
             time = 0.5,
-            minpos = { x = pt.above.x - 0.4, y = pt.above.y - 0.4, z = pt.above.z - 0.4 },
-            maxpos = { x = pt.above.x + 0.4, y = pt.above.y - 0.5, z = pt.above.z + 0.4 },
+            minpos = { x = pt.above.x - 0.4, y = pt.above.y - 0.5, z = pt.above.z - 0.4 },
+            maxpos = { x = pt.above.x + 0.4, y = pt.above.y - 0.4, z = pt.above.z + 0.4 },
             minvel = { x = 0, y = 1, z = 0 },
             maxvel = { x = 0, y = 2, z = 0 },
-            minacc = { x = 0, y = -4, z = 0 },
-            maxacc = { x = 0, y = -8, z = 0 },
+            minacc = { x = 0, y = -8, z = 0 },
+            maxacc = { x = 0, y = -4, z = 0 },
             minexptime = 1,
             maxexptime = 1.5,
             node = { name = "default:snowblock" },
@@ -1027,10 +1023,10 @@ core.register_tool("x_farming:ice_auger", {
             object_collision = true,
         })
 
-        if not (creative and creative.is_enabled_for and creative.is_enabled_for(user:get_player_name())) then
+        if not core.is_creative_enabled(player_name) then
             ---wear tool
             local wdef = itemstack:get_definition()
-            itemstack:add_wear(65535 / (uses - 1))
+            itemstack:add_wear_by_uses(uses)
             ---tool break sound
             if itemstack:get_count() == 0 and wdef.sound and wdef.sound.breaks then
                 core.sound_play(wdef.sound.breaks, { pos = pt.above,
@@ -1040,7 +1036,7 @@ core.register_tool("x_farming:ice_auger", {
 
         return itemstack
     end,
-    sound = { breaks = "default_tool_breaks" },
+    sound = { breaks = "x_farming_tool_breaks" },
 })
 
 core.register_craft({

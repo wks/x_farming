@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -22,7 +22,8 @@ local maxlight = 14
 
 -- OBSIDIAN WART
 x_farming.register_plant('x_farming:obsidian_wart', {
-    description = S('Obsidian Wart Seed') .. '\n' .. S('Plant on Obsidian') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Obsidian Wart Seed') .. '\n' .. S('Compost chance') .. ': 30%\n'
+        .. S('Plant on tilled obsidian soil hydrated by nearby lava.'),
     short_description = S('Obsidian Wart Seed'),
     paramtype2 = 'meshoptions',
     inventory_image = 'x_farming_obsidian_wart_seed.png',
@@ -36,7 +37,8 @@ x_farming.register_plant('x_farming:obsidian_wart', {
 
 -- needed
 core.override_item('x_farming:obsidian_wart', {
-    description = S('Obsidian Wart') .. '\n' .. S('Compost chance') .. ': 65%',
+    description = S('Obsidian Wart') .. '\n' .. S('Compost chance') .. ': 65%\n'
+        .. S('Harvested from obsidian wart crops grown on tilled obsidian.'),
     short_description = S('Obsidian Wart'),
     groups = {
         -- X Farming
@@ -103,7 +105,7 @@ elseif core.get_modpath('mcl_core') then
             underground = 1,
         },
         soil = {
-            base = 'default:obsidian',
+            base = 'mcl_core:obsidian',
             dry = 'x_farming:mcl_obsidian_soil',
             wet = 'x_farming:mcl_obsidian_soil_wet'
         },
@@ -116,7 +118,7 @@ elseif core.get_modpath('mcl_core') then
         description = S('Obsidian Soil'),
         short_description = S('Obsidian Soil'),
         drop = 'mcl_core:obsidian',
-        tiles = { 'x_farming_obsidian_soil.png', 'default_obsidian.png' },
+        tiles = { 'x_farming_obsidian_soil.png', 'mcl_core_obsidian.png' },
         groups = {
             pickaxey = 5,
             building_block = 1,
@@ -141,7 +143,7 @@ elseif core.get_modpath('mcl_core') then
         description = S('Wet Obsidian Soil'),
         short_description = S('Wet Obsidian Soil'),
         drop = 'mcl_core:obsidian',
-        tiles = { 'x_farming_obsidian_soil_wet.png', 'default_obsidian.png^x_farming_soil_wet_side.png' },
+        tiles = { 'x_farming_obsidian_soil_wet.png', 'mcl_core_obsidian.png^x_farming_soil_wet_side.png' },
         groups = {
             pickaxey = 5,
             building_block = 1,
@@ -385,6 +387,7 @@ end
 
 core.register_craftitem('x_farming:wart_brick', {
     description = S('Wart Brick'),
+    short_description = S('Wart Brick'),
     inventory_image = 'x_farming_wart_brick.png',
     groups = { craftitem = 1 },
 })
@@ -395,7 +398,7 @@ core.register_node('x_farming:obsidian_wart_decor', {
     drawtype = 'plantlike_rooted',
     waving = 1,
     paramtype = 'light',
-    tiles = { 'default_obsidian.png' },
+    tiles = { core.get_modpath('mcl_core') and 'mcl_core_obsidian.png' or 'default_obsidian.png' },
     special_tiles = { { name = 'x_farming_obsidian_wart_6.png', tileable_vertical = true } },
     inventory_image = 'x_farming_obsidian_wart_6.png',
     groups = {

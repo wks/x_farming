@@ -1,9 +1,9 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
-    modify it pos the terms of the GNU Lesser General Public
+    modify it under the terms of the GNU Lesser General Public
     License as published by the Free Software Foundation; either
     version 2.1 of the License, or (at your option) any later version.
 
@@ -13,21 +13,23 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local mod_start_time = core.get_us_time()
 local path = core.get_modpath('x_farming')
 
+dofile(path .. '/api.lua')
+dofile(path .. '/compat.lua')
+
 -- Legacy backwards compatibility
 core.register_alias('x_farming:hog_stew', 'x_farming:fish_stew')
 
--- MineClone2 support
-if core.get_modpath('mcl_core') and core.global_exists('mcl_core') then
+-- MCL / VoxeLibre support
+if core.get_modpath('mcl_core') then
     dofile(path .. '/mod_support_mcl_aliases.lua')
 end
 
-dofile(path .. '/api.lua')
 dofile(path .. '/craftitems.lua')
 dofile(path .. '/nodes.lua')
 dofile(path .. '/functions.lua')
@@ -56,11 +58,14 @@ dofile(path .. '/bees.lua')
 dofile(path .. '/ropes.lua')
 dofile(path .. '/rice.lua')
 dofile(path .. '/stove.lua')
+dofile(path .. '/drying_rack.lua')
 
 dofile(path .. '/tools.lua')
 dofile(path .. '/hoes.lua')
 
-dofile(path .. '/ice_fishing.lua')
+if core.settings:get_bool('x_farming_enable_ice_fishing', true) then
+    dofile(path .. '/ice_fishing.lua')
+end
 dofile(path .. '/bonemeal.lua')
 dofile(path .. '/crates.lua')
 dofile(path .. '/bags.lua')
@@ -71,16 +76,6 @@ if not x_farming.vessels then
     dofile(path .. '/vessels.lua')
 end
 
----timer for crates
-core.register_lbm({
-    label = 'x_farming timer for crates',
-    name = 'x_farming:start_nodetimer_crates',
-    nodenames = x_farming.lbm_nodenames_crates,
-    action = function(pos, node)
-        x_farming.tick_again_crates(pos)
-    end
-})
-
 -- MOD support
 
 if core.get_modpath('default') then
@@ -88,20 +83,23 @@ if core.get_modpath('default') then
 end
 
 -- hbhunger
-if x_farming.hbhunger ~= nil then
-    if hbhunger.register_food ~= nil then
-        dofile(path .. '/mod_support_hbhunger.lua')
-    end
+if x_farming.hbhunger and core.global_exists('hbhunger') and hbhunger.register_food then
+    dofile(path .. '/mod_support_hbhunger.lua')
 end
 
 -- hunger_ng
-if x_farming.hunger_ng then
+if x_farming.hunger_ng and core.global_exists('hunger_ng') and hunger_ng.add_hunger_data then
     dofile(path .. '/mod_support_hunger_ng.lua')
 end
 
 -- candles_3d
 if core.get_modpath('candles_3d') then
     dofile(path .. '/mod_support_candles_3d.lua')
+end
+
+-- mobs / animal breeding support
+if core.get_modpath('mcl_mobs') or core.global_exists('mcl_mobs') or core.get_modpath('mobs_animal') then
+    dofile(path .. '/mod_support_mobs.lua')
 end
 
 local mod_end_time = (core.get_us_time() - mod_start_time) / 1000000

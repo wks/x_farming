@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -22,16 +22,20 @@ local function particle_effect(pos)
     core.add_particlespawner({
         amount = 8,
         time = 2,
-        minpos = { x = pos.x - 0.4, y = pos.y + 0.4, z = pos.z - 0.4 },
-        maxpos = { x = pos.x + 0.4, y = pos.y + 0.6, z = pos.z + 0.4 },
-        minvel = { x = -0.1, y = 0, z = -0.1 },
-        maxvel = { x = 0.1, y = 0.1, z = 0.1 },
-        minacc = vector.new({ x = -0.1, y = 0, z = -0.1 }),
-        maxacc = vector.new({ x = 0.1, y = 0.1, z = 0.1 }),
-        minexptime = 1,
-        maxexptime = 2,
-        minsize = 1,
-        maxsize = 2,
+        pos = {
+            min = { x = pos.x - 0.4, y = pos.y + 0.4, z = pos.z - 0.4 },
+            max = { x = pos.x + 0.4, y = pos.y + 0.6, z = pos.z + 0.4 },
+        },
+        vel = {
+            min = { x = -0.1, y = 0, z = -0.1 },
+            max = { x = 0.1, y = 0.1, z = 0.1 },
+        },
+        acc = {
+            min = { x = -0.1, y = 0, z = -0.1 },
+            max = { x = 0.1, y = 0.1, z = 0.1 },
+        },
+        exptime = { min = 1, max = 2 },
+        size = { min = 1, max = 2 },
         texture = 'x_farming_x_bonemeal_particles.png',
         animation = {
             type = 'vertical_frames',
@@ -40,6 +44,19 @@ local function particle_effect(pos)
             length = 3,
         },
     })
+end
+
+local function update_composter_infotext(pos, status, stage)
+    local meta = core.get_meta(pos)
+    if stage == 5 then
+        meta:set_string('infotext', S('Composter (Ready!)\nRight-click to harvest Bonemeal.'))
+    elseif stage == 4 then
+        meta:set_string('infotext', S('Composter (Decomposing...)\nWill produce Bonemeal shortly.'))
+    elseif status and status > 0 then
+        meta:set_string('infotext', S('Composter (Filling: @1%)\nKeep adding organic materials.', tostring(status)))
+    else
+        meta:set_string('infotext', S('Composter (Empty)\nRight-click with organic materials (plants, seeds, food) to fill.'))
+    end
 end
 
 for i = 1, 5, 1 do
@@ -75,14 +92,18 @@ for i = 1, 5, 1 do
     def.mod_origin = 'x_farming'
     def.drop = 'x_farming:composter_1'
     def.on_rightclick = function(pos, node, clicker, itemstack, pointed_thing)
-        local p_name = clicker:get_player_name()
-
-        if core.is_protected(pos, p_name) then
+        if not clicker or not clicker:is_player() then
             return itemstack
         end
 
-        local wield_stack = clicker:get_wielded_item()
-        local wield_stack_name = wield_stack:get_name()
+        local p_name = clicker:get_player_name()
+
+        if core.is_protected(pos, p_name) then
+            core.record_protection_violation(pos, p_name)
+            return itemstack
+        end
+
+        local wield_stack_name = itemstack:get_name()
 
         -- percentage, higher = better, max 100%
         local chance = 0
@@ -92,7 +113,7 @@ for i = 1, 5, 1 do
             chance = core.get_item_group(wield_stack_name, 'compost')
         elseif core.get_item_group(wield_stack_name, 'food_bread') == 1
             or core.get_item_group(wield_stack_name, 'wool') == 1
-            or node.name == 'farming:straw'
+            or wield_stack_name == 'farming:straw'
         then
             chance = 85
         elseif core.get_item_group(wield_stack_name, 'flora') == 1
@@ -106,10 +127,10 @@ for i = 1, 5, 1 do
             chance = 65
         elseif core.get_item_group(wield_stack_name, 'marram_grass') == 1
             or core.get_item_group(wield_stack_name, 'junglegrass') == 1
-            or node.name == 'default:cactus'
-            or node.name == 'default:coral_green'
-            or node.name == 'default:coral_pink'
-            or node.name == 'default:coral_cyan'
+            or wield_stack_name == 'default:cactus'
+            or wield_stack_name == 'default:coral_green'
+            or wield_stack_name == 'default:coral_pink'
+            or wield_stack_name == 'default:coral_cyan'
         then
             chance = 50
         elseif core.get_item_group(wield_stack_name, 'leaves') == 1
@@ -119,13 +140,16 @@ for i = 1, 5, 1 do
             or core.get_item_group(wield_stack_name, 'sapling') == 1
             or core.get_item_group(wield_stack_name, 'food_blueberries') == 1
             or core.get_item_group(wield_stack_name, 'food_berry') == 1
-            or node.name == 'default:sand_with_kelp'
-            or node.name == 'default:large_cactus_seedling'
+            or wield_stack_name == 'default:sand_with_kelp'
+            or wield_stack_name == 'default:large_cactus_seedling'
         then
             chance = 30
         end
 
         if chance == 0 then
+            if wield_stack_name == '' or core.get_item_group(wield_stack_name, 'tool') > 0 then
+                core.chat_send_player(p_name, S('Right-click with organic materials (plants, crops, seeds, food) to fill the composter.'))
+            end
             return itemstack
         end
 
@@ -140,29 +164,31 @@ for i = 1, 5, 1 do
             end
 
             meta:set_int('composter_status', status)
+            update_composter_infotext(pos, status, i)
 
             local node_def = core.registered_nodes[node.name]
 
             if math.fmod(status, 50) == 0 and node_def._next_state then
-                local placenode = { name = node_def._next_state }
+                local placenode = { name = node_def._next_state, param2 = node.param2 }
 
                 core.swap_node(pos, placenode)
                 particle_effect(pos)
 
                 if i == 3 then
                     -- placed nr 4
+                    update_composter_infotext(pos, 100, 4)
                     core.get_node_timer(pos):start(math.random(1, 2))
                 end
             elseif i == 1 then
                 -- convert to visual 1st level
-                core.swap_node(pos, { name = 'x_farming:composter_2' })
+                core.swap_node(pos, { name = 'x_farming:composter_2', param2 = node.param2 })
                 particle_effect(pos)
             end
         end
 
         core.sound_play('x_farming_dirt_hit', { gain = 0.3, pos = pos, max_hear_distance = 10 }, true)
 
-        if not core.is_creative_enabled(clicker:get_player_name()) then
+        if not core.is_creative_enabled(p_name) then
             itemstack:take_item()
         end
 
@@ -170,6 +196,9 @@ for i = 1, 5, 1 do
     end
 
     if i == 1 then
+        def.on_construct = function(pos)
+            update_composter_infotext(pos, 0, 1)
+        end
         -- empty composter is craftable, so can be in creative inventory
         def.groups = {
             -- MTG
@@ -185,8 +214,14 @@ for i = 1, 5, 1 do
             -- ALL
             flammable = 2,
         }
-        def.description = S('Composter') .. ' (' .. S('right-click/place with item to create compost') .. ')'
+        def.description = S('Composter') .. '\n' .. S('Right-click with organic materials (plants, crops, seeds, food) to produce Bonemeal.')
         def.short_description = S('Composter')
+    elseif i < 5 then
+        def.description = S('Composter (Filling)') .. '\n' .. S('Composting organic matter. Keep adding organic materials.')
+        def.short_description = S('Composter (Filling)')
+    else
+        def.description = S('Composter (Ready)') .. '\n' .. S('Compost is ready! Right-click to harvest Bonemeal.')
+        def.short_description = S('Composter (Ready)')
     end
 
     if i < 4 then
@@ -196,20 +231,30 @@ for i = 1, 5, 1 do
 
     if i == 4 then
         def.on_rightclick = function(pos, node, clicker, itemstack, pointed_thing)
-            -- do nothing
+            if clicker and clicker:is_player() then
+                core.chat_send_player(clicker:get_player_name(), S('Composter is processing... It will be ready shortly.'))
+            end
+            return itemstack
         end
 
         -- last step
         def.on_timer = function(pos, elapsed)
-            core.swap_node(pos, { name = 'x_farming:composter_5' })
+            local current_node = core.get_node(pos)
+            core.swap_node(pos, { name = 'x_farming:composter_5', param2 = current_node.param2 })
+            update_composter_infotext(pos, 100, 5)
         end
     end
 
     if i == 5 then
         def.on_rightclick = function(pos, node, clicker, itemstack, pointed_thing)
+            if not clicker or not clicker:is_player() then
+                return itemstack
+            end
+
             local p_name = clicker:get_player_name()
 
             if core.is_protected(pos, p_name) then
+                core.record_protection_violation(pos, p_name)
                 return itemstack
             end
 
@@ -218,15 +263,21 @@ for i = 1, 5, 1 do
             local drop_pos = core.find_node_near(above, 0.5, { 'air' }) or above
 
             core.sound_play('x_farming_dirt_hit', { gain = 0.3, pos = pos, max_hear_distance = 10 }, true)
-            -- drop bonemeal
-            core.add_item(
-                vector.new(drop_pos.x, drop_pos.y + 1, drop_pos.z),
-                ItemStack({ name = 'x_farming:bonemeal', count = math.random(1, 2) })
-            )
+            -- give or drop bonemeal
+            local bonemeal_stack = ItemStack({ name = 'x_farming:bonemeal', count = math.random(1, 2) })
+            local inv = clicker:get_inventory()
+            if inv and inv:room_for_item('main', bonemeal_stack) then
+                inv:add_item('main', bonemeal_stack)
+            else
+                core.add_item(drop_pos, bonemeal_stack)
+            end
             -- swap to beginning
-            core.swap_node(pos, { name = 'x_farming:composter_1' })
+            core.swap_node(pos, { name = 'x_farming:composter_1', param2 = node.param2 })
             -- reset status
             meta:set_int('composter_status', 0)
+            update_composter_infotext(pos, 0, 1)
+
+            return itemstack
         end
     end
 

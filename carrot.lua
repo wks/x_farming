@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -37,7 +37,8 @@ x_farming.register_plant('x_farming:carrot', {
 -- needed
 local carrot_def = {
     description = S('Carrot') .. '\n' .. S('Compost chance') .. ': 65%\n'
-        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 3'),
+        .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 3') .. '\n'
+        .. S('Can be eaten or planted directly on farmland.'),
     short_description = S('Carrot'),
     groups = {
         -- X Farming
@@ -51,20 +52,58 @@ local carrot_def = {
     _mcl_blast_resistance = 0,
 }
 
-if core.get_modpath('farming') then
-    carrot_def.on_use = core.item_eat(3)
-end
+carrot_def.on_use = core.item_eat(3)
 
-if core.get_modpath('mcl_farming') then
-    carrot_def.on_place = core.item_eat(3)
-    carrot_def.on_secondary_use = core.item_eat(3)
+carrot_def.on_place = function(itemstack, placer, pointed_thing)
+    if not pointed_thing or pointed_thing.type ~= 'node' then
+        return nil
+    end
+    local under = pointed_thing.under
+    local node = core.get_node(under)
+    local udef = core.registered_nodes[node.name]
+    if udef and udef.on_rightclick and
+        not (placer and placer:is_player() and
+        placer:get_player_control().sneak)
+    then
+        return udef.on_rightclick(under, node, placer, itemstack, pointed_thing) or itemstack
+    end
+
+    if core.get_modpath('mcl_farming') and mcl_farming and mcl_farming.place_seed then
+        local new = mcl_farming:place_seed(itemstack, placer, pointed_thing, 'mcl_farming:carrot_1')
+        if new then
+            if core.get_modpath('mcl_hunger') and mcl_hunger and mcl_hunger.prevent_eating then
+                mcl_hunger.prevent_eating(placer)
+            end
+            return new
+        end
+        return nil
+    end
+
+    local pt = pointed_thing
+    if pt.above.y ~= pt.under.y + 1 then
+        return nil
+    end
+    local above = core.get_node(pt.above)
+    if not core.registered_nodes[above.name] or not core.registered_nodes[above.name].buildable_to then
+        return nil
+    end
+    if core.get_item_group(under.name, 'soil') < 2
+        and not string.find(under.name, 'mcl_farming:soil')
+        and under.name ~= 'x_farming:silt_loam_soil'
+    then
+        return nil
+    end
+
+    return x_farming.place_seed(itemstack, placer, pointed_thing, 'x_farming:seed_carrot')
 end
 
 core.override_item('x_farming:carrot', carrot_def)
 
 -- Golden carrot
 local golden_carrot_def = {
-    description = S('Golden Carrot') .. '\n' .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 10'),
+    description = S('Golden Carrot') .. '\n' .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 10')
+        .. '\n' .. S('Golden vegetable with exceptional nourishment and healing.'),
+    short_description = S('Golden Carrot'),
     inventory_image = 'x_farming_carrot_golden.png',
     wield_image = 'x_farming_carrot_golden.png',
     groups = {
@@ -73,22 +112,15 @@ local golden_carrot_def = {
         eatable = 1,
     },
     _mcl_saturation = 14.4,
+    on_use = core.item_eat(10),
 }
 
-if x_farming.hbhunger ~= nil or x_farming.hunger_ng ~= nil then
+if x_farming.hbhunger or x_farming.hunger_ng then
     golden_carrot_def.description = golden_carrot_def.description .. '\n' .. core.colorize(x_farming.colors.red, S('Heal') .. ': 10')
 end
 
-if core.get_modpath('farming') then
-    golden_carrot_def.on_use = core.item_eat(10)
-end
-
-if core.get_modpath('mcl_farming') then
-    golden_carrot_def.on_place = core.item_eat(10)
-    golden_carrot_def.on_secondary_use = core.item_eat(10)
-end
-
 core.register_craftitem('x_farming:carrot_golden', golden_carrot_def)
+core.register_alias('x_farming:golden_carrot', 'x_farming:carrot_golden')
 
 ---crate
 x_farming.register_crate('crate_carrot_3', {
@@ -98,6 +130,24 @@ x_farming.register_crate('crate_carrot_3', {
     _custom = {
         crate_item = 'x_farming:carrot'
     }
+})
+
+x_farming.register_crop_deduplication({
+    x_name = 'x_farming:carrot',
+    x_seed = 'x_farming:seed_carrot',
+    mtg_name = 'farming:carrot',
+    mtg_seed = { 'farming:seed_carrot', 'farming:carrot' },
+    mtg_stage_prefix = 'farming:carrot_',
+    mcl_name = { 'mcl_farming:carrot_item', 'mcl_farming:carrot' },
+    mcl_seed = { 'mcl_farming:carrot_item', 'mcl_farming:carrot' },
+    mcl_stages = { 'mcl_farming:carrot_1', 'mcl_farming:carrot_2', 'mcl_farming:carrot_3', 'mcl_farming:carrot_4', 'mcl_farming:carrot_5', 'mcl_farming:carrot_6', 'mcl_farming:carrot_7', 'mcl_farming:carrot' },
+    mcl_node = 'mcl_farming:carrots',
+    steps = 8,
+})
+
+x_farming.register_item_deduplication('food', {
+    x_name = 'x_farming:carrot_golden',
+    mcl_name = 'mcl_farming:carrot_item_gold',
 })
 
 core.register_on_mods_loaded(function()

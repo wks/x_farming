@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 -- Register farming items as dungeon loot
@@ -30,6 +30,12 @@ if core.global_exists('dungeon_loot') then
         { name = 'x_farming:cocoa_bean', chance = 0.4, count = { 1, 4 } },
         { name = 'x_farming:large_cactus_with_fruit_seedling', chance = 0.4, count = { 1, 1 } },
         { name = 'x_farming:kiwi_sapling', chance = 0.4, count = { 1, 1 } },
+        { name = 'x_farming:pine_nut_sapling', chance = 0.4, count = { 1, 1 } },
+        { name = 'x_farming:jungle_with_cocoa_sapling', chance = 0.4, count = { 1, 1 } },
         { name = 'x_farming:seed_strawberry', chance = 0.4, count = { 1, 4 } },
+        { name = 'x_farming:seed_rice', chance = 0.4, count = { 1, 4 } },
+        { name = 'x_farming:seed_barley', chance = 0.4, count = { 1, 4 } },
+        { name = 'x_farming:seed_soybean', chance = 0.4, count = { 1, 4 } },
+        { name = 'x_farming:seed_stevia', chance = 0.4, count = { 1, 4 } },
     })
 end

@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,13 +13,15 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
 
 local hoe_wood_def = {
-    description = S('Wooden Hoe'),
+    description = S('Wooden Hoe') .. '\n'
+        .. S('Right-click dirt to till it into farmable soil.'),
+    short_description = S('Wooden Hoe'),
     inventory_image = 'x_farming_tool_woodhoe.png',
     wield_scale = { x = 2, y = 2, z = 1 },
     max_uses = 30,
@@ -28,7 +30,9 @@ local hoe_wood_def = {
 }
 
 local hoe_stone_def = {
-    description = S('Stone Hoe'),
+    description = S('Stone Hoe') .. '\n'
+        .. S('Right-click dirt to till it into farmable soil.'),
+    short_description = S('Stone Hoe'),
     inventory_image = 'x_farming_tool_stonehoe.png',
     wield_scale = { x = 2, y = 2, z = 1 },
     max_uses = 90,
@@ -37,7 +41,9 @@ local hoe_stone_def = {
 }
 
 local hoe_steel_def = {
-    description = S('Steel Hoe'),
+    description = S('Steel Hoe') .. '\n'
+        .. S('Right-click dirt to till it into farmable soil.'),
+    short_description = S('Steel Hoe'),
     inventory_image = 'x_farming_tool_steelhoe.png',
     wield_scale = { x = 2, y = 2, z = 1 },
     max_uses = 500,
@@ -49,6 +55,9 @@ if core.get_modpath('farming') then
     core.override_item('farming:hoe_wood', hoe_wood_def)
     core.override_item('farming:hoe_stone', hoe_stone_def)
     core.override_item('farming:hoe_steel', hoe_steel_def)
+    core.register_alias('x_farming:hoe_wood', 'farming:hoe_wood')
+    core.register_alias('x_farming:hoe_stone', 'farming:hoe_stone')
+    core.register_alias('x_farming:hoe_steel', 'farming:hoe_steel')
 else
     x_farming.register_hoe('x_farming:hoe_wood', hoe_wood_def)
     x_farming.register_hoe('x_farming:hoe_stone', hoe_stone_def)
