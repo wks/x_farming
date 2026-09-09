@@ -1,7 +1,7 @@
                   GNU LESSER GENERAL PUBLIC LICENSE
                        Version 2.1, February 1999
 
- Copyright (C) 2023 SaKeL <juraj.vajda@gmail.com>
+ Copyright (C) 2026 SaKeL
  Everyone is permitted to copy and distribute verbatim copies
  of this license document, but changing it is not allowed.
 
@@ -482,15 +482,27 @@ GNU Lesser General Public License v2.1 or later (see included LICENSE file)
 - x_farming_corn_10.png
 - x_farming_corn_pop.png
 - x_farming_corn_seed.png
+- x_farming_corn_roasted.png
+- x_farming_cornbread.png
+- x_farming_tortilla.png
+- x_farming_iced_coffee.png
+- x_farming_mocha.png
+- x_farming_coffee_cake.png
+- x_farming_jam_strawberry.png
+- x_farming_chocolate_strawberry.png
+- x_farming_fruit_bowl.png
+- x_farming_bandage.png
+- x_farming_canvas.png
 - x_farming_kiwi.png
 - x_farming_kiwi_fruit.png
 - x_farming_kiwi_sapling.png
+- x_farming_cactus.png
+- x_farming_cactus_top.png
 - x_farming_cactus_fruit_bottom.png
 - x_farming_cactus_fruit_sides.png
 - x_farming_cactus_fruit_top.png
 - x_farming_cactus_fruit_item.png
 - x_farming_large_cactus_with_fruit_seedling.png
-- x_farming_large_cactus_with_fruit_seedling
 - x_farming_strawberry_seed.png
 - x_farming_strawberry.png
 - x_farming_jungleleaves.png
@@ -535,7 +547,9 @@ GNU Lesser General Public License v2.1 or later (see included LICENSE file)
 - x_farming_salt_4_side.png
 - x_farming_salt_4_top.png
 - x_farming_salt_water.png
+- x_farming_soil_wet_side.png
 - x_farming_drilled_ice.png
+- x_farming_ice.png
 - x_farming_ice_auger.png
 - x_farming_icefishing_back_0.png
 - x_farming_icefishing_back_1.png
@@ -561,18 +575,9 @@ GNU Lesser General Public License v2.1 or later (see included LICENSE file)
 - x_farming_icefishing_inv.png
 - x_farming_icefishing_left.png
 - x_farming_icefishing_right.png
-- x_farming_icefishing_top_1.png
-- x_farming_icefishing_top_2.png
-- x_farming_icefishing_top_3.png
-- x_farming_icefishing_top_4.png
-- x_farming_icefishing_top_5.png
-- x_farming_icefishing_top_6.png
-- x_farming_icefishing_top_7.png
-- x_farming_icefishing_top_8.png
-- x_farming_icefishing_top_9.png
 - x_farming_icefishing_top_animated.png
 - x_farming_icefishing_top_animated_9.png
-- x_farming_hog_stew_mesh.png
+- x_farming_fish_stew_mesh.png
 - x_farming_beetroot_soup_mesh.png
 - x_farming_pumpkin_pie_mesh.png
 - x_farming_kiwi_fruit_mesh.png
@@ -585,8 +590,12 @@ GNU Lesser General Public License v2.1 or later (see included LICENSE file)
 - x_farming_crate_beetroot_3.png
 - x_farming_crate_cactus_fruit_item_3.png
 - x_farming_crate_carrot_3.png
+- x_farming_cocoa_bean.png
 - x_farming_crate_cocoa_bean_3.png
 - x_farming_crate_coffee_3.png
+- x_farming_crate_ui_bg.png
+- x_farming_crate_ui_bg_hb_slot.png
+- x_farming_crate_ui_bg_slot.png
 - x_farming_crate_corn_3.png
 - x_farming_crate_cotton_3.png
 - x_farming_crate_fish_3.png
@@ -818,7 +827,7 @@ GNU Lesser General Public License v2.1 or later (see included LICENSE file)
 - x_farming_pine_nut_wood.png
 - x_farming_kiwi_tree.png
 - x_farming_kiwi_tree_top.png
-- x_farming_kiwi_tree_wood.png
+- x_farming_kiwi_wood.png
 - x_farming_beetroot_1.png
 - x_farming_beetroot_2.png
 - x_farming_beetroot_3.png
@@ -894,16 +903,25 @@ GNU Lesser General Public License v2.1 or later (see included LICENSE file)
 - x_farming_pumpkin_fruit_side.png
 - x_farming_pumpkin_fruit_top.png
 - x_farming_pumpkin_fruit_bottom.png
+- x_farming_pumpkin_mash.png
 - x_farming_pumpkin_pie.png
 - x_farming_pumpkin_seed.png
+- x_farming_pumpkin_soup.png
 - x_farming_bee_hive_bottom.png
 - x_farming_bee_hive_front.png
 - x_farming_bee_hive_saturated_overlay.png
 - x_farming_bee_hive_side.png
 - x_farming_bee_hive_top.png
-- x_farming_bee_mesh_animated.png
+- x_farming_bee_features_mesh.png
+- x_farming_bee_palette.png
+- x_farming_bee_torso_mesh.png
+- x_farming_bee_wings_anim.png
+- x_farming_bee_wings_mesh.png
 - x_farming_bottle_honey.png
 - x_farming_default_particle.png
+- x_farming_dye_light_blue.png
+- x_farming_invisible_node_overlay.png
+- x_farming_unknown_item.png
 - x_farming_honey_block_mesh.png
 - x_farming_honeycomb.png
 - x_farming_honeycomb_block.png
@@ -1007,6 +1025,20 @@ GNU Lesser General Public License v2.1 or later (see included LICENSE file)
 - x_farming_strawberry_pie_mesh_3.png
 - x_farming_strawberry_pie_mesh_4.png
 - x_farming_honey_block_item.png
+- x_farming_watering_can.png
+- x_farming_watering_can_full.png
+- x_farming_sickle_wood.png
+- x_farming_sickle_stone.png
+- x_farming_sickle_steel.png
+- x_farming_sickle_diamond.png
+- x_farming_irrigation_trough_top.png
+- x_farming_irrigation_trough_side.png
+- x_farming_irrigation_trough_bottom.png
+- x_farming_drying_rack_top.png
+- x_farming_drying_rack_side.png
+- x_farming_dried_fish.png
+- x_farming_dried_nori.png
+- x_farming_dried_fruit.png
 
 **CC-BY-SA-3.0, modified by Thomas-S**
 
@@ -1285,11 +1317,19 @@ https://freesound.org/people/youandbiscuitme/sounds/258246/
 - x_farming_wooden_bowl.2.ogg
 - x_farming_wooden_bowl.3.ogg
 
+**CC0-1.0, by Bricklover**, https://freesound.org/people/Bricklover/sounds/532890/
+
+- x_farming_watering.ogg
+
+**CC0-1.0, by Nomagician**, https://freesound.org/people/Nomagician/sounds/840717/
+
+- x_farming_sickle_cut.ogg
+
 ### Models
 
 **CC-BY-SA-4.0, by SaKeL**
 
-- x_farming_hog_stew.obj
+- x_farming_fish_stew.obj
 - x_farming_beetroot_soup.obj
 - x_farming_pumpkin_pie.obj
 - x_farming_kiwi_fruit.obj
@@ -1311,3 +1351,11 @@ https://freesound.org/people/youandbiscuitme/sounds/258246/
 - x_farming_french_potatoes.obj
 - x_farming_melon_slush.obj
 - x_farming_pie.obj
+- x_farming_rice_plant.obj
+- x_farming_snowman.b3d
+- x_farming_bee.mtl
+- x_farming_chicken.mtl
+- x_farming_chicken_feeder.mtl
+- x_farming_chicken_nest.mtl
+- x_farming_chicken_nest_with_chicken.mtl
+- x_farming_pie.mtl
