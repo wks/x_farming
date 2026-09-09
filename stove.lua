@@ -1,6 +1,6 @@
 --[[
     X Farming. Extends Luanti farming mod with new plants, crops and ice fishing.
-    Copyright (C) 2025 SaKeL
+    Copyright (C) 2026 SaKeL
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Lesser General Public
@@ -13,7 +13,7 @@
     Lesser General Public License for more details.
 
     You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to juraj.vajda@gmail.com
+    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
 local S = core.get_translator(core.get_current_modname())
@@ -21,8 +21,13 @@ local S = core.get_translator(core.get_current_modname())
 local stove_fire_sounds = {}
 
 local function get_grid_matrix_items(grid)
-    local grid_matrix = table.copy(grid)
     local _items = {}
+
+    if not grid then
+        return _items
+    end
+
+    local grid_matrix = table.copy(grid)
 
     for row, items in ipairs(grid_matrix) do
         for item_pos, item in pairs(items) do
@@ -39,6 +44,10 @@ end
 
 local function add_item_to_grid_matrix(grid_matrix, item)
     local result = {}
+
+    if not grid_matrix then
+        return result
+    end
 
     for row, items in ipairs(grid_matrix) do
         local found = false
@@ -74,17 +83,78 @@ local function stop_stove_sound(pos, fadeout_step)
     end
 end
 
-local function remove_item_from_grid_matrix(grid_matrix, item)
+local function stove_after_dig(pos, oldnode, oldmetadata, digger)
+    if not oldmetadata or not oldmetadata.fields or not oldmetadata.fields.grid_matrix then
+        return
+    end
+
+    local objs = core.get_objects_inside_radius(pos, 0.7)
+    local grid_matrix = core.deserialize(oldmetadata.fields.grid_matrix)
+    local grid_items = get_grid_matrix_items(grid_matrix)
+
+    -- remove entities
+    for _, obj in ipairs(objs) do
+        local armor_groups = obj:get_armor_groups() or {}
+
+        if armor_groups.stove_food and armor_groups.stove_food > 0 then
+            obj:remove()
+        end
+    end
+
+    -- drop items
+    for _, item in ipairs(grid_items) do
+        core.add_item(vector.new(pos.x, pos.y + 0.7, pos.z), ItemStack(item.itemstring))
+    end
+end
+
+local function stove_on_blast(pos, intensity)
+    local drops = { 'x_farming:stove' }
+    local meta = core.get_meta(pos)
+    local grid_matrix = core.deserialize(meta:get_string('grid_matrix'))
+    if grid_matrix then
+        local grid_items = get_grid_matrix_items(grid_matrix)
+        for _, item in ipairs(grid_items) do
+            if item.itemstring and item.itemstring ~= '' then
+                table.insert(drops, item.itemstring)
+            end
+        end
+    end
+
+    local objs = core.get_objects_inside_radius(pos, 0.7)
+    for _, obj in ipairs(objs) do
+        local armor_groups = obj:get_armor_groups() or {}
+        if armor_groups.stove_food and armor_groups.stove_food > 0 then
+            obj:remove()
+        end
+    end
+
+    core.remove_node(pos)
+    return drops
+end
+
+local function remove_item_from_grid_matrix(grid_matrix, item, match_pos)
     local result = {}
+
+    if not grid_matrix then
+        return result
+    end
 
     for row, items in ipairs(grid_matrix) do
         local found = false
 
         for item_pos, _item in pairs(items) do
-            if _item.itemstring == item.itemstring then
+            local matches = (_item.itemstring == item.itemstring)
+            if matches and match_pos then
+                local slot_pos = vector.from_string(item_pos)
+                if not slot_pos or vector.distance(slot_pos, match_pos) >= 0.05 then
+                    matches = false
+                end
+            end
+            if matches then
                 grid_matrix[row][item_pos] = {
                     itemstring = '',
-                    output = {}
+                    output = {},
+                    cooked_time = 0
                 }
                 result.removed_from_row = row
                 result.removed_from_pos = item_pos
@@ -188,6 +258,10 @@ core.register_entity('x_farming:stove_food', {
         end
 
         local _staticdata = core.deserialize(staticdata)
+        if type(_staticdata) ~= 'table' then
+            self.object:remove()
+            return
+        end
 
         for key, value in pairs(_staticdata) do
             self[key] = value
@@ -208,6 +282,9 @@ core.register_entity('x_farming:stove_food', {
         if self._nodechecktimer <= 0 then
             self._nodechecktimer = 2
             local pos = self.object:get_pos()
+            if not pos then
+                return
+            end
             local node_above = core.get_node(vector.new(pos.x, pos.y + 0.5, pos.z))
             local node_under = core.get_node(vector.new(pos.x, pos.y - 0.5, pos.z))
 
@@ -218,18 +295,11 @@ core.register_entity('x_farming:stove_food', {
                 local meta = core.get_meta(vector.new(pos.x, pos.y - 0.5, pos.z))
                 local grid_matrix = core.deserialize(meta:get_string('grid_matrix'))
 
-                if not grid_matrix then
-                    return
+                if grid_matrix then
+                    -- remove only this entity's item from stove meta
+                    remove_item_from_grid_matrix(grid_matrix, { itemstring = self.itemname }, pos)
+                    meta:set_string('grid_matrix', core.serialize(grid_matrix))
                 end
-
-                local grid_items = get_grid_matrix_items(grid_matrix)
-
-                -- remove item from stove meta
-                for i, value in ipairs(grid_items) do
-                    remove_item_from_grid_matrix(grid_matrix, value)
-                end
-
-                meta:set_string('grid_matrix', core.serialize(grid_matrix))
 
                 -- remove entity and drop item
                 core.add_item(pos, ItemStack({ name = self.itemname }))
@@ -247,8 +317,95 @@ core.register_entity('x_farming:stove_food', {
 })
 
 -- Nodes
+
+local function init_stove_grid_matrix(pos, node)
+    local x_shift = -0.6
+    local m_pos = vector.new(pos.x - 0.6, pos.y + 0.5, pos.z)
+    -- param2 = 0 or 2
+    local initial_grid_matrix = {
+        [1] = {
+            [vector.to_string(vector.new(m_pos.x + (1 * 0.3), m_pos.y, m_pos.z + 0.2))] = {
+                itemstring = '',
+                output = {},
+                cooked_time = 0
+            },
+            [vector.to_string(vector.new(m_pos.x + (2 * 0.3), m_pos.y, m_pos.z + 0.2))] = {
+                itemstring = '',
+                output = {},
+                cooked_time = 0
+            },
+            [vector.to_string(vector.new(m_pos.x + (3 * 0.3), m_pos.y, m_pos.z + 0.2))] = {
+                itemstring = '',
+                output = {},
+                cooked_time = 0
+            }
+        },
+        [2] = {
+            [vector.to_string(vector.new(m_pos.x + (1 * 0.3), m_pos.y, m_pos.z - 0.2))] = {
+                itemstring = '',
+                output = {},
+                cooked_time = 0
+            },
+            [vector.to_string(vector.new(m_pos.x + (2 * 0.3), m_pos.y, m_pos.z - 0.2))] = {
+                itemstring = '',
+                output = {},
+                cooked_time = 0
+            },
+            [vector.to_string(vector.new(m_pos.x + (3 * 0.3), m_pos.y, m_pos.z - 0.2))] = {
+                itemstring = '',
+                output = {},
+                cooked_time = 0
+            }
+        },
+    }
+
+    if node.param2 == 1 or node.param2 == 3 then
+        m_pos = vector.new(pos.x, pos.y + 0.5, pos.z + x_shift)
+
+        initial_grid_matrix = {
+            [1] = {
+                [vector.to_string(vector.new(m_pos.x + 0.2, m_pos.y, m_pos.z + (1 * 0.3)))] = {
+                    itemstring = '',
+                    output = {},
+                    cooked_time = 0
+                },
+                [vector.to_string(vector.new(m_pos.x + 0.2, m_pos.y, m_pos.z + (2 * 0.3)))] = {
+                    itemstring = '',
+                    output = {},
+                    cooked_time = 0
+                },
+                [vector.to_string(vector.new(m_pos.x + 0.2, m_pos.y, m_pos.z + (3 * 0.3)))] = {
+                    itemstring = '',
+                    output = {},
+                    cooked_time = 0
+                }
+            },
+            [2] = {
+                [vector.to_string(vector.new(m_pos.x - 0.2, m_pos.y, m_pos.z + (1 * 0.3)))] = {
+                    itemstring = '',
+                    output = {},
+                    cooked_time = 0
+                },
+                [vector.to_string(vector.new(m_pos.x - 0.2, m_pos.y, m_pos.z + (2 * 0.3)))] = {
+                    itemstring = '',
+                    output = {},
+                    cooked_time = 0
+                },
+                [vector.to_string(vector.new(m_pos.x - 0.2, m_pos.y, m_pos.z + (3 * 0.3)))] = {
+                    itemstring = '',
+                    output = {},
+                    cooked_time = 0
+                }
+            },
+        }
+    end
+
+    return initial_grid_matrix
+end
+
 core.register_node('x_farming:stove', {
-    description = S('Stove (inactive)'),
+    description = S('Stove') .. '\n' .. S('Cooks up to 6 food items simultaneously on top. Light with a torch or flint and steel, extinguish with a shovel.'),
+    short_description = S('Stove'),
     tiles = {
         'x_farming_stove_top.png',
         'x_farming_stove_side.png',
@@ -275,95 +432,23 @@ core.register_node('x_farming:stove', {
         local meta = core.get_meta(pos)
         local infotext = S('Stove inactive.') .. ' ' .. S('Activate by torch or flint and steel.')
         local node = core.get_node(pos)
-
-        local x_shift = -0.6
-        local m_pos = vector.new(pos.x - 0.6, pos.y + 0.5, pos.z)
-        -- param2 = 0 or 2
-        local initial_grid_matrix = {
-            [1] = {
-                [vector.to_string(vector.new(m_pos.x + (1 * 0.3), m_pos.y, m_pos.z + 0.2))] = {
-                    itemstring = '',
-                    output = {},
-                    cooked_time = 0
-                },
-                [vector.to_string(vector.new(m_pos.x + (2 * 0.3), m_pos.y, m_pos.z + 0.2))] = {
-                    itemstring = '',
-                    output = {},
-                    cooked_time = 0
-                },
-                [vector.to_string(vector.new(m_pos.x + (3 * 0.3), m_pos.y, m_pos.z + 0.2))] = {
-                    itemstring = '',
-                    output = {},
-                    cooked_time = 0
-                }
-            },
-            [2] = {
-                [vector.to_string(vector.new(m_pos.x + (1 * 0.3), m_pos.y, m_pos.z - 0.2))] = {
-                    itemstring = '',
-                    output = {},
-                    cooked_time = 0
-                },
-                [vector.to_string(vector.new(m_pos.x + (2 * 0.3), m_pos.y, m_pos.z - 0.2))] = {
-                    itemstring = '',
-                    output = {},
-                    cooked_time = 0
-                },
-                [vector.to_string(vector.new(m_pos.x + (3 * 0.3), m_pos.y, m_pos.z - 0.2))] = {
-                    itemstring = '',
-                    output = {},
-                    cooked_time = 0
-                }
-            },
-        }
-
-        if node.param2 == 1 or node.param2 == 3 then
-            m_pos = vector.new(pos.x, pos.y + 0.5, pos.z + x_shift)
-
-            initial_grid_matrix = {
-                [1] = {
-                    [vector.to_string(vector.new(m_pos.x + 0.2, m_pos.y, m_pos.z + (1 * 0.3)))] = {
-                        itemstring = '',
-                        output = {},
-                        cooked_time = 0
-                    },
-                    [vector.to_string(vector.new(m_pos.x + 0.2, m_pos.y, m_pos.z + (2 * 0.3)))] = {
-                        itemstring = '',
-                        output = {},
-                        cooked_time = 0
-                    },
-                    [vector.to_string(vector.new(m_pos.x + 0.2, m_pos.y, m_pos.z + (3 * 0.3)))] = {
-                        itemstring = '',
-                        output = {},
-                        cooked_time = 0
-                    }
-                },
-                [2] = {
-                    [vector.to_string(vector.new(m_pos.x - 0.2, m_pos.y, m_pos.z + (1 * 0.3)))] = {
-                        itemstring = '',
-                        output = {},
-                        cooked_time = 0
-                    },
-                    [vector.to_string(vector.new(m_pos.x - 0.2, m_pos.y, m_pos.z + (2 * 0.3)))] = {
-                        itemstring = '',
-                        output = {},
-                        cooked_time = 0
-                    },
-                    [vector.to_string(vector.new(m_pos.x - 0.2, m_pos.y, m_pos.z + (3 * 0.3)))] = {
-                        itemstring = '',
-                        output = {},
-                        cooked_time = 0
-                    }
-                },
-            }
-        end
-
-        meta:set_string('grid_matrix', core.serialize(initial_grid_matrix))
+        meta:set_string('grid_matrix', core.serialize(init_stove_grid_matrix(pos, node)))
         meta:set_string('infotext', infotext)
     end,
     on_rightclick = function(pos, node, player, itemstack, pointed_thing)
+        if not player or not player:is_player() then
+            return itemstack
+        end
+
+        local p_name = player:get_player_name()
+
+        if core.is_protected(pos, p_name) then
+            core.record_protection_violation(pos, p_name)
+            return itemstack
+        end
+
         local meta = core.get_meta(pos)
-        local stack = player:get_wielded_item()
-        local stack_name = stack:get_name()
+        local stack_name = itemstack:get_name()
 
         if core.get_item_group(stack_name, 'torch') > 0
             or stack_name == 'fire:flint_and_steel'
@@ -373,10 +458,17 @@ core.register_node('x_farming:stove', {
             meta:set_string('infotext', infotext)
             core.swap_node(pos, { name = 'x_farming:stove_active', param2 = node.param2 })
             core.get_node_timer(pos):start(1)
+        else
+            core.chat_send_player(p_name, S('The stove is inactive. Light it with a torch or flint and steel to start cooking.'))
         end
 
         return itemstack
     end,
+    on_destruct = function(pos)
+        stop_stove_sound(pos)
+    end,
+    after_dig_node = stove_after_dig,
+    on_blast = stove_on_blast,
     on_rotate = function()
         return false
     end
@@ -384,7 +476,8 @@ core.register_node('x_farming:stove', {
 
 -- Active stove
 core.register_node('x_farming:stove_active', {
-    description = S('Stove active'),
+    description = S('Stove (Active)') .. '\n' .. S('Actively cooking food placed on top. Extinguish with a shovel.'),
+    short_description = S('Stove (Active)'),
     tiles = {
         {
             name = 'x_farming_stove_top_animated.png',
@@ -430,8 +523,16 @@ core.register_node('x_farming:stove_active', {
     on_construct = function(pos)
         local meta = core.get_meta(pos)
         local infotext = S('Stove active.') .. ' ' .. S('De-activate with shovel. Stove will de-activate by its self after a while if there are no items to cook.')
+        local node = core.get_node(pos)
+        local initial_grid_matrix = init_stove_grid_matrix(pos, node)
 
+        meta:set_string('grid_matrix', core.serialize(initial_grid_matrix))
         meta:set_string('infotext', infotext)
+
+        local timer = core.get_node_timer(pos)
+        if not timer:is_started() then
+            timer:start(1)
+        end
     end,
     on_timer = function(pos, elapsed)
         local meta = core.get_meta(pos)
@@ -519,18 +620,22 @@ core.register_node('x_farming:stove_active', {
                         end
 
                         -- remove from metadata
-                        local removed_items_result = remove_item_from_grid_matrix(grid_matrix, item)
+                        grid_matrix[row][item_pos] = {
+                            itemstring = '',
+                            output = {},
+                            cooked_time = 0
+                        }
 
-                        if removed_items_result.removed_from_pos then
-                            -- remove entity
-                            for _, o in ipairs(core.get_objects_inside_radius(pos, 0.7)) do
-                                local armor_groups = o:get_armor_groups() or {}
+                        -- remove entity
+                        local target_pos = vector.from_string(item_pos)
+                        for _, o in ipairs(core.get_objects_inside_radius(pos, 0.7)) do
+                            local armor_groups = o:get_armor_groups() or {}
 
-                                if armor_groups.stove_food and armor_groups.stove_food > 0 then
-                                    if o:get_pos() and vector.to_string(vector.new(o:get_pos())) == removed_items_result.removed_from_pos then
-                                        o:remove()
-                                        break
-                                    end
+                            if armor_groups.stove_food and armor_groups.stove_food > 0 then
+                                local o_pos = o:get_pos()
+                                if o_pos and target_pos and vector.distance(o_pos, target_pos) < 0.05 then
+                                    o:remove()
+                                    break
                                 end
                             end
                         end
@@ -544,47 +649,40 @@ core.register_node('x_farming:stove_active', {
                     else
                         add_item_smoke_particles(vector.from_string(item_pos))
                     end
+                end
+            end
+        end
 
-                    -- restore entity items after `clearobjects`
-                    local missing_items = table.copy(items)
-
-                    for _, obj in ipairs(core.get_objects_inside_radius(pos, 0.7)) do
+        -- restore missing entity items after `clearobjects`
+        local remaining_items = get_grid_matrix_items(grid_matrix)
+        if #remaining_items > 0 then
+            local existing_objs = core.get_objects_inside_radius(pos, 0.7)
+            for _, item in ipairs(remaining_items) do
+                local target_pos = vector.from_string(item.ent_pos)
+                if target_pos then
+                    local found = false
+                    for _, obj in ipairs(existing_objs) do
                         local armor_groups = obj:get_armor_groups() or {}
-
                         if armor_groups.stove_food and armor_groups.stove_food > 0 then
-                            local lua_ent = obj:get_luaentity()
-
-                            if lua_ent and obj:get_pos() then
-                                -- match entity with metadata
-                                -- removing the one we found and leaving
-                                -- only the ones what needs to be restored
-                                for ent_pos, value in pairs(missing_items) do
-                                    local obj_pos = vector.to_string(vector.new(obj:get_pos()))
-
-                                    if obj_pos == ent_pos then
-                                        missing_items[obj_pos] = nil
-                                        break
-                                    end
-                                end
+                            local o_pos = obj:get_pos()
+                            if o_pos and vector.distance(o_pos, target_pos) < 0.05 then
+                                found = true
+                                break
                             end
                         end
                     end
 
-                    for ent_pos, value in pairs(missing_items) do
-                        if value.itemstring ~= '' then
-                            local staticdata = {
-                                itemname = value.itemstring
-                            }
-
-                            local obj = core.add_entity(
-                                vector.from_string(ent_pos),
-                                'x_farming:stove_food',
-                                core.serialize(staticdata)
-                            )
-
-                            if obj then
-                                obj:set_rotation(vector.from_string(value.ent_rot))
-                            end
+                    if not found then
+                        local staticdata = {
+                            itemname = item.itemstring
+                        }
+                        local obj = core.add_entity(
+                            target_pos,
+                            'x_farming:stove_food',
+                            core.serialize(staticdata)
+                        )
+                        if obj and item.ent_rot then
+                            obj:set_rotation(vector.from_string(item.ent_rot))
                         end
                     end
                 end
@@ -598,9 +696,19 @@ core.register_node('x_farming:stove_active', {
         return true
     end,
     on_rightclick = function(pos, node, player, itemstack, pointed_thing)
+        if not player or not player:is_player() then
+            return itemstack
+        end
+
+        local p_name = player:get_player_name()
+
+        if core.is_protected(pos, p_name) then
+            core.record_protection_violation(pos, p_name)
+            return itemstack
+        end
+
         local meta = core.get_meta(pos)
-        local wield_stack = player:get_wielded_item()
-        local wield_stack_name = wield_stack:get_name()
+        local wield_stack_name = itemstack:get_name()
 
         -- de-activate stove
         if core.get_item_group(wield_stack_name, 'shovel') > 0 then
@@ -609,6 +717,7 @@ core.register_node('x_farming:stove_active', {
             local infotext = S('Stove inactive.') .. ' ' .. S('Activate by torch or flint and steel.')
             meta:set_string('infotext', infotext)
             stop_stove_sound(pos)
+            return itemstack
         end
 
         -- check if item is cook-able
@@ -629,6 +738,10 @@ core.register_node('x_farming:stove_active', {
         end
 
         local grid_matrix = core.deserialize(meta:get_string('grid_matrix'))
+        if not grid_matrix then
+            return itemstack
+        end
+
         local grid_items = get_grid_matrix_items(grid_matrix)
 
         if #grid_items >= 6 then
@@ -693,36 +806,17 @@ core.register_node('x_farming:stove_active', {
         }, true)
 
         meta:set_string('grid_matrix', core.serialize(grid_matrix))
-        itemstack:take_item()
+        if not core.is_creative_enabled(p_name) then
+            itemstack:take_item()
+        end
 
         return itemstack
     end,
     on_destruct = function(pos)
         stop_stove_sound(pos)
     end,
-    after_dig_node = function(pos, oldnode, oldmetadata, digger)
-        if not oldmetadata.fields.grid_matrix then
-            return
-        end
-
-        local objs = core.get_objects_inside_radius(pos, 0.7)
-        local grid_matrix = core.deserialize(oldmetadata.fields.grid_matrix)
-        local grid_items = get_grid_matrix_items(grid_matrix)
-
-        -- remove entitites
-        for _, obj in ipairs(objs) do
-            local armor_groups = obj:get_armor_groups() or {}
-
-            if armor_groups.stove_food and armor_groups.stove_food > 0 then
-                obj:remove()
-            end
-        end
-
-        -- drop items
-        for _, item in ipairs(grid_items) do
-            core.add_item(vector.new(pos.x, pos.y + 0.7, pos.z), ItemStack(item.itemstring))
-        end
-    end,
+    after_dig_node = stove_after_dig,
+    on_blast = stove_on_blast,
     on_rotate = function()
         return false
     end
