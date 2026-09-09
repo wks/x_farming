@@ -79,5 +79,8 @@ read_globals = {
     'mcl_stairs',
     'hunger',
     'stamina',
-    'mcl_hunger'
+    'mcl_hunger',
+    'mcl_mobs',
+    'playerphysics',
+    'mcl_sprint'
 }

@@ -2,13 +2,16 @@
     "type": "MOD",
     "title": "X Farming",
     "name": "x_farming",
-    "short_description": "Farming with new plants, crops, trees, ice fishing, bees, candles, scarecrow, crates, composter, bonemeal, ropes, pies...",
-    "dev_state": "MAINTENANCE_ONLY",
+    "short_description": "Extensive farming with diverse crops, trees, bees, ice fishing, stove, drying rack, watering can, sickles, composter, scarecrows, crates, and multi-game support.",
+    "dev_state": "ACTIVELY_DEVELOPED",
     "tags": [
+        "crafting",
         "decorative",
         "food",
         "plants_and_farming",
-        "survival"
+        "storage",
+        "survival",
+        "tools"
     ],
     "license": "LGPL-2.1-or-later",
     "media_license": "CC-BY-SA-4.0",

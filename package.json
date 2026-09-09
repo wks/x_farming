@@ -1,7 +1,7 @@
 {
     "name": "x_farming",
     "version": "1.0.0",
-    "description": "Adds new farming crops, plants and items.",
+    "description": "Extensive farming system featuring diverse crops, trees, apiculture with wild bees, biome-based ice fishing, functional stoves, solar drying racks, watering cans, sickles, irrigation troughs, composter, bonemeal, storage crates, scarecrows, ropes, and intelligent multi-game deduplication.",
     "main": "index.js",
     "type": "module",
     "directories": {
@@ -17,7 +17,7 @@
     },
     "repository": {
         "type": "git",
-        "url": "git+https://juraj_vajda@bitbucket.org/minetest_gamers/x_farming.git"
+        "url": "git+https://bitbucket.org/minetest_gamers/x_farming.git"
     },
     "author": "SaKeL",
     "license": "LGPL-2.1-or-later",

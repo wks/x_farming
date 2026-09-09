@@ -8,3 +8,4 @@ node_modules
 *.mtl
 logs
 .env
+sounds/raw
