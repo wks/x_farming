@@ -36,6 +36,17 @@ local function particle_effect(pos)
         },
         exptime = { min = 1, max = 2 },
         size = { min = 1, max = 2 },
+        -- Legacy client fallback (< v5.6)
+        minpos = { x = pos.x - 0.4, y = pos.y + 0.4, z = pos.z - 0.4 },
+        maxpos = { x = pos.x + 0.4, y = pos.y + 0.6, z = pos.z + 0.4 },
+        minvel = { x = -0.1, y = 0, z = -0.1 },
+        maxvel = { x = 0.1, y = 0.1, z = 0.1 },
+        minacc = { x = -0.1, y = 0, z = -0.1 },
+        maxacc = { x = 0.1, y = 0.1, z = 0.1 },
+        minexptime = 1,
+        maxexptime = 2,
+        minsize = 1,
+        maxsize = 2,
         texture = 'x_farming_x_bonemeal_particles.png',
         animation = {
             type = 'vertical_frames',

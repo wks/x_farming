@@ -243,44 +243,41 @@ local function add_drying_dust_particles(pos)
     local particlespawner_def = {
         amount = 6,
         time = 0.5,
+        -- Modern attributes (Luanti v5.6+)
         pos = {
             min = vector.new(pos.x - 0.1, pos.y, pos.z - 0.1),
-            max = vector.new(pos.x + 0.1, pos.y + 0.1, pos.z + 0.1)
+            max = vector.new(pos.x + 0.1, pos.y + 0.1, pos.z + 0.1),
         },
         size = { min = 0.8, max = 1.4 },
         vel = {
             min = vector.new(-0.1, 0.1, -0.1),
-            max = vector.new(0.1, 0.3, 0.1)
+            max = vector.new(0.1, 0.3, 0.1),
         },
         acc = {
             min = vector.new(0, 0.05, 0),
-            max = vector.new(0, 0.1, 0)
+            max = vector.new(0, 0.1, 0),
         },
         exptime = { min = 0.5, max = 1.5 },
-        texture = {
-            name = 'x_farming_default_particle.png^[colorize:#f9e79f:180',
-            alpha_tween = { 0.8, 0.1, style = 'fwd', reps = 1 },
-            scale_tween = { { x = 1, y = 1 }, { x = 0.3, y = 0.3 } }
-        },
-        collisiondetection = false
+        -- Legacy client fallback (< v5.6)
+        minpos = vector.new(pos.x - 0.1, pos.y, pos.z - 0.1),
+        maxpos = vector.new(pos.x + 0.1, pos.y + 0.1, pos.z + 0.1),
+        minvel = vector.new(-0.1, 0.1, -0.1),
+        maxvel = vector.new(0.1, 0.3, 0.1),
+        minacc = vector.new(0, 0.05, 0),
+        maxacc = vector.new(0, 0.1, 0),
+        minexptime = 0.5,
+        maxexptime = 1.5,
+        minsize = 0.8,
+        maxsize = 1.4,
+        texture = 'x_farming_default_particle.png^[colorize:#f9e79f:180',
+        collisiondetection = false,
     }
 
-    if not core.has_feature({ dynamic_add_media_table = true, particlespawner_tweenable = true }) then
-        particlespawner_def = {
-            amount = 6,
-            time = 0.5,
-            minpos = vector.new(pos.x - 0.1, pos.y, pos.z - 0.1),
-            maxpos = vector.new(pos.x + 0.1, pos.y + 0.1, pos.z + 0.1),
-            minvel = vector.new(-0.1, 0.1, -0.1),
-            maxvel = vector.new(0.1, 0.3, 0.1),
-            minacc = vector.new(0, 0.05, 0),
-            maxacc = vector.new(0, 0.1, 0),
-            minexptime = 0.5,
-            maxexptime = 1.5,
-            minsize = 0.8,
-            maxsize = 1.4,
-            texture = 'x_farming_default_particle.png^[colorize:#f9e79f:180',
-            collisiondetection = false
+    if core.has_feature({ dynamic_add_media_table = true, particlespawner_tweenable = true }) then
+        particlespawner_def.texture = {
+            name = 'x_farming_default_particle.png^[colorize:#f9e79f:180',
+            alpha_tween = { 0.8, 0.1, style = 'fwd', reps = 1 },
+            scale_tween = { { x = 1, y = 1 }, { x = 0.3, y = 0.3 } },
         }
     end
 

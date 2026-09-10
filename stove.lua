@@ -175,6 +175,23 @@ local function add_item_smoke_particles(pos)
     local particlespawner_def = {
         amount = 5,
         time = 1,
+        collisiondetection = true,
+        -- Modern attributes (Luanti v5.6+)
+        pos = {
+            min = vector.new(pos.x - 0.1, pos.y, pos.z - 0.1),
+            max = vector.new(pos.x + 0.1, pos.y, pos.z + 0.1),
+        },
+        size = { min = 1, max = 1.5 },
+        vel = {
+            min = vector.new(-0.1, 0.2, -0.1),
+            max = vector.new(0.1, 0.4, 0.1),
+        },
+        acc = {
+            min = vector.new(0, 0.1, 0),
+            max = vector.new(0, 0.2, 0),
+        },
+        exptime = { min = 1, max = 3 },
+        -- Legacy client fallback (< v5.6)
         minpos = vector.new(pos.x - 0.1, pos.y, pos.z - 0.1),
         maxpos = vector.new(pos.x + 0.1, pos.y, pos.z + 0.1),
         minvel = vector.new(-0.1, 0.2, -0.1),
@@ -186,47 +203,20 @@ local function add_item_smoke_particles(pos)
         minsize = 1,
         maxsize = 1.5,
         texture = 'x_farming_stove_item_smoke_particle.png',
-        collisiondetection = true
     }
 
     if core.has_feature({ dynamic_add_media_table = true, particlespawner_tweenable = true }) then
-        -- new syntax, after v5.6.0
-        particlespawner_def = {
-            amount = 5,
-            time = 1,
-            pos = {
-                min = vector.new(pos.x - 0.1, pos.y, pos.z - 0.1),
-                max = vector.new(pos.x + 0.1, pos.y, pos.z + 0.1)
+        particlespawner_def.texture = {
+            name = 'x_farming_stove_item_smoke_particle.png',
+            alpha_tween = {
+                1, 0.5,
+                style = 'fwd',
+                reps = 1,
             },
-            size = {
-                min = 1,
-                max = 1.5,
+            scale_tween = {
+                { x = 1, y = 1 },
+                { x = 0.5, y = 0.5 },
             },
-            vel = {
-                min = vector.new(-0.1, 0.2, -0.1),
-                max = vector.new(0.1, 0.4, 0.1)
-            },
-            acc = {
-                min = vector.new(0, 0.1, 0),
-                max = vector.new(0, 0.2, 0)
-            },
-            exptime = {
-                min = 1,
-                max = 3
-            },
-            texture = {
-                name = 'x_farming_stove_item_smoke_particle.png',
-                alpha_tween = {
-                    1, 0.5,
-                    style = 'fwd',
-                    reps = 1
-                },
-                scale_tween = {
-                    { x = 1, y = 1 },
-                    { x = 0.5, y = 0.5 },
-                }
-            },
-            collisiondetection = true
         }
     end
 

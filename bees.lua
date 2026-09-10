@@ -34,7 +34,23 @@ local function bee_particles(pos)
     core.add_particlespawner({
         amount = 5,
         time = 0.1,
-        size = 0.5,
+        collisiondetection = true,
+        -- Modern attributes (Luanti v5.6+)
+        pos = {
+            min = vector.new(pos.x - 0.25, pos.y, pos.z - 0.25),
+            max = vector.new(pos.x + 0.25, pos.y, pos.z + 0.25),
+        },
+        vel = {
+            min = vector.new(-0.5, -2, -0.5),
+            max = vector.new(0.5, -2, 0.5),
+        },
+        acc = {
+            min = vector.new(-0.5, -2, -0.5),
+            max = vector.new(0.5, -2, 0.5),
+        },
+        exptime = { min = 0.5, max = 1 },
+        size = { min = 0.5, max = 0.5 },
+        -- Legacy client fallback (< v5.6)
         minpos = { x = pos.x - 0.25, y = pos.y, z = pos.z - 0.25 },
         maxpos = { x = pos.x + 0.25, y = pos.y, z = pos.z + 0.25 },
         minvel = { x = -0.5, y = -2, z = -0.5 },
@@ -43,8 +59,9 @@ local function bee_particles(pos)
         maxacc = { x = 0.5, y = -2, z = 0.5 },
         minexptime = 0.5,
         maxexptime = 1,
+        minsize = 0.5,
+        maxsize = 0.5,
         texture = 'x_farming_default_particle.png^[colorize:#FFD69C:255',
-        collisiondetection = true
     })
 end
 
@@ -75,7 +92,7 @@ local function start_pollen_particles(pos)
 
     stop_pollen_particles(pos)
 
-    local spawner_id = core.add_particlespawner({
+    local pollen_def = {
         amount = 1,
         time = 0,
         collisiondetection = false,
@@ -107,8 +124,20 @@ local function start_pollen_particles(pos)
         size = { min = 0.25, max = 0.40 },
         exptime = { min = 2.0, max = 3.0 },
         glow = 1,
-        -- Single optimized texture with alpha and scale tweens (eliminates texpool material switches)
-        texture = {
+        -- Legacy client fallback (< v5.6)
+        minpos = { x = pos.x - 0.12, y = pos.y - 1.05, z = pos.z - 0.12 },
+        maxpos = { x = pos.x + 0.12, y = pos.y - 0.75, z = pos.z + 0.12 },
+        minvel = { x = -0.015, y = 0.04, z = -0.015 },
+        maxvel = { x = 0.015, y = 0.10, z = 0.015 },
+        minexptime = 2.0,
+        maxexptime = 3.0,
+        minsize = 0.25,
+        maxsize = 0.40,
+        texture = 'x_farming_default_particle.png^[colorize:#FFD13B:220',
+    }
+
+    if core.has_feature({ dynamic_add_media_table = true, particlespawner_tweenable = true }) then
+        pollen_def.texture = {
             name = 'x_farming_default_particle.png^[colorize:#FFD13B:220',
             blend = 'alpha',
             scale_tween = {
@@ -123,8 +152,10 @@ local function start_pollen_particles(pos)
                 0.70,
                 0.15,
             },
-        },
-    })
+        }
+    end
+
+    local spawner_id = core.add_particlespawner(pollen_def)
 
     if spawner_id and spawner_id ~= -1 then
         local meta = core.get_meta(pos)

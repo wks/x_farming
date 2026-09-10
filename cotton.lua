@@ -88,6 +88,22 @@ local function use_bandage(itemstack, user)
             core.add_particlespawner({
                 amount = 6,
                 time = 0.5,
+                -- Modern attributes (Luanti v5.6+)
+                pos = {
+                    min = vector.new(pos.x - 0.3, pos.y + 0.5, pos.z - 0.3),
+                    max = vector.new(pos.x + 0.3, pos.y + 1.2, pos.z + 0.3),
+                },
+                vel = {
+                    min = vector.new(-0.1, 0.2, -0.1),
+                    max = vector.new(0.1, 0.5, 0.1),
+                },
+                acc = {
+                    min = vector.new(0, 0.1, 0),
+                    max = vector.new(0, 0.2, 0),
+                },
+                exptime = { min = 0.8, max = 1.5 },
+                size = { min = 1, max = 2 },
+                -- Legacy client fallback (< v5.6)
                 minpos = { x = pos.x - 0.3, y = pos.y + 0.5, z = pos.z - 0.3 },
                 maxpos = { x = pos.x + 0.3, y = pos.y + 1.2, z = pos.z + 0.3 },
                 minvel = { x = -0.1, y = 0.2, z = -0.1 },

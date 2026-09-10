@@ -106,6 +106,8 @@ local function spawn_water_particles(pos)
     local particlespawner_def = {
         amount = 25,
         time = 0.4,
+        collisiondetection = true,
+        -- Modern attributes (Luanti v5.6+)
         pos = {
             min = vector.new(pos.x - 0.25, pos.y + 0.1, pos.z - 0.25),
             max = vector.new(pos.x + 0.25, pos.y + 0.6, pos.z + 0.25),
@@ -120,30 +122,25 @@ local function spawn_water_particles(pos)
         },
         size = { min = 1, max = 2.5 },
         exptime = { min = 0.3, max = 0.6 },
-        texture = {
+        -- Legacy client fallback (< v5.6)
+        minpos = vector.new(pos.x - 0.25, pos.y + 0.1, pos.z - 0.25),
+        maxpos = vector.new(pos.x + 0.25, pos.y + 0.6, pos.z + 0.25),
+        minvel = vector.new(-0.2, -1.0, -0.2),
+        maxvel = vector.new(0.2, -0.4, 0.2),
+        minacc = vector.new(0, -9.81, 0),
+        maxacc = vector.new(0, -9.81, 0),
+        minexptime = 0.3,
+        maxexptime = 0.6,
+        minsize = 1,
+        maxsize = 2.5,
+        texture = 'x_farming_default_particle.png^[colorize:#2980b9:220',
+    }
+
+    if core.has_feature({ dynamic_add_media_table = true, particlespawner_tweenable = true }) then
+        particlespawner_def.texture = {
             name = 'x_farming_default_particle.png^[colorize:#2980b9:220',
             alpha_tween = { 0.9, 0.1, style = 'fwd', reps = 1 },
             scale_tween = { { x = 1.2, y = 1.2 }, { x = 0.4, y = 0.4 } },
-        },
-        collisiondetection = true,
-    }
-
-    if not core.has_feature({ dynamic_add_media_table = true, particlespawner_tweenable = true }) then
-        particlespawner_def = {
-            amount = 25,
-            time = 0.4,
-            minpos = vector.new(pos.x - 0.25, pos.y + 0.1, pos.z - 0.25),
-            maxpos = vector.new(pos.x + 0.25, pos.y + 0.6, pos.z + 0.25),
-            minvel = vector.new(-0.2, -1.0, -0.2),
-            maxvel = vector.new(0.2, -0.4, 0.2),
-            minacc = vector.new(0, -9.81, 0),
-            maxacc = vector.new(0, -9.81, 0),
-            minexptime = 0.3,
-            maxexptime = 0.6,
-            minsize = 1,
-            maxsize = 2.5,
-            texture = 'x_farming_default_particle.png^[colorize:#2980b9:220',
-            collisiondetection = true,
         }
     end
 
@@ -154,6 +151,8 @@ local function spawn_growth_particles(pos)
     local particlespawner_def = {
         amount = 18,
         time = 0.5,
+        collisiondetection = false,
+        -- Modern attributes (Luanti v5.6+)
         pos = {
             min = vector.new(pos.x - 0.3, pos.y + 0.1, pos.z - 0.3),
             max = vector.new(pos.x + 0.3, pos.y + 0.7, pos.z + 0.3),
@@ -168,30 +167,25 @@ local function spawn_growth_particles(pos)
         },
         size = { min = 1, max = 2.2 },
         exptime = { min = 0.5, max = 1.0 },
-        texture = {
+        -- Legacy client fallback (< v5.6)
+        minpos = vector.new(pos.x - 0.3, pos.y + 0.1, pos.z - 0.3),
+        maxpos = vector.new(pos.x + 0.3, pos.y + 0.7, pos.z + 0.3),
+        minvel = vector.new(-0.2, 0.2, -0.2),
+        maxvel = vector.new(0.2, 0.8, 0.2),
+        minacc = vector.new(0, 0.1, 0),
+        maxacc = vector.new(0, 0.3, 0),
+        minexptime = 0.5,
+        maxexptime = 1.0,
+        minsize = 1,
+        maxsize = 2.2,
+        texture = 'x_farming_default_particle.png^[colorize:#2ecc71:220',
+    }
+
+    if core.has_feature({ dynamic_add_media_table = true, particlespawner_tweenable = true }) then
+        particlespawner_def.texture = {
             name = 'x_farming_default_particle.png^[colorize:#2ecc71:220',
             alpha_tween = { 0.9, 0.1, style = 'fwd', reps = 1 },
             scale_tween = { { x = 1.0, y = 1.0 }, { x = 0.2, y = 0.2 } },
-        },
-        collisiondetection = false,
-    }
-
-    if not core.has_feature({ dynamic_add_media_table = true, particlespawner_tweenable = true }) then
-        particlespawner_def = {
-            amount = 18,
-            time = 0.5,
-            minpos = vector.new(pos.x - 0.3, pos.y + 0.1, pos.z - 0.3),
-            maxpos = vector.new(pos.x + 0.3, pos.y + 0.7, pos.z + 0.3),
-            minvel = vector.new(-0.2, 0.2, -0.2),
-            maxvel = vector.new(0.2, 0.8, 0.2),
-            minacc = vector.new(0, 0.1, 0),
-            maxacc = vector.new(0, 0.3, 0),
-            minexptime = 0.5,
-            maxexptime = 1.0,
-            minsize = 1,
-            maxsize = 2.2,
-            texture = 'x_farming_default_particle.png^[colorize:#2ecc71:220',
-            collisiondetection = false,
         }
     end
 
@@ -529,6 +523,8 @@ local function harvest_and_replant_crop(pos, player, toolstack, max_uses)
     local particlespawner_def = {
         amount = 12,
         time = 0.3,
+        collisiondetection = false,
+        -- Modern attributes (Luanti v5.6+)
         pos = {
             min = vector.new(pos.x - 0.2, pos.y, pos.z - 0.2),
             max = vector.new(pos.x + 0.2, pos.y + 0.4, pos.z + 0.2),
@@ -543,30 +539,25 @@ local function harvest_and_replant_crop(pos, player, toolstack, max_uses)
         },
         size = { min = 1, max = 2 },
         exptime = { min = 0.3, max = 0.6 },
-        texture = {
+        -- Legacy client fallback (< v5.6)
+        minpos = vector.new(pos.x - 0.2, pos.y, pos.z - 0.2),
+        maxpos = vector.new(pos.x + 0.2, pos.y + 0.4, pos.z + 0.2),
+        minvel = vector.new(-0.4, 0.8, -0.4),
+        maxvel = vector.new(0.4, 1.8, 0.4),
+        minacc = vector.new(0, -6, 0),
+        maxacc = vector.new(0, -6, 0),
+        minexptime = 0.3,
+        maxexptime = 0.6,
+        minsize = 1,
+        maxsize = 2,
+        texture = 'x_farming_default_particle.png^[colorize:#27ae60:220',
+    }
+
+    if core.has_feature({ dynamic_add_media_table = true, particlespawner_tweenable = true }) then
+        particlespawner_def.texture = {
             name = 'x_farming_default_particle.png^[colorize:#27ae60:220',
             alpha_tween = { 0.9, 0.1, style = 'fwd', reps = 1 },
             scale_tween = { { x = 1, y = 1 }, { x = 0.4, y = 0.4 } },
-        },
-        collisiondetection = false,
-    }
-
-    if not core.has_feature({ dynamic_add_media_table = true, particlespawner_tweenable = true }) then
-        particlespawner_def = {
-            amount = 12,
-            time = 0.3,
-            minpos = vector.new(pos.x - 0.2, pos.y, pos.z - 0.2),
-            maxpos = vector.new(pos.x + 0.2, pos.y + 0.4, pos.z + 0.2),
-            minvel = vector.new(-0.4, 0.8, -0.4),
-            maxvel = vector.new(0.4, 1.8, 0.4),
-            minacc = vector.new(0, -6, 0),
-            maxacc = vector.new(0, -6, 0),
-            minexptime = 0.3,
-            maxexptime = 0.6,
-            minsize = 1,
-            maxsize = 2,
-            texture = 'x_farming_default_particle.png^[colorize:#27ae60:220',
-            collisiondetection = false,
         }
     end
 
