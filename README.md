@@ -45,7 +45,7 @@ An extensive, modular farming and survival extension for Luanti featuring divers
 - **20+ Agricultural Crops & Plants**: Diverse farming mechanics including stem-regrowing melons and pumpkins, dark-growing obsidian wart on wet obsidian soil, vertical cocoa farming on jungle wood, and wetland paddy rice.
 - **Intelligent Multi-Game Deduplication Engine**: Choose how duplicate items and blocks are handled across base games like Luanti Game / Minetest Game, VoxeLibre, and Mineclonia with zero lost functionality or missing blocks.
 - **Complete Apiculture System**: Naturally spawning wild beehives, ambient bee swarms, bee jar capturing, domestic beehive management, honeycomb slicing, and pure honey harvesting.
-- **Biome-Specific Ice Fishing**: Drill holes into frozen lakes using the Ice Auger, place fishing rigs, and catch over 50 unique fish, crustaceans, and cephalopods, as well as rare sunken treasures.
+- **Biome-Specific Ice Fishing & Utility Effects**: Drill holes into frozen lakes using the Ice Auger, place fishing rigs, and catch over 50 unique fish, crustaceans, and cephalopods with temporary consumption buffs (Speed, Jump, Water Breathing, Night Vision, Feather Fall, Magma Regeneration), plus rare sunken treasures. Can be toggled off via settings for pure farming setups.
 - **Interactive Rustic Stove**: Visual 3D wielditem entity cooking matrix that cooks up to 6 items simultaneously with real-time cooking times, torch/flint ignition, and particle flames.
 - **Zero-Fuel Solar Drying Rack**: Sun-dry raw fish into protein-rich dried fish, seaweed into crisp nori, and fruits into sweet raisins/dried fruit on a 6-item visual 3D slatted table.
 - **Watering Can & Irrigation Troughs**: Interactive crop watering with blue particles and daily growth stimulation, paired with walkable wooden aqueduct troughs that hydrate surrounding soil cleanly without trench pitfalls.
@@ -54,9 +54,11 @@ An extensive, modular farming and survival extension for Luanti featuring divers
 - **Protective Scarecrows**: Animated guardians that repel aggressive swarming bees and automatically fertilize surrounding crops when charged with bonemeal.
 - **Portable Single-Stack Storage Crates & Bags**: Store raw harvests in compact placeable crates that retain their full contents and visual crop front when dug and relocated.
 - **Climbing Ropes & Safety Nets**: Self-extending downward ropes, rope ladders, rustic rope fencing, and bouncy safety nets that completely eliminate fall damage.
-- **16 Colored Beeswax Candles**: Handcraft candles in all standard dye colors with interactive lighting and extinguishing mechanics.
+- **16 Colored Beeswax Candles & Animated Flames**: Handcraft candles in all standard dye colors with authentic 8-frame flickering flame animation and interactive lighting/extinguishing mechanics.
+- **Modern Particle Spawners**: High-performance particle effects with graceful backwards compatibility for Luanti 5.4+.
+- **Unified Tooltip Visual Hierarchy**: Color-coded stat values (Hunger in sand brown, Health/Heal in soft red, Compost chance in mint green, lore/hints in muted gray, and vibrant status effect indicators).
 - **Placeable & Shareable Foods**: Shareable 4-slice artisan pies (Strawberry, Chocolate, Honey Kiwi, Pumpkin), hot cups of coffee, and placeable popcorn tubs.
-- **Extensive Mod & Hunger Support**: Native integration with `hbhunger`, `hunger_ng`, `stamina`, `candles_3d`, `stairs`, `dungeon_loot`, and `everness`.
+- **Extensive Mod & Hunger Support**: Native integration with `hbhunger`, `hunger_ng`, `stamina`, `playerphysics`, `playereffects`, `candles_3d`, `stairs`, `dungeon_loot`, and `everness`.
 
 ---
 
@@ -145,6 +147,22 @@ Brave the frozen waters for unique marine catches:
    - **Swamps & Rivers**: Swamp Darter, Swamp Frog, Sturgeon, Sunfish, Swordfish.
    - **Tropical & Coral**: Angelfish, Manta Ray, Magma Slimefish, Lingcod, Moray Eel.
    - **Sunken Treasures**: Diamonds, Mese Crystals, Diamond Anglers, Goldfish, True Goldfish, Father Sun, and Mother Moon artifacts.
+
+### Fish Species & Temporary Utility Effects
+
+Consuming fresh catches provides thematic, short-duration utility buffs that reward adventurous anglers:
+
+| Effect Category | Examples | Duration | Mechanics & Compatibility |
+| :--- | :--- | :---: | :--- |
+| **Speed Boost** | Electric Eel, Barracuda, Swordfish | 15–20s | +30% to +40% movement speed; integrates with `playerphysics`, `mcl_potions`, and physics overrides. |
+| **Jump Boost** | Flying Fish, Grass Carp, Mudskipper, Rainbow Trout | 15–20s | +35% to +45% jump height; safely restores default jump upon expiration. |
+| **Water Breathing** | Pearl Isopod, Moray Eel, Giant Barb, Pufferfish | 20–30s | Replenishes oxygen bubbles immediately and prolongs submerged breath capacity. |
+| **Night Vision** | Anglerfish, Diamond Angler, Deep Sea Gulper | 30–45s | Boosts visual illumination in dark caverns and deep sea trenches. |
+| **Feather Fall / Low Gravity** | Manta Ray, Ghost Fish | 15–20s | Reduces falling speed and gravitational pull for safe cliff descents. |
+| **Magma / Fire Regen** | Magma Slimefish, Magma Guppy | 15s | Grants rapid heat healing (+5 to +8 HP) when exposed to extreme temperatures. |
+| **Vitality & Regeneration** | True Goldfish, Golden Salmon, Celestial Pearl | 20s | Periodic health restoration over time for sustained survivability. |
+
+All effects seamlessly integrate with existing server physics frameworks (`playerphysics`, `mcl_potions`, `monoid` physics, `playereffects`, and engine `set_physics_override`).
 
 ---
 
@@ -250,6 +268,7 @@ Compact, stackable single-stack storage nodes designed for agricultural logistic
 
 - Crafted from pure beeswax harvested from domestic beehives.
 - Available in all 16 standard dye colors.
+- Features a lively, hand-crafted 8-frame flickering animated candle flame texture (`x_farming_candle_flame_animated.png`).
 - Interactive lighting via torches/flint and extinguishing via punch/right-click.
 - Automatically enhances into full 3D models when the `candles_3d` mod is present.
 
@@ -332,6 +351,9 @@ x_farming_dedup_cotton = true
 x_farming_dedup_food = true
 x_farming_dedup_pillows = false
 x_farming_dedup_cactus = false
+
+# Enable or disable the ice fishing system, items, and node registrations
+x_farming_enable_ice_fishing = true
 ```
 
 ---
