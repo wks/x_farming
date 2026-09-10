@@ -13,3 +13,5 @@ x_farming_dedup_food (Deduplicate common foods: bread, flour, cookie, pumpkin pi
 
 # Subsystems
 x_farming_enable_ice_fishing (Enable Ice Fishing subsystem) bool true
+x_farming_enable_fish_effects (Enable temporary utility effects for fish) bool true
+x_farming_fish_effect_particles (Show visual particles on fish effect activation) bool true

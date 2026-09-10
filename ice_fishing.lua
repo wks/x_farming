@@ -449,6 +449,18 @@ icefishing.grow_plant = function(pos, elapsed)
     core.add_particlespawner({
         amount = 7,
         time = 3,
+        -- Modern attributes (Luanti v5.6+)
+        pos = {
+            min = vector.new(pos.x - 0.2, pos.y - 0.4, pos.z - 0.2),
+            max = vector.new(pos.x + 0.2, pos.y - 0.2, pos.z + 0.2),
+        },
+        acc = {
+            min = vector.new(-0.1, 0.1, -0.1),
+            max = vector.new(0.1, 0.1, 0.1),
+        },
+        exptime = { min = 0.4, max = 0.8 },
+        size = { min = 1.5, max = 2 },
+        -- Legacy client fallback (< v5.6)
         minpos = { x = pos.x - 0.2, y = pos.y - 0.4, z = pos.z - 0.2 },
         maxpos = { x = pos.x + 0.2, y = pos.y - 0.2, z = pos.z + 0.2 },
         minacc = { x = -0.1, y = 0.1, z = -0.1 },
@@ -457,7 +469,7 @@ icefishing.grow_plant = function(pos, elapsed)
         maxexptime = 0.8,
         minsize = 1.5,
         maxsize = 2,
-        texture = core.get_modpath('default') and 'bubble.png' or 'x_farming_default_particle.png^[colorize:#88CCFF:200'
+        texture = core.get_modpath('default') and 'bubble.png' or 'x_farming_default_particle.png^[colorize:#88CCFF:200',
     })
 
     ---new timer needed?
@@ -478,18 +490,90 @@ local fishes = {
     { name = "rainbow_trout", item_eat = 1, item_eat_cooked = 6 },
     { name = "red_mullet", item_eat = 1, item_eat_cooked = 6 },
     { name = "shrimp", item_eat = 1, item_eat_cooked = 2 },
-    { name = "swamp_frog", item_eat = 1, item_eat_cooked = 2 },
+    {
+        name = "swamp_frog",
+        item_eat = 1,
+        item_eat_cooked = 2,
+        effect_cooked = {
+            type = "physics",
+            jump = 1.25,
+            duration = 25,
+            label = S("Leap"),
+            desc = S("+25% Jump, 25s"),
+            color = x_farming.colors.green,
+        },
+    },
     { name = "swamp_darter", item_eat = 1, item_eat_cooked = 4 },
-    { name = "jungle_frog", item_eat = 1, item_eat_cooked = 2 },
+    {
+        name = "jungle_frog",
+        item_eat = 1,
+        item_eat_cooked = 2,
+        effect_cooked = {
+            type = "physics",
+            jump = 1.30,
+            duration = 25,
+            label = S("Canopy Leap"),
+            desc = S("+30% Jump, 25s"),
+            color = x_farming.colors.green,
+        },
+    },
     { name = "albacore", item_eat = 1, item_eat_cooked = 4 },
     { name = "anchovy", item_eat = 1, item_eat_cooked = 4 },
     { name = "angelfish", item_eat = 1, item_eat_cooked = 4 },
-    { name = "angler", item_eat = 1, item_eat_cooked = 4 },
-    { name = "armored_catfish", item_eat = 1, item_eat_cooked = 4 },
+    {
+        name = "angler",
+        item_eat = 1,
+        item_eat_cooked = 4,
+        effect_cooked = {
+            type = "vision",
+            night_vision = true,
+            duration = 35,
+            label = S("Bioluminescence"),
+            desc = S("Night Vision, 35s"),
+            color = x_farming.colors.gold,
+        },
+    },
+    {
+        name = "armored_catfish",
+        item_eat = 1,
+        item_eat_cooked = 4,
+        effect_cooked = {
+            type = "regeneration",
+            regeneration = true,
+            duration = 18,
+            label = S("Armored Fortitude"),
+            desc = S("Regeneration, 18s"),
+            color = x_farming.colors.orange,
+        },
+    },
     { name = "arrow_squid", item_eat = 1, item_eat_cooked = 8 },
-    { name = "barracuda", item_eat = 1, item_eat_cooked = 4 },
+    {
+        name = "barracuda",
+        item_eat = 1,
+        item_eat_cooked = 4,
+        effect_cooked = {
+            type = "physics",
+            speed = 1.20,
+            duration = 25,
+            label = S("Predator's Dash"),
+            desc = S("+20% Speed, 25s"),
+            color = x_farming.colors.blue,
+        },
+    },
     { name = "black_seashroom", item_eat = 1, item_eat_cooked = 3 },
-    { name = "blobfish", item_eat = 1, item_eat_cooked = 4 },
+    {
+        name = "blobfish",
+        item_eat = 1,
+        item_eat_cooked = 4,
+        effect_cooked = {
+            type = "physics",
+            gravity = 0.75,
+            duration = 20,
+            label = S("Buoyancy"),
+            desc = S("-25% Gravity, 20s"),
+            color = x_farming.colors.purple,
+        },
+    },
     { name = "blue_seashroom", item_eat = 1, item_eat_cooked = 3 },
     { name = "bream", item_eat = 1, item_eat_cooked = 4 },
     { name = "brown_seashroom", item_eat = 1, item_eat_cooked = 3 },
@@ -499,7 +583,19 @@ local fishes = {
     { name = "catla", item_eat = 1, item_eat_cooked = 4 },
     { name = "chorus_snail", item_eat = 1, item_eat_cooked = 2 },
     { name = "chub", item_eat = 1, item_eat_cooked = 4 },
-    { name = "clam", item_eat = 1, item_eat_cooked = 2 },
+    {
+        name = "clam",
+        item_eat = 1,
+        item_eat_cooked = 2,
+        effect_cooked = {
+            type = "breath",
+            water_breathing = true,
+            duration = 30,
+            label = S("Tidal Lungs"),
+            desc = S("Water Breathing, 30s"),
+            color = x_farming.colors.cyan,
+        },
+    },
     { name = "cold_ocean_hermit_crab", item_eat = 1, item_eat_cooked = 2 },
     { name = "conger", item_eat = 1, item_eat_cooked = 4 },
     { name = "congo_tiger_fish", item_eat = 1, item_eat_cooked = 4 },
@@ -508,15 +604,98 @@ local fishes = {
     { name = "cyan_seashroom", item_eat = 1, item_eat_cooked = 3 },
     { name = "damselfish", item_eat = 1, item_eat_cooked = 4 },
     { name = "danios", item_eat = 1, item_eat_cooked = 4 },
-    { name = "desert_frog", item_eat = 1, item_eat_cooked = 2 },
+    {
+        name = "desert_frog",
+        item_eat = 1,
+        item_eat_cooked = 2,
+        effect_cooked = {
+            type = "physics",
+            jump = 1.25,
+            duration = 25,
+            label = S("Dune Leap"),
+            desc = S("+25% Jump, 25s"),
+            color = x_farming.colors.green,
+        },
+    },
     { name = "desert_sunfish", item_eat = 1, item_eat_cooked = 4 },
-    { name = "diamond_angler", item_eat = 1, item_eat_cooked = 8 },
+    {
+        name = "diamond_angler",
+        item_eat = 1,
+        item_eat_cooked = 8,
+        effect_cooked = {
+            type = "vision",
+            night_vision = true,
+            duration = 60,
+            label = S("Diamond Radiance"),
+            desc = S("Night Vision, 60s"),
+            color = x_farming.colors.gold,
+        },
+    },
     { name = "dwarf_caiman", item_eat = 1, item_eat_cooked = 4 },
     { name = "eel", item_eat = 1, item_eat_cooked = 4 },
-    { name = "electric_eel", item_eat = 1, item_eat_cooked = 4 },
-    { name = "endray", item_eat = 1, item_eat_cooked = 5 },
-    { name = "father_sun", item_eat = 1, item_eat_cooked = 10 },
-    { name = "flier", item_eat = 1, item_eat_cooked = 4 },
+    {
+        name = "electric_eel",
+        item_eat = 1,
+        item_eat_cooked = 4,
+        effect = {
+            type = "physics",
+            speed = 1.15,
+            duration = 15,
+            label = S("Static Jolt"),
+            desc = S("+15% Speed, 15s"),
+            color = x_farming.colors.blue,
+        },
+        effect_cooked = {
+            type = "physics",
+            speed = 1.25,
+            duration = 30,
+            label = S("Energized Surge"),
+            desc = S("+25% Speed, 30s"),
+            color = x_farming.colors.blue,
+        },
+    },
+    {
+        name = "endray",
+        item_eat = 1,
+        item_eat_cooked = 5,
+        effect_cooked = {
+            type = "physics",
+            gravity = 0.60,
+            duration = 30,
+            label = S("Void Float"),
+            desc = S("-40% Gravity, 30s"),
+            color = x_farming.colors.purple,
+        },
+    },
+    {
+        name = "father_sun",
+        item_eat = 1,
+        item_eat_cooked = 10,
+        effect_cooked = {
+            type = "physics",
+            speed = 1.25,
+            night_vision = true,
+            regeneration = true,
+            duration = 45,
+            label = S("Solar Radiance"),
+            desc = S("+Speed, Vision & Regen, 45s"),
+            desc_no_physics = S("Vision & Regen, 45s"),
+            color = x_farming.colors.gold,
+        },
+    },
+    {
+        name = "flier",
+        item_eat = 1,
+        item_eat_cooked = 4,
+        effect_cooked = {
+            type = "physics",
+            gravity = 0.70,
+            duration = 20,
+            label = S("Feather Fall"),
+            desc = S("-30% Gravity, 20s"),
+            color = x_farming.colors.purple,
+        },
+    },
     { name = "floral_faefish", item_eat = 1, item_eat_cooked = 4 },
     { name = "flounder", item_eat = 1, item_eat_cooked = 4 },
     { name = "fourhorn_sculpin", item_eat = 1, item_eat_cooked = 4 },
@@ -529,14 +708,95 @@ local fishes = {
     { name = "gray_seashroom", item_eat = 1, item_eat_cooked = 3 },
     { name = "green_seashroom", item_eat = 1, item_eat_cooked = 3 },
     { name = "guppy", item_eat = 1, item_eat_cooked = 4 },
-    { name = "hagfish", item_eat = 1, item_eat_cooked = 4 },
-    { name = "illager_ghostfish", item_eat = 1, item_eat_cooked = 10 },
-    { name = "ironfish", item_eat = 1, item_eat_cooked = 4 },
+    {
+        name = "hagfish",
+        item_eat = 1,
+        item_eat_cooked = 4,
+        effect = {
+            type = "hazard",
+            hazard = true,
+            hazard_duration = 6,
+            label = S("Slime Nausea"),
+            desc = S("Causes nausea"),
+            color = x_farming.colors.red,
+        },
+        hint = S("Cook before consuming to remove toxic slime."),
+        hint_cooked = S("Safely purified through cooking."),
+    },
+    {
+        name = "illager_ghostfish",
+        item_eat = 1,
+        item_eat_cooked = 10,
+        effect_cooked = {
+            type = "physics",
+            speed = 1.30,
+            gravity = 0.70,
+            duration = 30,
+            label = S("Spectral Swiftness"),
+            desc = S("+30% Speed & Float, 30s"),
+            color = x_farming.colors.cyan,
+        },
+    },
+    {
+        name = "ironfish",
+        item_eat = 1,
+        item_eat_cooked = 4,
+        effect_cooked = {
+            type = "regeneration",
+            regeneration = true,
+            duration = 18,
+            label = S("Iron Will"),
+            desc = S("Regeneration, 18s"),
+            color = x_farming.colors.orange,
+        },
+    },
     { name = "koi", item_eat = 1, item_eat_cooked = 4 },
-    { name = "lamprey", item_eat = 1, item_eat_cooked = 4 },
+    {
+        name = "lamprey",
+        item_eat = 1,
+        item_eat_cooked = 4,
+        effect = {
+            type = "hazard",
+            hazard = true,
+            hazard_duration = 8,
+            label = S("Blood Parasite"),
+            desc = S("Causes poison"),
+            color = x_farming.colors.red,
+        },
+        hint = S("Dangerous! Cook in a furnace or smoker before eating."),
+        hint_cooked = S("Safely purified through cooking."),
+    },
     { name = "largemouth_bass", item_eat = 1, item_eat_cooked = 4 },
-    { name = "lava_eel", item_eat = 1, item_eat_cooked = 6 },
-    { name = "leech", item_eat = 1, item_eat_cooked = 4 },
+    {
+        name = "lava_eel",
+        item_eat = 1,
+        item_eat_cooked = 6,
+        effect_cooked = {
+            type = "physics",
+            speed = 1.15,
+            regeneration = true,
+            duration = 25,
+            label = S("Magma Surge"),
+            desc = S("Regen & +15% Speed, 25s"),
+            desc_no_physics = S("Regeneration, 25s"),
+            color = x_farming.colors.orange,
+        },
+    },
+    {
+        name = "leech",
+        item_eat = 1,
+        item_eat_cooked = 4,
+        effect = {
+            type = "hazard",
+            hazard = true,
+            hazard_duration = 6,
+            label = S("Parasitic"),
+            desc = S("Causes nausea"),
+            color = x_farming.colors.red,
+        },
+        hint = S("Dangerous! Cook in a furnace or smoker before eating."),
+        hint_cooked = S("Safely purified through cooking."),
+    },
     { name = "leerfish", item_eat = 1, item_eat_cooked = 4 },
     { name = "light_gray_seashroom", item_eat = 1, item_eat_cooked = 3 },
     { name = "lime_seashroom", item_eat = 1, item_eat_cooked = 3 },
@@ -544,26 +804,127 @@ local fishes = {
     { name = "lobster", item_eat = 1, item_eat_cooked = 8 },
     { name = "lukewarm_ocean_hermit_crab", item_eat = 1, item_eat_cooked = 2 },
     { name = "magenta_seashroom", item_eat = 1, item_eat_cooked = 3 },
-    { name = "magma_slimefish", item_eat = 1, item_eat_cooked = 4 },
-    { name = "manta_ray", item_eat = 1, item_eat_cooked = 4 },
+    {
+        name = "magma_slimefish",
+        item_eat = 1,
+        item_eat_cooked = 4,
+        effect_cooked = {
+            type = "physics",
+            jump = 1.25,
+            duration = 25,
+            label = S("Molten Bounce"),
+            desc = S("+25% Jump, 25s"),
+            color = x_farming.colors.orange,
+        },
+    },
+    {
+        name = "manta_ray",
+        item_eat = 1,
+        item_eat_cooked = 4,
+        effect_cooked = {
+            type = "physics",
+            speed = 1.20,
+            duration = 25,
+            label = S("Gliding Current"),
+            desc = S("+20% Speed, 25s"),
+            color = x_farming.colors.blue,
+        },
+    },
     { name = "minnow", item_eat = 1, item_eat_cooked = 4 },
-    { name = "mother_moon", item_eat = 1, item_eat_cooked = 10 },
+    {
+        name = "mother_moon",
+        item_eat = 1,
+        item_eat_cooked = 10,
+        effect_cooked = {
+            type = "physics",
+            gravity = 0.60,
+            water_breathing = true,
+            regeneration = true,
+            duration = 45,
+            label = S("Lunar Grace"),
+            desc = S("Float, Water Breathing & Regen, 45s"),
+            desc_no_physics = S("Water Breathing & Regen, 45s"),
+            color = x_farming.colors.purple,
+        },
+    },
     { name = "mud_flounder", item_eat = 1, item_eat_cooked = 4 },
-    { name = "neon_tetra", item_eat = 1, item_eat_cooked = 4 },
+    {
+        name = "neon_tetra",
+        item_eat = 1,
+        item_eat_cooked = 4,
+        effect_cooked = {
+            type = "vision",
+            night_vision = true,
+            duration = 25,
+            label = S("Neon Glow"),
+            desc = S("Night Vision, 25s"),
+            color = x_farming.colors.gold,
+        },
+    },
     { name = "obster", item_eat = 1, item_eat_cooked = 4 },
     { name = "ocean_hermit_crab", item_eat = 1, item_eat_cooked = 2 },
-    { name = "octopus", item_eat = 1, item_eat_cooked = 8 },
+    {
+        name = "octopus",
+        item_eat = 1,
+        item_eat_cooked = 8,
+        effect_cooked = {
+            type = "breath",
+            water_breathing = true,
+            duration = 40,
+            label = S("Deep Diver"),
+            desc = S("Water Breathing, 40s"),
+            color = x_farming.colors.cyan,
+        },
+    },
     { name = "orange_seashroom", item_eat = 1, item_eat_cooked = 3 },
     { name = "oscar", item_eat = 1, item_eat_cooked = 4 },
     { name = "paddlefish", item_eat = 1, item_eat_cooked = 4 },
-    { name = "pearl_isopod", item_eat = 1, item_eat_cooked = 4 },
+    {
+        name = "pearl_isopod",
+        item_eat = 1,
+        item_eat_cooked = 4,
+        effect_cooked = {
+            type = "breath",
+            water_breathing = true,
+            duration = 45,
+            label = S("Aquatic Adaptation"),
+            desc = S("Water Breathing, 45s"),
+            color = x_farming.colors.cyan,
+        },
+    },
     { name = "pearlwog", item_eat = 1, item_eat_cooked = 4 },
     { name = "perch", item_eat = 1, item_eat_cooked = 4 },
     { name = "piglish", item_eat = 1, item_eat_cooked = 4 },
     { name = "pike", item_eat = 1, item_eat_cooked = 4 },
     { name = "pink_seashroom", item_eat = 1, item_eat_cooked = 3 },
-    { name = "piranha", item_eat = 1, item_eat_cooked = 6 },
-    { name = "prismfish", item_eat = 1, item_eat_cooked = 4 },
+    {
+        name = "piranha",
+        item_eat = 1,
+        item_eat_cooked = 6,
+        effect = {
+            type = "hazard",
+            hazard = true,
+            hazard_duration = 8,
+            label = S("Toxic Bite"),
+            desc = S("Causes poison"),
+            color = x_farming.colors.red,
+        },
+        hint = S("Dangerous! Cook in a furnace or smoker before eating."),
+        hint_cooked = S("Safely purified through cooking."),
+    },
+    {
+        name = "prismfish",
+        item_eat = 1,
+        item_eat_cooked = 4,
+        effect_cooked = {
+            type = "vision",
+            night_vision = true,
+            duration = 30,
+            label = S("Prismatic Sight"),
+            desc = S("Night Vision, 30s"),
+            color = x_farming.colors.gold,
+        },
+    },
     { name = "pumpkinseed", item_eat = 1, item_eat_cooked = 4 },
     { name = "purple_seashroom", item_eat = 1, item_eat_cooked = 3 },
     { name = "rainbowfish", item_eat = 1, item_eat_cooked = 4 },
@@ -573,27 +934,103 @@ local fishes = {
     { name = "rockfish", item_eat = 1, item_eat_cooked = 4 },
     { name = "rohu", item_eat = 1, item_eat_cooked = 4 },
     { name = "rosefish", item_eat = 1, item_eat_cooked = 4 },
-    { name = "rusty_skullfin", item_eat = 1, item_eat_cooked = 10 },
+    {
+        name = "rusty_skullfin",
+        item_eat = 1,
+        item_eat_cooked = 10,
+        effect_cooked = {
+            type = "regeneration",
+            regeneration = true,
+            duration = 24,
+            label = S("Bone Armor"),
+            desc = S("Regeneration, 24s"),
+            color = x_farming.colors.orange,
+        },
+    },
     { name = "sablefish", item_eat = 1, item_eat_cooked = 4 },
     { name = "sardine", item_eat = 1, item_eat_cooked = 4 },
     { name = "sawfish", item_eat = 1, item_eat_cooked = 5 },
-    { name = "sea_cucumber", item_eat = 1, item_eat_cooked = 2 },
+    {
+        name = "sea_cucumber",
+        item_eat = 1,
+        item_eat_cooked = 2,
+        effect_cooked = {
+            type = "breath",
+            water_breathing = true,
+            duration = 30,
+            label = S("Benthic Breath"),
+            desc = S("Water Breathing, 30s"),
+            color = x_farming.colors.cyan,
+        },
+    },
     { name = "skate", item_eat = 1, item_eat_cooked = 4 },
     { name = "skullfin", item_eat = 1, item_eat_cooked = 4 },
-    { name = "skykoi", item_eat = 1, item_eat_cooked = 4 },
+    {
+        name = "skykoi",
+        item_eat = 1,
+        item_eat_cooked = 4,
+        effect_cooked = {
+            type = "physics",
+            gravity = 0.65,
+            duration = 25,
+            label = S("Skybound"),
+            desc = S("-35% Gravity, 25s"),
+            color = x_farming.colors.purple,
+        },
+    },
     { name = "slimefish", item_eat = 1, item_eat_cooked = 8 },
     { name = "smallmouth_bass", item_eat = 1, item_eat_cooked = 4 },
     { name = "sterlet", item_eat = 1, item_eat_cooked = 4 },
     { name = "stingray", item_eat = 1, item_eat_cooked = 6 },
     { name = "sturgeon", item_eat = 1, item_eat_cooked = 4 },
     { name = "sunfish", item_eat = 1, item_eat_cooked = 4 },
-    { name = "swordfish", item_eat = 1, item_eat_cooked = 6 },
+    {
+        name = "swordfish",
+        item_eat = 1,
+        item_eat_cooked = 6,
+        effect_cooked = {
+            type = "physics",
+            speed = 1.25,
+            duration = 30,
+            label = S("Swift Current"),
+            desc = S("+25% Speed, 30s"),
+            color = x_farming.colors.blue,
+        },
+    },
     { name = "tancho_koi", item_eat = 1, item_eat_cooked = 4 },
     { name = "tench", item_eat = 1, item_eat_cooked = 4 },
     { name = "tilapia", item_eat = 1, item_eat_cooked = 4 },
     { name = "totemfish", item_eat = 1, item_eat_cooked = 4 },
-    { name = "true_goldfish", item_eat = 1, item_eat_cooked = 10 },
-    { name = "vampire_squid", item_eat = 1, item_eat_cooked = 6 },
+    {
+        name = "true_goldfish",
+        item_eat = 1,
+        item_eat_cooked = 10,
+        effect_cooked = {
+            type = "regeneration",
+            regeneration = true,
+            speed = 1.15,
+            duration = 40,
+            label = S("Golden Aura"),
+            desc = S("Regen & +15% Speed, 40s"),
+            desc_no_physics = S("Regeneration, 40s"),
+            color = x_farming.colors.gold,
+        },
+    },
+    {
+        name = "vampire_squid",
+        item_eat = 1,
+        item_eat_cooked = 6,
+        effect = {
+            type = "hazard",
+            hazard = true,
+            hazard_duration = 8,
+            label = S("Venomous"),
+            desc = S("Causes poison"),
+            color = x_farming.colors.red,
+        },
+        hint = S("Dangerous! Cook in a furnace or smoker before eating."),
+        hint_cooked = S("Safely purified through cooking."),
+    },
     { name = "walleye", item_eat = 1, item_eat_cooked = 4 },
     { name = "warm_ocean_hermit_crab", item_eat = 1, item_eat_cooked = 2 },
     { name = "white_bullhead", item_eat = 1, item_eat_cooked = 4 },
@@ -609,10 +1046,30 @@ for i, def in ipairs(fishes) do
     local desc = string.gsub(string.gsub(def.name, "(_)", " "), "(%a)([%w_']*)", x_farming.tchelper)
     local img = "x_farming_fish_" .. def.name .. ".png"
 
+    -- raw description
+    local raw_desc = x_farming.format_food_description(desc, {
+        hunger = def.item_eat,
+        effect = def.effect,
+        hint = def.hint or (def.item_eat_cooked and S("Can be cooked in a furnace or smoker for higher nutrition.") or nil),
+        flavor = def.flavor,
+    })
+
+    local raw_on_use = core.item_eat(def.item_eat)
+    local raw_use_fn = function(itemstack, user, pointed_thing)
+        local count_before = itemstack:get_count()
+        local remaining = raw_on_use(itemstack, user, pointed_thing)
+        local was_eaten = remaining and (remaining:get_count() < count_before or core.is_creative_enabled(user:get_player_name()))
+        if user and user:is_player() and was_eaten then
+            if def.effect then
+                x_farming.apply_fish_effect(user, def.effect)
+            end
+        end
+        return remaining
+    end
+
     -- raw
     local raw_fish_def = {
-        description = desc .. "\n"
-            .. core.colorize(x_farming.colors.brown, S("Hunger") .. ": " .. def.item_eat),
+        description = raw_desc,
         short_description = desc,
         inventory_image = img,
         wield_image = img .. "^[transformFXR90",
@@ -625,18 +1082,19 @@ for i, def in ipairs(fishes) do
             smoker_cookable = 1
         },
         _mcl_saturation = 0.4,
-        on_use = core.item_eat(def.item_eat),
+        on_use = raw_use_fn,
     }
 
     if core.get_modpath('mcl_farming') then
-        raw_fish_def.on_secondary_use = core.item_eat(def.item_eat)
+        raw_fish_def.on_secondary_use = raw_use_fn
     end
 
     core.register_craftitem(name, raw_fish_def)
 
     -- hbhunger
     if x_farming.hbhunger and core.global_exists('hbhunger') and hbhunger.register_food then
-        hbhunger.register_food(name, def.item_eat)
+        local poison = (def.effect and def.effect.hazard) and (def.effect.hazard_duration or def.effect.duration or 6) or nil
+        hbhunger.register_food(name, def.item_eat, nil, poison)
     end
 
     -- hunger_ng
@@ -645,11 +1103,34 @@ for i, def in ipairs(fishes) do
     end
 
     if def.item_eat_cooked ~= nil then
+        -- cooked description
+        local cooked_title = S("Cooked") .. " " .. desc
+        local is_pure_physics = def.effect_cooked and def.effect_cooked.type == "physics"
+            and not def.effect_cooked.regeneration and not def.effect_cooked.night_vision and not def.effect_cooked.water_breathing
+        local cooked_desc = x_farming.format_food_description(cooked_title, {
+            hunger = def.item_eat_cooked,
+            effect = def.effect_cooked,
+            hint = def.hint_cooked,
+            flavor = def.flavor_cooked or ((not def.effect_cooked or (is_pure_physics and not x_farming.effects_capabilities.physics)) and S("Delicious cooked seafood providing reliable sustenance.") or nil),
+        })
+
+        local cooked_on_use = core.item_eat(def.item_eat_cooked)
+        local cooked_use_fn = function(itemstack, user, pointed_thing)
+            local count_before = itemstack:get_count()
+            local remaining = cooked_on_use(itemstack, user, pointed_thing)
+            local was_eaten = remaining and (remaining:get_count() < count_before or core.is_creative_enabled(user:get_player_name()))
+            if user and user:is_player() and was_eaten then
+                if def.effect_cooked then
+                    x_farming.apply_fish_effect(user, def.effect_cooked)
+                end
+            end
+            return remaining
+        end
+
         -- cooked
         local cooked_fish_def = {
-            description = S("Cooked") .. " " .. desc .. "\n"
-                .. core.colorize(x_farming.colors.brown, S("Hunger") .. ": "
-                .. def.item_eat_cooked),
+            description = cooked_desc,
+            short_description = cooked_title,
             inventory_image = img .. '^[colorize:#3B2510:204' ..
                 '^(' .. img .. '^[colorize:#FFFFFF:255^[mask:x_farming_cooked_mask.png^[opacity:191)',
             wield_image = img .. '^[transformFXR90^[colorize:#3B2510:204' ..
@@ -660,11 +1141,11 @@ for i, def in ipairs(fishes) do
                 eatable = 5,
             },
             _mcl_saturation = 6,
-            on_use = core.item_eat(def.item_eat_cooked),
+            on_use = cooked_use_fn,
         }
 
         if core.get_modpath('mcl_farming') then
-            cooked_fish_def.on_secondary_use = core.item_eat(def.item_eat_cooked)
+            cooked_fish_def.on_secondary_use = cooked_use_fn
         end
 
         core.register_craftitem(name .. "_cooked", cooked_fish_def)
@@ -901,7 +1382,7 @@ icefishing.register_equipment = function(name, def)
 end
 
 icefishing.register_equipment("x_farming:icefishing", {
-    description = S("Ice Fishing Rig") .. '\n' .. S("Place on Drilled Ice over water to automatically catch fish."),
+    description = S("Ice Fishing Rig") .. '\n' .. core.colorize(x_farming.colors.gray, S("Place on Drilled Ice over water to automatically catch fish.")),
     short_description = S("Ice Fishing Rig"),
     steps = 9,
 })
@@ -914,7 +1395,7 @@ core.register_alias("x_farming:icefishing_rig", "x_farming:seed_icefishing")
 ---nodes
 
 core.register_node("x_farming:drilled_ice", {
-    description = S("Drilled Ice") .. '\n' .. S("Created by using an Ice Auger on ice over water. Place an Ice Fishing Rig on top."),
+    description = S("Drilled Ice") .. '\n' .. core.colorize(x_farming.colors.gray, S("Created by using an Ice Auger on ice over water. Place an Ice Fishing Rig on top.")),
     short_description = S("Drilled Ice"),
     tiles = {
         { name = "x_farming_ice.png^x_farming_drilled_ice.png", tileable_vertical = false },
@@ -946,7 +1427,7 @@ core.register_node("x_farming:drilled_ice", {
 ---tools
 
 core.register_tool("x_farming:ice_auger", {
-    description = S("Ice Auger") .. '\n' .. S("Right-click on ice above water to drill a fishing hole for an Ice Fishing Rig."),
+    description = S("Ice Auger") .. '\n' .. core.colorize(x_farming.colors.gray, S("Right-click on ice above water to drill a fishing hole for an Ice Fishing Rig.")),
     short_description = S("Ice Auger"),
     inventory_image = "x_farming_ice_auger.png",
     wield_image = "x_farming_ice_auger.png^[transformR270",
@@ -1007,9 +1488,28 @@ core.register_tool("x_farming:ice_auger", {
             gain = 0.5,
         }, true)
 
+        local ice_node = core.registered_nodes["default:snowblock"] and "default:snowblock"
+            or (core.registered_nodes["mcl_core:snowblock"] and "mcl_core:snowblock")
+            or "x_farming:drilled_ice"
+
         core.add_particlespawner({
             amount = 10,
             time = 0.5,
+            -- Modern attributes (Luanti v5.6+)
+            pos = {
+                min = vector.new(pt.above.x - 0.4, pt.above.y - 0.5, pt.above.z - 0.4),
+                max = vector.new(pt.above.x + 0.4, pt.above.y - 0.4, pt.above.z + 0.4),
+            },
+            vel = {
+                min = vector.new(0, 1, 0),
+                max = vector.new(0, 2, 0),
+            },
+            acc = {
+                min = vector.new(0, -8, 0),
+                max = vector.new(0, -4, 0),
+            },
+            exptime = { min = 1, max = 1.5 },
+            -- Legacy client fallback (< v5.6)
             minpos = { x = pt.above.x - 0.4, y = pt.above.y - 0.5, z = pt.above.z - 0.4 },
             maxpos = { x = pt.above.x + 0.4, y = pt.above.y - 0.4, z = pt.above.z + 0.4 },
             minvel = { x = 0, y = 1, z = 0 },
@@ -1018,7 +1518,7 @@ core.register_tool("x_farming:ice_auger", {
             maxacc = { x = 0, y = -4, z = 0 },
             minexptime = 1,
             maxexptime = 1.5,
-            node = { name = "default:snowblock" },
+            node = { name = ice_node },
             collisiondetection = true,
             object_collision = true,
         })
@@ -1051,6 +1551,7 @@ core.register_craft({
 ---crate
 x_farming.register_crate('crate_fish_3', {
     description = S('Fish Crate'),
+    short_description = S('Fish Crate'),
     tiles = { 'x_farming_crate_fish_3.png' },
 })
 

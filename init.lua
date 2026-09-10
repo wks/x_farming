@@ -64,6 +64,7 @@ dofile(path .. '/tools.lua')
 dofile(path .. '/hoes.lua')
 
 if core.settings:get_bool('x_farming_enable_ice_fishing', true) then
+    dofile(path .. '/fish_effects.lua')
     dofile(path .. '/ice_fishing.lua')
 end
 dofile(path .. '/bonemeal.lua')

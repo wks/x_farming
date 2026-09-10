@@ -82,5 +82,7 @@ read_globals = {
     'mcl_hunger',
     'mcl_mobs',
     'playerphysics',
+    'player_monoids',
+    'pova',
     'mcl_sprint'
 }
