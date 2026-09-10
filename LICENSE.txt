@@ -1317,9 +1317,10 @@ https://freesound.org/people/youandbiscuitme/sounds/258246/
 - x_farming_wooden_bowl.2.ogg
 - x_farming_wooden_bowl.3.ogg
 
-**CC0-1.0, by Bricklover**, https://freesound.org/people/Bricklover/sounds/532890/
+**CC0-1.0, by Nox_Sound**, https://freesound.org/people/Nox_Sound/sounds/711528/
 
-- x_farming_watering.ogg
+- x_farming_watering.1.ogg
+- x_farming_watering.2.ogg
 
 **CC0-1.0, by Nomagician**, https://freesound.org/people/Nomagician/sounds/840717/
 
