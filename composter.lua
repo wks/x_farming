@@ -225,13 +225,13 @@ for i = 1, 5, 1 do
             -- ALL
             flammable = 2,
         }
-        def.description = S('Composter') .. '\n' .. S('Right-click with organic materials (plants, crops, seeds, food) to produce Bonemeal.')
+        def.description = S('Composter') .. '\n' .. core.colorize(x_farming.colors.gray, S('Right-click with organic materials (plants, crops, seeds, food) to produce Bonemeal.'))
         def.short_description = S('Composter')
     elseif i < 5 then
-        def.description = S('Composter (Filling)') .. '\n' .. S('Composting organic matter. Keep adding organic materials.')
+        def.description = S('Composter (Filling)') .. '\n' .. core.colorize(x_farming.colors.gray, S('Composting organic matter. Keep adding organic materials.'))
         def.short_description = S('Composter (Filling)')
     else
-        def.description = S('Composter (Ready)') .. '\n' .. S('Compost is ready! Right-click to harvest Bonemeal.')
+        def.description = S('Composter (Ready)') .. '\n' .. core.colorize(x_farming.colors.gray, S('Compost is ready! Right-click to harvest Bonemeal.'))
         def.short_description = S('Composter (Ready)')
     end
 

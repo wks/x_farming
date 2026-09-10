@@ -19,7 +19,8 @@
 local S = core.get_translator(core.get_current_modname())
 
 core.register_tool('x_farming:honeycomb_saw', {
-    description = S('Honeycomb Saw') .. '\n' .. S('Harvests honeycombs from saturated Bee Hives without angering bees.'),
+    description = S('Honeycomb Saw') .. '\n' ..
+        core.colorize(x_farming.colors.gray, S('Harvests honeycombs from saturated Bee Hives without angering bees.')),
     short_description = S('Honeycomb Saw'),
     inventory_image = 'x_farming_honeycomb_saw.png',
     wield_image = 'x_farming_honeycomb_saw.png',
@@ -90,7 +91,8 @@ local function watering_can_fill_on_place(itemstack, placer, pointed_thing)
 end
 
 core.register_tool('x_farming:watering_can', {
-    description = S('Watering Can (Empty)') .. '\n' .. S('Fill with water from a water source or an irrigation trough.'),
+    description = S('Watering Can (Empty)') .. '\n' ..
+        core.colorize(x_farming.colors.gray, S('Fill with water from a water source or an irrigation trough.')),
     short_description = S('Watering Can (Empty)'),
     inventory_image = 'x_farming_watering_can.png',
     wield_image = 'x_farming_watering_can.png',
@@ -346,7 +348,8 @@ local function watering_can_water_on_place(itemstack, placer, pointed_thing)
 end
 
 core.register_tool('x_farming:watering_can_full', {
-    description = S('Watering Can (Full)') .. '\n' .. S('Sprinkles water onto crops to boost growth once per day, or hydrates dry soil.'),
+    description = S('Watering Can (Full)') .. '\n' ..
+        core.colorize(x_farming.colors.gray, S('Sprinkles water onto crops to boost growth once per day, or hydrates dry soil.')),
     short_description = S('Watering Can (Full)'),
     inventory_image = 'x_farming_watering_can_full.png',
     wield_image = 'x_farming_watering_can_full.png',
@@ -631,7 +634,8 @@ end
 -- 1. Wood Sickle
 local sickle_wood_handler = make_sickle_handler(30, false)
 core.register_tool('x_farming:sickle_wood', {
-    description = S('Wooden Sickle') .. '\n' .. S('Harvests mature crops and automatically replants them.'),
+    description = S('Wooden Sickle') .. '\n' ..
+        core.colorize(x_farming.colors.gray, S('Harvests mature crops and automatically replants them.')),
     short_description = S('Wooden Sickle'),
     inventory_image = 'x_farming_sickle_wood.png',
     wield_image = 'x_farming_sickle_wood.png',
@@ -654,7 +658,8 @@ core.register_tool('x_farming:sickle_wood', {
 -- 2. Stone Sickle
 local sickle_stone_handler = make_sickle_handler(70, false)
 core.register_tool('x_farming:sickle_stone', {
-    description = S('Stone Sickle') .. '\n' .. S('Harvests mature crops and automatically replants them.'),
+    description = S('Stone Sickle') .. '\n' ..
+        core.colorize(x_farming.colors.gray, S('Harvests mature crops and automatically replants them.')),
     short_description = S('Stone Sickle'),
     inventory_image = 'x_farming_sickle_stone.png',
     wield_image = 'x_farming_sickle_stone.png',
@@ -677,7 +682,8 @@ core.register_tool('x_farming:sickle_stone', {
 -- 3. Steel Sickle
 local sickle_steel_handler = make_sickle_handler(200, false)
 core.register_tool('x_farming:sickle_steel', {
-    description = S('Steel Sickle') .. '\n' .. S('Harvests mature crops and automatically replants them.'),
+    description = S('Steel Sickle') .. '\n' ..
+        core.colorize(x_farming.colors.gray, S('Harvests mature crops and automatically replants them.')),
     short_description = S('Steel Sickle'),
     inventory_image = 'x_farming_sickle_steel.png',
     wield_image = 'x_farming_sickle_steel.png',
@@ -700,7 +706,8 @@ core.register_tool('x_farming:sickle_steel', {
 -- 4. Diamond Sickle (3x3 Area Reap)
 local sickle_diamond_handler = make_sickle_handler(800, true)
 core.register_tool('x_farming:sickle_diamond', {
-    description = S('Diamond Sickle') .. '\n' .. S('Harvests and auto-replants mature crops in a 3x3 area.'),
+    description = S('Diamond Sickle') .. '\n' ..
+        core.colorize(x_farming.colors.gray, S('Harvests and auto-replants mature crops in a 3x3 area.')),
     short_description = S('Diamond Sickle'),
     inventory_image = 'x_farming_sickle_diamond.png',
     wield_image = 'x_farming_sickle_diamond.png',

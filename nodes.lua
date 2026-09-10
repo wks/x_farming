@@ -20,9 +20,9 @@ local S = core.get_translator(core.get_current_modname())
 
 -- Donuts
 local donut_def = {
-    description = S('Donut') .. '\n' .. S('Compost chance') .. ': 85%\n'
+    description = S('Donut') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 85%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 3') .. '\n'
-        .. S('Sweet glazed pastry. Can be eaten or placed as a decorative food block.'),
+        .. core.colorize(x_farming.colors.gray, S('Sweet glazed pastry. Can be eaten or placed as a decorative food block.')),
     short_description = S('Donut'),
     drawtype = 'mesh',
     mesh = 'x_farming_donut.obj',
@@ -72,9 +72,9 @@ local donut_def = {
 core.register_node('x_farming:donut', donut_def)
 
 local donut_chocolate_def = {
-    description = S('Chocolate Donut') .. '\n' .. S('Compost chance') .. ': 85%\n'
+    description = S('Chocolate Donut') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 85%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 4') .. '\n'
-        .. S('Decadent cocoa-glazed pastry. Can be eaten or placed as a decorative food block.'),
+        .. core.colorize(x_farming.colors.gray, S('Decadent cocoa-glazed pastry. Can be eaten or placed as a decorative food block.')),
     short_description = S('Chocolate Donut'),
     drawtype = 'mesh',
     mesh = 'x_farming_donut.obj',
@@ -126,9 +126,9 @@ core.register_alias('x_farming:chocolate_donut', 'x_farming:donut_chocolate')
 
 -- Fries
 local fries_def = {
-    description = S('Fries') .. '\n' .. S('Compost chance') .. ': 85%\n'
+    description = S('Fries') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 85%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 6') .. '\n'
-        .. S('Crispy fried potato strips. Can be eaten or placed as a decorative food block.'),
+        .. core.colorize(x_farming.colors.gray, S('Crispy fried potato strips. Can be eaten or placed as a decorative food block.')),
     short_description = S('Fries'),
     drawtype = 'mesh',
     mesh = 'x_farming_fries.obj',
@@ -181,9 +181,9 @@ core.register_alias('x_farming:french_fries', 'x_farming:fries')
 
 -- Pumpkin pie
 local pumpkin_pie_def = {
-    description = S('Pumpkin Pie') .. '\n' .. S('Compost chance') .. ': 100%\n'
+    description = S('Pumpkin Pie') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 100%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 6') .. '\n'
-        .. S('Baked spiced pumpkin pastry. Can be eaten or placed as a decorative food block.'),
+        .. core.colorize(x_farming.colors.gray, S('Baked spiced pumpkin pastry. Can be eaten or placed as a decorative food block.')),
     short_description = S('Pumpkin Pie'),
     drawtype = 'mesh',
     mesh = 'x_farming_pumpkin_pie.obj',
@@ -235,9 +235,9 @@ core.register_node('x_farming:pumpkin_pie', pumpkin_pie_def)
 
 -- Beetroot soup
 local beetroot_soup_def = {
-    description = S('Beetroot Soup') .. '\n' .. S('Compost chance') .. ': 100%\n'
+    description = S('Beetroot Soup') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 100%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 6') .. '\n'
-        .. S('Warm vegetable soup. Can be eaten or placed. Returns an empty bowl when consumed.'),
+        .. core.colorize(x_farming.colors.gray, S('Warm vegetable soup. Can be eaten or placed. Returns an empty bowl when consumed.')),
     short_description = S('Beetroot Soup'),
     drawtype = 'mesh',
     mesh = 'x_farming_beetroot_soup.obj',
@@ -290,9 +290,9 @@ core.register_alias('x_farming:soup_beetroot', 'x_farming:beetroot_soup')
 
 -- Fish Stew
 local fish_stew_def = {
-    description = S('Fish Stew') .. '\n' .. S('Compost chance') .. ': 100%\n'
+    description = S('Fish Stew') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 100%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 8') .. '\n'
-        .. S('Hearty hot fish chowder. Can be eaten or placed. Returns an empty bowl when consumed.'),
+        .. core.colorize(x_farming.colors.gray, S('Hearty hot fish chowder. Can be eaten or placed. Returns an empty bowl when consumed.')),
     short_description = S('Fish Stew'),
     drawtype = 'mesh',
     mesh = 'x_farming_fish_stew.obj',
@@ -343,7 +343,7 @@ core.register_node('x_farming:fish_stew', fish_stew_def)
 -- Cactus brick
 core.register_node('x_farming:cactus_brick', {
     description = S('Cactus Brick') .. '\n'
-        .. S('Durable decorative building block crafted from pressed cactus.'),
+        .. core.colorize(x_farming.colors.gray, S('Durable decorative building block crafted from pressed cactus.')),
     short_description = S('Cactus Brick'),
     paramtype2 = 'facedir',
     place_param2 = 0,
@@ -401,7 +401,8 @@ end
 
 -- Scarecrow
 core.register_node('x_farming:scarecrow', {
-    description = S('Scarecrow') .. '\n' .. S('Place near crops and right-click with bonemeal to activate a 5-node growth aura.'),
+    description = S('Scarecrow') .. '\n' ..
+        core.colorize(x_farming.colors.gray, S('Place near crops and right-click with bonemeal to activate a 5-node growth aura.')),
     short_description = S('Scarecrow'),
     drawtype = 'mesh',
     mesh = 'x_farming_scarecrow.obj',
@@ -494,7 +495,8 @@ core.register_node('x_farming:scarecrow', {
 })
 
 core.register_node('x_farming:scarecrow_2', {
-    description = S('Scarecrow (Active)') .. '\n' .. S('Actively boosting crop growth within a 5-node radius. Right-click to deactivate.'),
+    description = S('Scarecrow (Active)') .. '\n' ..
+        core.colorize(x_farming.colors.gray, S('Actively boosting crop growth within a 5-node radius. Right-click to deactivate.')),
     short_description = S('Scarecrow (Active)'),
     drawtype = 'mesh',
     mesh = 'x_farming_scarecrow_2.obj',
@@ -653,7 +655,7 @@ core.register_node('x_farming:scarecrow_2', {
 -- Honey
 core.register_node('x_farming:honey_block', {
     description = S('Honey Block') .. '\n'
-        .. S('Sticky block that slows movement, prevents jumping, and absorbs 80% of fall damage.'),
+        .. core.colorize(x_farming.colors.gray, S('Sticky block that slows movement, prevents jumping, and absorbs 80% of fall damage.')),
     short_description = S('Honey Block'),
     drawtype = 'mesh',
     mesh = 'x_farming_honey.obj',
@@ -687,7 +689,7 @@ core.register_node('x_farming:honey_block', {
 
 core.register_node('x_farming:honeycomb_block', {
     description = S('Honeycomb Block') .. '\n'
-        .. S('Decorative beeswax block crafted from honeycombs.'),
+        .. core.colorize(x_farming.colors.gray, S('Decorative beeswax block crafted from honeycombs.')),
     short_description = S('Honeycomb Block'),
     tiles = { 'x_farming_honeycomb_block.png' },
     paramtype = 'light',
@@ -708,7 +710,7 @@ for i = 1, 4 do
     -- OFF
     core.register_node('x_farming:candle_off_' .. i, {
         description = S('Candle') .. '\n'
-            .. S('Stack up to 4 per block. Light with a torch or flint and steel; right-click to extinguish.'),
+            .. core.colorize(x_farming.colors.gray, S('Stack up to 4 per block. Light with a torch or flint and steel; right-click to extinguish.')),
         short_description = S('Candle'),
         drawtype = 'mesh',
         mesh = 'x_farming_candle_' .. i .. '.obj',
@@ -802,7 +804,7 @@ for i = 1, 4 do
     -- ON
     core.register_node('x_farming:candle_on_' .. i, {
         description = S('Candle') .. '\n'
-            .. S('Stack up to 4 per block. Light with a torch or flint and steel; right-click to extinguish.'),
+            .. core.colorize(x_farming.colors.gray, S('Stack up to 4 per block. Light with a torch or flint and steel; right-click to extinguish.')),
         short_description = S('Candle'),
         drawtype = 'mesh',
         mesh = 'x_farming_candle_' .. i .. '.obj',
@@ -906,7 +908,7 @@ for color_id, color_def in pairs(x_farming.candle_colors) do
         -- OFF
         core.register_node('x_farming:candle_' .. color_id .. '_off_' .. i, {
             description = color_def.name .. ' ' .. S('Candle') .. '\n'
-                .. S('Stack up to 4 per block. Light with a torch or flint and steel; right-click to extinguish.'),
+                .. core.colorize(x_farming.colors.gray, S('Stack up to 4 per block. Light with a torch or flint and steel; right-click to extinguish.')),
             short_description = color_def.name .. ' ' .. S('Candle'),
             drawtype = 'mesh',
             mesh = 'x_farming_candle_' .. i .. '.obj',
@@ -1004,7 +1006,7 @@ for color_id, color_def in pairs(x_farming.candle_colors) do
         -- ON
         core.register_node('x_farming:candle_' .. color_id .. '_on_' .. i, {
             description = color_def.name .. ' ' .. S('Candle') .. '\n'
-                .. S('Stack up to 4 per block. Light with a torch or flint and steel; right-click to extinguish.'),
+                .. core.colorize(x_farming.colors.gray, S('Stack up to 4 per block. Light with a torch or flint and steel; right-click to extinguish.')),
             short_description = color_def.name .. ' ' .. S('Candle'),
             drawtype = 'mesh',
             mesh = 'x_farming_candle_' .. i .. '.obj',
@@ -1253,7 +1255,7 @@ for _, def in ipairs(pillow_colors) do
     else
         core.register_node('x_farming:pillow_' .. def.name, {
             description = S('Pillow') .. ' ' .. def.description .. '\n'
-                .. S('Soft decorative cushion that cushions falls, absorbing 80% of fall damage.'),
+                .. core.colorize(x_farming.colors.gray, S('Soft decorative cushion that cushions falls, absorbing 80% of fall damage.')),
             short_description = S('Pillow') .. ' ' .. def.description,
             tiles = { 'x_farming_pillow_' .. def.name .. '.png' },
             is_ground_content = false,
@@ -1317,7 +1319,8 @@ for _, def in ipairs(pillow_colors) do
 end
 
 core.register_node('x_farming:silt_loam_soil', {
-    description = S('Silt Loam Soil') .. '\n' .. S('Rich fertile soil. Submerge under 1 block of water to create a rice paddy.'),
+    description = S('Silt Loam Soil') .. '\n' ..
+        core.colorize(x_farming.colors.gray, S('Rich fertile soil. Submerge under 1 block of water to create a rice paddy.')),
     short_description = S('Silt Loam Soil'),
     tiles = { 'x_farming_silt_loam_soil.png' },
     groups = {
@@ -1343,7 +1346,7 @@ core.register_node('x_farming:silt_loam_soil', {
 -- barley stack
 core.register_node('x_farming:barley_stack', {
     description = S('Barley Stack') .. '\n'
-        .. S('Compact bale of dried barley. Cushions falls by 30%.'),
+        .. core.colorize(x_farming.colors.gray, S('Compact bale of dried barley. Cushions falls by 30%.')),
     short_description = S('Barley Stack'),
     tiles = {
         'x_farming_barley_stack_top.png',
@@ -1375,7 +1378,7 @@ core.register_node('x_farming:barley_stack', {
 -- rice stack
 core.register_node('x_farming:rice_stack', {
     description = S('Rice Stack') .. '\n'
-        .. S('Compact bale of harvested rice straw. Cushions falls by 30%.'),
+        .. core.colorize(x_farming.colors.gray, S('Compact bale of harvested rice straw. Cushions falls by 30%.')),
     short_description = S('Rice Stack'),
     tiles = {
         'x_farming_rice_stack_top.png',
@@ -1406,7 +1409,7 @@ core.register_node('x_farming:rice_stack', {
 
 core.register_node('x_farming:silt_loam_brick_block', {
     description = S('Silt Loam Brick Block') .. '\n'
-        .. S('Sturdy dried masonry block crafted from silt loam bricks.'),
+        .. core.colorize(x_farming.colors.gray, S('Sturdy dried masonry block crafted from silt loam bricks.')),
     short_description = S('Silt Loam Brick Block'),
     paramtype2 = 'facedir',
     place_param2 = 0,
@@ -1431,8 +1434,8 @@ core.register_node('x_farming:silt_loam_brick_block', {
 -- French Potatoes
 x_farming.register_feast('french_potatoes', {
     description = S('French Potatoes') .. '\n'
-        .. S('Feast platter. Place down and right-click with an empty bowl to serve portions.') .. '\n'
-        .. S('Compost chance') .. ': 100%',
+        .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 100%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Feast platter. Place down and right-click with an empty bowl to serve portions.')),
     short_description = S('French Potatoes'),
     mesh = 'x_farming_french_potatoes.obj',
     selection_box = {
@@ -1445,8 +1448,8 @@ x_farming.register_feast('french_potatoes', {
 -- Baked Fish
 x_farming.register_feast('baked_fish', {
     description = S('Baked Fish') .. '\n'
-        .. S('Feast platter. Place down and right-click with an empty bowl to serve portions.') .. '\n'
-        .. S('Compost chance') .. ': 100%',
+        .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 100%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Feast platter. Place down and right-click with an empty bowl to serve portions.')),
     short_description = S('Baked Fish'),
     mesh = 'x_farming_baked_fish.obj',
     selection_box = {
@@ -1459,8 +1462,8 @@ x_farming.register_feast('baked_fish', {
 -- Melon Slush
 x_farming.register_feast('melon_slush', {
     description = S('Melon Slush') .. '\n'
-        .. S('Refreshing beverage bowl. Place down and right-click with an empty bowl to serve portions.') .. '\n'
-        .. S('Compost chance') .. ': 100%',
+        .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 100%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Refreshing beverage bowl. Place down and right-click with an empty bowl to serve portions.')),
     short_description = S('Melon Slush'),
     mesh = 'x_farming_melon_slush.obj',
     selection_box = {
@@ -1475,7 +1478,9 @@ x_farming.register_feast('melon_slush', {
 
 -- Strawberry Pie
 x_farming.register_pie('strawberry_pie', {
-    description = S('Strawberry Pie') .. '\n' .. S('Can be placed and eaten in slices, or crafted into slices.') .. '\n' .. S('Compost chance') .. ': 100%',
+    description = S('Strawberry Pie') .. '\n'
+        .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 100%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Can be placed and eaten in slices, or crafted into slices.')),
     short_description = S('Strawberry Pie'),
     mesh = 'x_farming_pie.obj',
     steps = 4
@@ -1483,7 +1488,9 @@ x_farming.register_pie('strawberry_pie', {
 
 -- Chocolate Pie
 x_farming.register_pie('chocolate_pie', {
-    description = S('Chocolate Pie') .. '\n' .. S('Can be placed and eaten in slices, or crafted into slices.') .. '\n' .. S('Compost chance') .. ': 100%',
+    description = S('Chocolate Pie') .. '\n'
+        .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 100%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Can be placed and eaten in slices, or crafted into slices.')),
     short_description = S('Chocolate Pie'),
     mesh = 'x_farming_pie.obj',
     steps = 4
@@ -1491,7 +1498,9 @@ x_farming.register_pie('chocolate_pie', {
 
 -- Honey Glazed Kiwi Pie
 x_farming.register_pie('honey_kiwi_pie', {
-    description = S('Honey Glazed Kiwi Pie') .. '\n' .. S('Can be placed and eaten in slices, or crafted into slices.') .. '\n' .. S('Compost chance') .. ': 100%',
+    description = S('Honey Glazed Kiwi Pie') .. '\n'
+        .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 100%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Can be placed and eaten in slices, or crafted into slices.')),
     short_description = S('Honey Glazed Kiwi Pie'),
     mesh = 'x_farming_pie.obj',
     steps = 4
@@ -1561,7 +1570,8 @@ end
 --
 
 core.register_node('x_farming:irrigation_trough', {
-    description = S('Irrigation Trough') .. '\n' .. S('A wooden channel holding clean water. Hydrates surrounding tilled soil without open trenches, and can refill buckets and watering cans.'),
+    description = S('Irrigation Trough') .. '\n' ..
+        core.colorize(x_farming.colors.gray, S('A wooden channel holding clean water. Hydrates surrounding tilled soil without open trenches, and can refill buckets and watering cans.')),
     short_description = S('Irrigation Trough'),
     drawtype = 'nodebox',
     tiles = {

@@ -411,7 +411,8 @@ local function drying_rack_on_blast(pos, intensity)
 end
 
 core.register_node('x_farming:drying_rack', {
-    description = S('Solar Drying Rack') .. '\n' .. S('Dries raw fish, seaweed, and fruit in direct sunlight without fuel. Holds up to 6 items.'),
+    description = S('Solar Drying Rack') .. '\n' ..
+        core.colorize(x_farming.colors.gray, S('Dries raw fish, seaweed, and fruit in direct sunlight without fuel. Holds up to 6 items.')),
     short_description = S('Solar Drying Rack'),
     drawtype = 'nodebox',
     tiles = {

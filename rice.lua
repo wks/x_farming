@@ -19,8 +19,8 @@
 local S = core.get_translator(core.get_current_modname())
 
 x_farming.register_plant('x_farming:rice', {
-    description = S('Rice Seed') .. '\n' .. S('Compost chance') .. ': 30%\n'
-        .. S('Must be planted on Silt Loam Soil submerged in 1 block of water (paddy field).'),
+    description = S('Rice Seed') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Must be planted on Silt Loam Soil submerged in 1 block of water (paddy field).')),
     short_description = S('Rice Seed'),
     tiles = { 'x_farming_silt_loam_soil.png' },
     inventory_image = 'x_farming_rice_seed_inv.png',

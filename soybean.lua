@@ -20,7 +20,7 @@ local S = core.get_translator(core.get_current_modname())
 
 -- SOYBEAN
 x_farming.register_plant('x_farming:soybean', {
-    description = S('Soybean Seed') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Soybean Seed') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%'),
     short_description = S('Soybean Seed'),
     paramtype2 = 'meshoptions',
     inventory_image = 'x_farming_soybean_seed.png',
@@ -36,8 +36,8 @@ local empty_bottle = x_farming.vessels and 'vessels:glass_bottle' or 'x_farming:
 
 -- needed
 core.override_item('x_farming:soybean', {
-    description = S('Soybean') .. '\n' .. S('Compost chance') .. ': 65%\n'
-        .. S('Protein-rich legume. Combine with water to extract Raw Soymilk.'),
+    description = S('Soybean') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Protein-rich legume. Combine with water to extract Raw Soymilk.')),
     short_description = S('Soybean'),
     groups = {
         -- X Farming
@@ -50,7 +50,7 @@ core.override_item('x_farming:soybean', {
 core.register_craftitem('x_farming:bottle_soymilk', {
     description = S('Soymilk Bottle') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2') .. '\n'
-        .. S('Nutritious plant-based milk used in baking and cooking. Returns an empty bottle.'),
+        .. core.colorize(x_farming.colors.gray, S('Nutritious plant-based milk used in baking and cooking. Returns an empty bottle.')),
     short_description = S('Soymilk Bottle'),
     inventory_image = 'x_farming_bottle_soymilk.png',
     wield_image = 'x_farming_bottle_soymilk.png',
@@ -69,7 +69,7 @@ core.register_alias('x_farming:soymilk_bottle', 'x_farming:bottle_soymilk')
 
 core.register_craftitem('x_farming:bottle_soymilk_raw', {
     description = S('Raw Soymilk Bottle') .. '\n'
-        .. S('Unpasteurized soy extract. Cook in a furnace or stove to make drinkable Soymilk.'),
+        .. core.colorize(x_farming.colors.gray, S('Unpasteurized soy extract. Cook in a furnace or stove to make drinkable Soymilk.')),
     short_description = S('Raw Soymilk Bottle'),
     inventory_image = 'x_farming_bottle_soymilk_raw.png',
     wield_image = 'x_farming_bottle_soymilk_raw.png',

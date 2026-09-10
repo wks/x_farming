@@ -20,7 +20,7 @@ local S = core.get_translator(core.get_current_modname())
 
 -- STEVIA
 x_farming.register_plant('x_farming:stevia', {
-    description = S('Stevia Seed') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Stevia Seed') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%'),
     short_description = S('Stevia Seed'),
     paramtype2 = 'meshoptions',
     inventory_image = 'x_farming_stevia_seed.png',
@@ -34,8 +34,8 @@ x_farming.register_plant('x_farming:stevia', {
 
 -- needed
 core.override_item('x_farming:stevia', {
-    description = S('Stevia') .. '\n' .. S('Compost chance') .. ': 65%\n'
-        .. S('Sweet herbal leaves. Can be crafted into sugar.'),
+    description = S('Stevia') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Sweet herbal leaves. Can be crafted into sugar.')),
     short_description = S('Stevia'),
     groups = {
         -- X Farming
@@ -47,7 +47,7 @@ core.override_item('x_farming:stevia', {
 
 core.register_craftitem('x_farming:sugar', {
     description = S('Sugar') .. '\n'
-        .. S('Sweet crystalline sweetener used in baking, preserves, and brewing.'),
+        .. core.colorize(x_farming.colors.gray, S('Sweet crystalline sweetener used in baking, preserves, and brewing.')),
     short_description = S('Sugar'),
     inventory_image = 'x_farming_sugar.png',
     groups = { flammable = 1 },

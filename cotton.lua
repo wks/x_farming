@@ -20,7 +20,7 @@ local S = core.get_translator(core.get_current_modname())
 
 -- COTTON
 x_farming.register_plant('x_farming:cotton', {
-    description = S('Cotton Seed') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Cotton Seed') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%'),
     short_description = S('Cotton Seed'),
     paramtype2 = 'meshoptions',
     inventory_image = 'x_farming_cotton_seed.png',
@@ -34,7 +34,7 @@ x_farming.register_plant('x_farming:cotton', {
 
 -- needed
 local cotton_def = {
-    description = S('Cotton') .. '\n' .. S('Compost chance') .. ': 50%',
+    description = S('Cotton') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 50%'),
     short_description = S('Cotton'),
     groups = {
         -- X Farming
@@ -126,7 +126,7 @@ end
 
 local bandage_def = {
     description = S('Medical Bandage') .. '\n'
-        .. core.colorize(x_farming.colors.green, S('Heals 3 HP and restores stamina upon use.')),
+        .. core.colorize(x_farming.colors.red, S('Heals 3 HP and restores stamina upon use.')),
     short_description = S('Medical Bandage'),
     inventory_image = 'x_farming_bandage.png',
     wield_image = 'x_farming_bandage.png',
@@ -148,7 +148,7 @@ core.register_craftitem('x_farming:bandage', bandage_def)
 -- Canvas / Tarp Block
 core.register_node('x_farming:canvas', {
     description = S('Canvas Block') .. '\n'
-        .. S('Sturdy woven fabric block crafted from cotton.'),
+        .. core.colorize(x_farming.colors.gray, S('Sturdy woven fabric block crafted from cotton.')),
     short_description = S('Canvas Block'),
     tiles = { 'x_farming_canvas.png' },
     groups = {

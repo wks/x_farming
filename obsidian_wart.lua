@@ -22,8 +22,8 @@ local maxlight = 14
 
 -- OBSIDIAN WART
 x_farming.register_plant('x_farming:obsidian_wart', {
-    description = S('Obsidian Wart Seed') .. '\n' .. S('Compost chance') .. ': 30%\n'
-        .. S('Plant on tilled obsidian soil hydrated by nearby lava.'),
+    description = S('Obsidian Wart Seed') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Plant on tilled obsidian soil hydrated by nearby lava.')),
     short_description = S('Obsidian Wart Seed'),
     paramtype2 = 'meshoptions',
     inventory_image = 'x_farming_obsidian_wart_seed.png',
@@ -37,8 +37,8 @@ x_farming.register_plant('x_farming:obsidian_wart', {
 
 -- needed
 core.override_item('x_farming:obsidian_wart', {
-    description = S('Obsidian Wart') .. '\n' .. S('Compost chance') .. ': 65%\n'
-        .. S('Harvested from obsidian wart crops grown on tilled obsidian.'),
+    description = S('Obsidian Wart') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Harvested from obsidian wart crops grown on tilled obsidian.')),
     short_description = S('Obsidian Wart'),
     groups = {
         -- X Farming
@@ -169,7 +169,7 @@ end
 -- Nodes
 --
 core.register_node('x_farming:wart_block', {
-    description = S('Wart Block') .. '\n' .. S('Compost chance') .. ': 85%',
+    description = S('Wart Block') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 85%'),
     short_description = S('Wart Block'),
     tiles = { 'x_farming_wart_block.png' },
     groups = {

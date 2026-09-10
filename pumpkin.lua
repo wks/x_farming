@@ -20,7 +20,7 @@ local S = core.get_translator(core.get_current_modname())
 
 -- PUMPKIN
 x_farming.register_plant('x_farming:pumpkin', {
-    description = S('Pumpkin Seed') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Pumpkin Seed') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%'),
     short_description = S('Pumpkin Seed'),
     inventory_image = 'x_farming_pumpkin_seed.png',
     steps = 8,
@@ -238,7 +238,7 @@ end
 -- PUMPKIN FRUIT - HARVEST
 local pumpkin_fruit_def = {
     description = S('Pumpkin Fruit') .. '\n'
-        .. S('Use Shears to carve into a Carved Pumpkin, yielding Pumpkin Mash and Seeds.'),
+        .. core.colorize(x_farming.colors.gray, S('Use Shears to carve into a Carved Pumpkin, yielding Pumpkin Mash and Seeds.')),
     short_description = S('Pumpkin Fruit'),
     tiles = {
         'x_farming_pumpkin_fruit_top.png',
@@ -301,8 +301,8 @@ core.register_node('x_farming:pumpkin_fruit', pumpkin_fruit_def)
 
 -- PUMPKIN BLOCK - HARVEST from crops
 core.register_node('x_farming:pumpkin_block', {
-    description = S('Pumpkin Block') .. '\n' .. S('Compost chance') .. ': 65%\n'
-        .. S('Use Shears to carve into a Carved Pumpkin, yielding Pumpkin Mash and Seeds.'),
+    description = S('Pumpkin Block') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Use Shears to carve into a Carved Pumpkin, yielding Pumpkin Mash and Seeds.')),
     short_description = S('Pumpkin Block'),
     tiles = {
         'x_farming_pumpkin_fruit_top.png',
@@ -339,8 +339,8 @@ core.register_node('x_farming:pumpkin_block', {
 
 -- CARVED PUMPKIN
 core.register_node('x_farming:pumpkin_carved', {
-    description = S('Carved Pumpkin') .. '\n' .. S('Compost chance') .. ': 65%\n'
-        .. S('Spooky carved gourd. Right-click with a Torch to light into a Jack-o\'-Lantern.'),
+    description = S('Carved Pumpkin') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Spooky carved gourd. Right-click with a Torch to light into a Jack-o\'-Lantern.')),
     short_description = S('Carved Pumpkin'),
     tiles = {
         'x_farming_pumpkin_fruit_top.png',
@@ -408,7 +408,8 @@ core.register_node('x_farming:pumpkin_carved', {
 
 -- PUMPKIN LANTERN -- from recipe or lighted carved pumpkin
 core.register_node('x_farming:pumpkin_lantern', {
-    description = S('Jack-o\'-Lantern') .. '\n' .. S('Decorative glowing pumpkin lantern.'),
+    description = S('Jack-o\'-Lantern') .. '\n' ..
+        core.colorize(x_farming.colors.gray, S('Decorative glowing pumpkin lantern.')),
     short_description = S('Jack-o\'-Lantern'),
     tiles = {
         'x_farming_pumpkin_fruit_top.png',
@@ -446,9 +447,9 @@ core.register_node('x_farming:pumpkin_lantern', {
 
 -- PUMPKIN MASH
 local pumpkin_mash_def = {
-    description = S('Pumpkin Mash') .. '\n' .. S('Compost chance') .. ': 65%\n'
+    description = S('Pumpkin Mash') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2') .. '\n'
-        .. S('Carved from pumpkins; cooked into Pumpkin Soup or baked into pies.'),
+        .. core.colorize(x_farming.colors.gray, S('Carved from pumpkins; cooked into Pumpkin Soup or baked into pies.')),
     short_description = S('Pumpkin Mash'),
     inventory_image = 'x_farming_pumpkin_mash.png',
     groups = {
@@ -469,9 +470,9 @@ core.register_craftitem('x_farming:pumpkin_mash', pumpkin_mash_def)
 
 -- PUMPKIN SOUP
 local pumpkin_soup_def = {
-    description = S('Pumpkin Soup') .. '\n' .. S('Compost chance') .. ': 85%\n'
+    description = S('Pumpkin Soup') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 85%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 6') .. '\n'
-        .. S('Warm hearty soup served in a bowl.'),
+        .. core.colorize(x_farming.colors.gray, S('Warm hearty soup served in a bowl.')),
     short_description = S('Pumpkin Soup'),
     inventory_image = 'x_farming_pumpkin_soup.png',
     groups = {

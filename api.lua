@@ -30,6 +30,10 @@ x_farming = {
         green = '#98E698',
         blue = '#80C0FF',
         gold = '#FFD700',
+        cyan = '#80FFFF',
+        purple = '#DDA0DD',
+        orange = '#FFA500',
+        gray = '#A0A0A0',
     },
     x_bonemeal = {
         tree_defs = {
@@ -475,6 +479,9 @@ x_farming.register_hoe = function(name, def)
     if _def.description == nil then
         _def.description = S('Hoe')
     end
+    if _def.short_description == nil then
+        _def.short_description = _def.description:match('^[^\n]+') or _def.description
+    end
     if _def.inventory_image == nil then
         _def.inventory_image = 'x_farming_unknown_item.png'
     end
@@ -731,6 +738,21 @@ local function leafdecay_on_timer(pos, def)
     core.add_particlespawner({
         amount = 8,
         time = 0.001,
+        -- Modern attributes (Luanti v5.6+)
+        pos = {
+            min = vector.new(pos.x - 0.5, pos.y - 0.5, pos.z - 0.5),
+            max = vector.new(pos.x + 0.5, pos.y + 0.5, pos.z + 0.5),
+        },
+        vel = {
+            min = vector.new(-0.5, -1, -0.5),
+            max = vector.new(0.5, 0, 0.5),
+        },
+        acc = {
+            min = vector.new(0, -movement_gravity, 0),
+            max = vector.new(0, -movement_gravity, 0),
+        },
+        size = { min = 0, max = 0 },
+        -- Legacy client fallback (< v5.6)
         minpos = vector.subtract(pos, { x = 0.5, y = 0.5, z = 0.5 }),
         maxpos = vector.add(pos, { x = 0.5, y = 0.5, z = 0.5 }),
         minvel = vector.new(-0.5, -1, -0.5),
@@ -950,8 +972,14 @@ x_farming.register_plant = function(name, def)
     if not def.description then
         def.description = S('Seed')
     end
+    if not def.short_description then
+        def.short_description = def.description:match('^[^\n]+') or def.description
+    end
     if not def.harvest_description then
         def.harvest_description = pname:gsub('^%l', string.upper)
+    end
+    if not def.harvest_short_description then
+        def.harvest_short_description = def.harvest_description:match('^[^\n]+') or def.harvest_description
     end
     if not def.inventory_image then
         def.inventory_image = 'unknown_item.png'
@@ -1009,7 +1037,7 @@ x_farming.register_plant = function(name, def)
 
     core.register_node(':' .. mname .. ':seed_' .. pname, {
         description = def.description,
-        short_description = def.short_description or def.description,
+        short_description = def.short_description or (def.description and def.description:match('^[^\n]+')) or def.description,
         tiles = seed_tiles,
         inventory_image = def.inventory_image,
         wield_image = def.inventory_image,
@@ -1064,6 +1092,7 @@ x_farming.register_plant = function(name, def)
     -- Register harvest
     core.register_craftitem(':' .. mname .. ':' .. pname, {
         description = def.harvest_description,
+        short_description = def.harvest_short_description or (def.harvest_description and def.harvest_description:match('^[^\n]+')) or def.harvest_description,
         inventory_image = mname .. '_' .. pname .. '.png',
         groups = def.groups or { flammable = 2 },
     })
@@ -1423,7 +1452,7 @@ function x_farming.register_crate(name, def)
 
     _def.name = 'x_farming:' .. name
     _def.description = def.description or name
-    _def.short_description = def.short_description or def.description
+    _def.short_description = def.short_description or (def.description and def.description:match('^[^\n]+')) or def.description
     _def.drawtype = 'mesh'
     _def.paramtype = 'light'
     _def.paramtype2 = 'facedir'
@@ -1709,6 +1738,22 @@ function x_farming.register_crate(name, def)
         core.add_particlespawner({
             amount = 60,
             time = 15,
+            -- Modern attributes (Luanti v5.6+)
+            pos = {
+                min = vector.new(pos_above.x - 0.1, pos_above.y - 0.3, pos_above.z - 0.1),
+                max = vector.new(pos_above.x + 0.1, pos_above.y + 0.4, pos_above.z + 0.1),
+            },
+            vel = {
+                min = vector.new(-rand1, -rand1, -rand1),
+                max = vector.new(rand1, rand1, rand1),
+            },
+            acc = {
+                min = vector.new(-rand1, -rand1, -rand1),
+                max = vector.new(rand1, rand1, rand1),
+            },
+            exptime = { min = 1, max = 1.5 },
+            size = { min = 0.1, max = 0.3 },
+            -- Legacy client fallback (< v5.6)
             minpos = { x = pos_above.x - 0.1, y = pos_above.y - 0.3, z = pos_above.z - 0.1 },
             maxpos = { x = pos_above.x + 0.1, y = pos_above.y + 0.4, z = pos_above.z + 0.1 },
             minvel = { x = rand1 * -1, y = rand1 * -1, z = rand1 * -1 },
@@ -1721,7 +1766,7 @@ function x_farming.register_crate(name, def)
             maxsize = 0.3,
             texture = 'x_farming_fly.png',
             collisiondetection = true,
-            object_collision = true
+            object_collision = true,
         })
 
         x_farming.tick_crates(pos)
@@ -1744,7 +1789,7 @@ function x_farming.register_bag(name, def)
 
     _def.name = 'x_farming:' .. name
     _def.description = def.description or name
-    _def.short_description = def.short_description or def.description
+    _def.short_description = def.short_description or (def.description and def.description:match('^[^\n]+')) or def.description
     _def.drawtype = 'mesh'
     _def.paramtype = 'light'
     _def.paramtype2 = 'facedir'
@@ -2070,6 +2115,22 @@ function x_farming.x_bonemeal.particle_effect(pos)
     core.add_particlespawner({
         amount = 6,
         time = 3,
+        -- Modern attributes (Luanti v5.6+)
+        pos = {
+            min = vector.new(pos.x - 0.4, pos.y - 0.4, pos.z - 0.4),
+            max = vector.new(pos.x + 0.4, pos.y, pos.z + 0.4),
+        },
+        vel = {
+            min = vector.new(0, 0, 0),
+            max = vector.new(0, 0.1, 0),
+        },
+        acc = {
+            min = vector.new(0, 0, 0),
+            max = vector.new(0, 0.1, 0),
+        },
+        exptime = { min = 2, max = 3 },
+        size = { min = 1, max = 3 },
+        -- Legacy client fallback (< v5.6)
         minpos = { x = pos.x - 0.4, y = pos.y - 0.4, z = pos.z - 0.4 },
         maxpos = { x = pos.x + 0.4, y = pos.y, z = pos.z + 0.4 },
         minvel = { x = 0, y = 0, z = 0 },
@@ -2939,9 +3000,10 @@ function x_farming.register_feast(name, def)
 
     -- Craftitem definition
     local craftitem_def = {
-        description = def.short_description .. ' ' .. S('Bowl') .. '\n' .. S('Compost chance') .. ': 100%\n'
+        description = def.short_description .. ' ' .. S('Bowl') .. '\n'
+            .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 100%') .. '\n'
             .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 8') .. '\n'
-            .. S('A generous portion served in a bowl. Returns an empty bowl when consumed.'),
+            .. core.colorize(x_farming.colors.gray, S('A generous portion served in a bowl. Returns an empty bowl when consumed.')),
         short_description = def.short_description .. ' ' .. S('Bowl'),
         inventory_image = 'x_farming_bowl_' .. name .. '.png',
         wield_image = 'x_farming_bowl_' .. name .. '.png',
@@ -3129,9 +3191,10 @@ function x_farming.register_pie(name, def)
     end
 
     local craftitem_def = {
-        description = def.short_description .. ' ' .. S('Slice') .. '\n' .. S('Compost chance') .. ': 100%\n'
+        description = def.short_description .. ' ' .. S('Slice') .. '\n'
+            .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 100%') .. '\n'
             .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': ' .. _def.item_eat) .. '\n'
-            .. S('A delicious slice of freshly baked pie.'),
+            .. core.colorize(x_farming.colors.gray, S('A delicious slice of freshly baked pie.')),
         short_description = def.short_description .. ' ' .. S('Slice'),
         inventory_image = 'x_farming_slice_' .. name .. '.png',
         wield_image = 'x_farming_slice_' .. name .. '.png',

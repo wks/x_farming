@@ -20,7 +20,7 @@ local S = core.get_translator(core.get_current_modname())
 
 -- STRAWBERRY
 x_farming.register_plant('x_farming:strawberry', {
-    description = S('Strawberry Seed') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Strawberry Seed') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%'),
     short_description = S('Strawberry Seed'),
     paramtype2 = 'meshoptions',
     inventory_image = 'x_farming_strawberry_seed.png',
@@ -34,9 +34,9 @@ x_farming.register_plant('x_farming:strawberry', {
 
 -- needed
 local strawberry_def = {
-    description = S('Strawberry') .. '\n' .. S('Compost chance') .. ': 30%\n'
+    description = S('Strawberry') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2') .. '\n'
-        .. S('Sweet red berry. Can be eaten raw or used in jams, pies, and bowls.'),
+        .. core.colorize(x_farming.colors.gray, S('Sweet red berry. Can be eaten raw or used in jams, pies, and bowls.')),
     groups = {
         food = 2,
         eatable = 2,
@@ -73,7 +73,7 @@ local empty_bottle = x_farming.vessels and 'vessels:glass_bottle' or 'x_farming:
 local jam_strawberry_def = {
     description = S('Strawberry Jam') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 4') .. '\n'
-        .. S('Sweet homemade preserve. Returns an empty glass bottle when consumed.'),
+        .. core.colorize(x_farming.colors.gray, S('Sweet homemade preserve. Returns an empty glass bottle when consumed.')),
     short_description = S('Strawberry Jam'),
     inventory_image = 'x_farming_jam_strawberry.png',
     wield_image = 'x_farming_jam_strawberry.png',
@@ -93,9 +93,9 @@ core.register_alias('x_farming:strawberry_jam', 'x_farming:jam_strawberry')
 
 -- Chocolate-Covered Strawberry
 local chocolate_strawberry_def = {
-    description = S('Chocolate-Covered Strawberry') .. '\n' .. S('Compost chance') .. ': 65%\n'
+    description = S('Chocolate-Covered Strawberry') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 4') .. '\n'
-        .. S('Fresh strawberry dipped in rich chocolate.'),
+        .. core.colorize(x_farming.colors.gray, S('Fresh strawberry dipped in rich chocolate.')),
     short_description = S('Chocolate-Covered Strawberry'),
     inventory_image = 'x_farming_chocolate_strawberry.png',
     groups = {
@@ -115,9 +115,9 @@ core.register_alias('x_farming:strawberry_chocolate', 'x_farming:chocolate_straw
 
 -- Fruit Bowl
 local fruit_bowl_def = {
-    description = S('Fruit Bowl') .. '\n' .. S('Compost chance') .. ': 85%\n'
+    description = S('Fruit Bowl') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 85%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 7') .. '\n'
-        .. S('Refreshing mix of fresh fruits. Returns an empty bowl when consumed.'),
+        .. core.colorize(x_farming.colors.gray, S('Refreshing mix of fresh fruits. Returns an empty bowl when consumed.')),
     short_description = S('Fruit Bowl'),
     inventory_image = 'x_farming_fruit_bowl.png',
     wield_image = 'x_farming_fruit_bowl.png',

@@ -139,9 +139,9 @@ core.register_node('x_farming:cactus_fruit_mark', {
 --  Fruit Item
 
 local cactus_fruit_item_def = {
-    description = S('Dragon Fruit') .. '\n' .. S('Compost chance') .. ': 65%\n'
+    description = S('Dragon Fruit') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2') .. '\n'
-        .. S('Exotic cactus fruit. Can be eaten directly or placed down as a block.'),
+        .. core.colorize(x_farming.colors.gray, S('Exotic cactus fruit. Can be eaten directly or placed down as a block.')),
     short_description = S('Dragon Fruit'),
     drawtype = 'plantlike',
     tiles = { 'x_farming_cactus_fruit_item.png' },
@@ -172,8 +172,8 @@ core.register_alias('x_farming:pitaya', 'x_farming:cactus_fruit_item')
 
 core.register_node('x_farming:large_cactus_with_fruit_seedling', {
     description = S('Large Cactus with Fruit Seedling') .. '\n'
-        .. S('Plant on sand with ample open space to grow a towering, fruit-bearing cactus.') .. '\n'
-        .. S('Compost chance') .. ': 30%',
+        .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Plant on sand with ample open space to grow a towering, fruit-bearing cactus.')),
     short_description = S('Large Cactus with Fruit Seedling'),
     drawtype = 'plantlike',
     tiles = { 'x_farming_large_cactus_with_fruit_seedling.png' },

@@ -20,7 +20,7 @@ local S = core.get_translator(core.get_current_modname())
 
 -- MELON
 x_farming.register_plant('x_farming:melon', {
-    description = S('Melon Seed') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Melon Seed') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%'),
     short_description = S('Melon Seed'),
     inventory_image = 'x_farming_melon_seed.png',
     steps = 8,
@@ -33,9 +33,9 @@ x_farming.register_plant('x_farming:melon', {
 
 -- needed
 local melon_def = {
-    description = S('Melon Slice') .. '\n' .. S('Compost chance') .. ': 50%\n'
+    description = S('Melon Slice') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 50%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2') .. '\n'
-        .. S('Juicy and refreshing fruit slice.'),
+        .. core.colorize(x_farming.colors.gray, S('Juicy and refreshing fruit slice.')),
     short_description = S('Melon Slice'),
     groups = {
         -- X Farming
@@ -60,7 +60,7 @@ core.register_alias('x_farming:melon_slice', 'x_farming:melon')
 -- MELON FRUIT - HARVEST
 core.register_node('x_farming:melon_fruit', {
     description = S('Melon Fruit') .. '\n'
-        .. S('Whole melon block. Cushions falls by 30%. Dig to harvest melon slices.'),
+        .. core.colorize(x_farming.colors.gray, S('Whole melon block. Cushions falls by 30%. Dig to harvest melon slices.')),
     short_description = S('Melon Fruit'),
     tiles = {
         'x_farming_melon_fruit_top.png',
@@ -137,7 +137,7 @@ core.register_node('x_farming:melon_fruit', {
 
 -- MELON BLOCK - HARVEST from crops
 core.register_node('x_farming:melon_block', {
-    description = S('Melon Block') .. '\n' .. S('Compost chance') .. ': 65%',
+    description = S('Melon Block') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%'),
     short_description = S('Melon Block'),
     tiles = {
         'x_farming_melon_fruit_top.png',

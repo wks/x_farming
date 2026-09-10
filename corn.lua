@@ -20,7 +20,7 @@ local S = core.get_translator(core.get_current_modname())
 
 -- CORN
 x_farming.register_plant('x_farming:corn', {
-    description = S('Corn Seed') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Corn Seed') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%'),
     short_description = S('Corn Seed'),
     paramtype2 = 'meshoptions',
     inventory_image = 'x_farming_corn_seed.png',
@@ -34,8 +34,8 @@ x_farming.register_plant('x_farming:corn', {
 
 -- needed
 local corn_def = {
-    description = S('Corn') .. '\n' .. S('Compost chance') .. ': 50%\n'
-        .. S('Sweet yellow corn cob. Can be roasted on a stove or ground into flour.'),
+    description = S('Corn') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 50%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Sweet yellow corn cob. Can be roasted on a stove or ground into flour.')),
     short_description = S('Corn'),
     groups = {
         -- X Farming
@@ -89,7 +89,7 @@ core.override_item('x_farming:corn_10', {
 
 -- Popped corn
 local popped_corn_def = {
-    description = S('Popped corn') .. '\n' .. S('Compost chance') .. ': 50%\n'
+    description = S('Popped corn') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 50%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 1'),
     short_description = S('Popped corn'),
     inventory_image = 'x_farming_corn_pop.png',
@@ -110,9 +110,9 @@ core.register_alias('x_farming:popped_corn', 'x_farming:corn_pop')
 
 -- Roasted Corn on the Cob
 local roasted_corn_def = {
-    description = S('Roasted Corn on the Cob') .. '\n' .. S('Compost chance') .. ': 50%\n'
+    description = S('Roasted Corn on the Cob') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 50%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 5') .. '\n'
-        .. S('Charred juicy corn on the cob roasted over heat.'),
+        .. core.colorize(x_farming.colors.gray, S('Charred juicy corn on the cob roasted over heat.')),
     short_description = S('Roasted Corn on the Cob'),
     inventory_image = 'x_farming_corn_roasted.png',
     groups = {
@@ -134,9 +134,9 @@ core.register_alias('x_farming:corn_roasted', 'x_farming:roasted_corn')
 
 -- Cornbread
 local cornbread_def = {
-    description = S('Cornbread') .. '\n' .. S('Compost chance') .. ': 85%\n'
+    description = S('Cornbread') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 85%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 7') .. '\n'
-        .. S('Hearty golden bread baked from corn and flour.'),
+        .. core.colorize(x_farming.colors.gray, S('Hearty golden bread baked from corn and flour.')),
     short_description = S('Cornbread'),
     inventory_image = 'x_farming_cornbread.png',
     groups = {
@@ -158,9 +158,9 @@ core.register_craftitem('x_farming:cornbread', cornbread_def)
 
 -- Tortilla
 local tortilla_def = {
-    description = S('Tortilla') .. '\n' .. S('Compost chance') .. ': 65%\n'
+    description = S('Tortilla') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 3') .. '\n'
-        .. S('Thin unleavened flatbread made from cornmeal.'),
+        .. core.colorize(x_farming.colors.gray, S('Thin unleavened flatbread made from cornmeal.')),
     short_description = S('Tortilla'),
     inventory_image = 'x_farming_tortilla.png',
     groups = {
@@ -182,7 +182,7 @@ core.register_craftitem('x_farming:tortilla', tortilla_def)
 
 -- Popcorn
 local popcorn_def = {
-    description = S('Popcorn') .. '\n' .. S('Compost chance') .. ': 65%\n'
+    description = S('Popcorn') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 5'),
     short_description = S('Popcorn'),
     drawtype = 'mesh',

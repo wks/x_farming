@@ -20,7 +20,7 @@ local S = core.get_translator(core.get_current_modname())
 
 -- COFFEE
 x_farming.register_plant('x_farming:coffee', {
-    description = S('Coffee Seed') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Coffee Seed') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%'),
     short_description = S('Coffee Seed'),
     paramtype2 = 'meshoptions',
     inventory_image = 'x_farming_coffee_seed.png',
@@ -34,8 +34,8 @@ x_farming.register_plant('x_farming:coffee', {
 
 -- needed
 core.override_item('x_farming:coffee', {
-    description = S('Coffee bean') .. '\n' .. S('Compost chance') .. ': 50%\n'
-        .. S('Aromatic bean. Roast and brew with water to prepare Coffee Bottles.'),
+    description = S('Coffee bean') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 50%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Aromatic bean. Roast and brew with water to prepare Coffee Bottles.')),
     short_description = S('Coffee bean'),
     groups = {
         -- MTG
@@ -47,7 +47,7 @@ core.override_item('x_farming:coffee', {
 
 core.register_craftitem('x_farming:bottle_coffee', {
     description = S('Coffee Bottle') .. '\n'
-        .. S('Brewed hot coffee. Used to craft Iced Coffee and specialty drinks.'),
+        .. core.colorize(x_farming.colors.gray, S('Brewed hot coffee. Used to craft Iced Coffee and specialty drinks.')),
     short_description = S('Coffee Bottle'),
     inventory_image = 'x_farming_bottle_coffee.png',
     wield_image = 'x_farming_bottle_coffee.png',
@@ -131,7 +131,7 @@ core.register_craftitem('x_farming:iced_coffee', iced_coffee_def)
 local mocha_def = {
     description = S('Mocha') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 5') .. '\n'
-        .. S('Rich espresso with chocolate and milk. High saturation. Returns an empty bottle.'),
+        .. core.colorize(x_farming.colors.gray, S('Rich espresso with chocolate and milk. High saturation. Returns an empty bottle.')),
     short_description = S('Mocha'),
     inventory_image = 'x_farming_mocha.png',
     wield_image = 'x_farming_mocha.png',
@@ -150,9 +150,9 @@ core.register_craftitem('x_farming:mocha', mocha_def)
 
 -- Coffee Cake
 local coffee_cake_def = {
-    description = S('Coffee Cake') .. '\n' .. S('Compost chance') .. ': 85%\n'
+    description = S('Coffee Cake') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 85%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 6') .. '\n'
-        .. S('Sweet crumb cake flavored with espresso.'),
+        .. core.colorize(x_farming.colors.gray, S('Sweet crumb cake flavored with espresso.')),
     short_description = S('Coffee Cake'),
     inventory_image = 'x_farming_coffee_cake.png',
     groups = {
@@ -174,7 +174,7 @@ core.register_craftitem('x_farming:coffee_cake', coffee_cake_def)
 local coffee_cup_hot_def = {
     description = S('Hot Cup of Coffee') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 6') .. '\n'
-        .. S('Freshly brewed hot coffee mug. Can be drunk or placed on surfaces.'),
+        .. core.colorize(x_farming.colors.gray, S('Freshly brewed hot coffee mug. Can be drunk or placed on surfaces.')),
     short_description = S('Hot Cup of Coffee'),
     drawtype = 'mesh',
     mesh = 'x_farming_coffee_cup_hot.obj',

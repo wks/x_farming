@@ -149,8 +149,8 @@ end
 
 -- COCOA
 core.register_craftitem('x_farming:cocoa_bean', {
-    description = S('Cocoa Bean') .. '\n' .. S('Compost chance') .. ': 65%\n'
-        .. S('Plant on the side of jungle tree trunks.'),
+    description = S('Cocoa Bean') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Plant on the side of jungle tree trunks.')),
     short_description = S('Cocoa Bean'),
     tiles = { 'x_farming_cocoa_bean.png' },
     inventory_image = 'x_farming_cocoa_bean.png',
@@ -396,7 +396,7 @@ core.register_lbm({
 })
 
 core.register_node('x_farming:jungle_with_cocoa_sapling', {
-    description = S('Jungle Tree with Cocoa Sapling') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Jungle Tree with Cocoa Sapling') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%'),
     short_description = S('Jungle Tree with Cocoa Sapling'),
     drawtype = 'plantlike',
     tiles = { 'x_farming_junglesapling.png' },
@@ -479,7 +479,7 @@ core.register_node('x_farming:jungle_tree', {
 
 -- leaves
 core.register_node('x_farming:jungle_leaves', {
-    description = S('Jungle Tree Leaves') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Jungle Tree Leaves') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%'),
     short_description = S('Jungle Tree Leaves'),
     drawtype = 'allfaces_optional',
     waving = 1,
@@ -573,9 +573,9 @@ core.register_node('x_farming:jungle_wood', {
 
 -- Cookie
 local cookie_def = {
-    description = S('Cookie') .. '\n' .. S('Compost chance') .. ': 85%\n'
+    description = S('Cookie') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 85%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2') .. '\n'
-        .. S('Sweet crispy chocolate chip snack.'),
+        .. core.colorize(x_farming.colors.gray, S('Sweet crispy chocolate chip snack.')),
     short_description = S('Cookie'),
     inventory_image = 'x_farming_cookie.png',
     groups = {
@@ -597,9 +597,9 @@ core.register_craftitem('x_farming:cookie', cookie_def)
 
 -- Chocolate
 local chocolate_def = {
-    description = S('Chocolate') .. '\n' .. S('Compost chance') .. ': 65%\n'
+    description = S('Chocolate') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 3') .. '\n'
-        .. S('Rich sweet chocolate confection.'),
+        .. core.colorize(x_farming.colors.gray, S('Rich sweet chocolate confection.')),
     short_description = S('Chocolate'),
     inventory_image = 'x_farming_chocolate.png',
     groups = {

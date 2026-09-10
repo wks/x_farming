@@ -53,7 +53,7 @@ core.register_node('x_farming:kiwi_tree', {
 
 -- leaves
 core.register_node('x_farming:kiwi_leaves', {
-    description = S('Kiwi Tree Leaves') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Kiwi Tree Leaves') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%'),
     short_description = S('Kiwi Tree Leaves'),
     drawtype = 'allfaces_optional',
     waving = 1,
@@ -105,7 +105,7 @@ core.register_node('x_farming:kiwi_leaves', {
 
 -- sapling
 core.register_node('x_farming:kiwi_sapling', {
-    description = S('Kiwi Tree Sapling') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Kiwi Tree Sapling') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%'),
     short_description = S('Kiwi Tree Sapling'),
     drawtype = 'plantlike',
     tiles = { 'x_farming_kiwi_sapling.png' },
@@ -242,9 +242,9 @@ core.register_node('x_farming:kiwi_mark', {
 
 -- Kiwi eatable fruit
 local kiwi_fruit_def = {
-    description = S('Kiwi') .. '\n' .. S('Compost chance') .. ': 65%\n'
+    description = S('Kiwi') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2') .. '\n'
-        .. S('Tangy green fruit. Can be eaten or placed as a decorative food item.'),
+        .. core.colorize(x_farming.colors.gray, S('Tangy green fruit. Can be eaten or placed as a decorative food item.')),
     short_description = S('Kiwi'),
     drawtype = 'mesh',
     mesh = 'x_farming_kiwi_fruit.obj',

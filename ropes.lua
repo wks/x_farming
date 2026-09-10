@@ -48,7 +48,8 @@ local function place_rope(pos, itemstack, player_name)
 end
 
 core.register_node('x_farming:rope', {
-    description = S('Rope') .. '\n' .. S('Climbable. Placing rope on rope extends it downwards. Punch rope to retrieve the column below.'),
+    description = S('Rope') .. '\n' ..
+        core.colorize(x_farming.colors.gray, S('Climbable. Placing rope on rope extends it downwards. Punch rope to retrieve the column below.')),
     short_description = S('Rope'),
     drawtype = 'plantlike',
     walkable = false,
@@ -194,7 +195,8 @@ core.register_node('x_farming:rope', {
 })
 
 core.register_node('x_farming:safety_net', {
-    description = S('Safety Net') .. '\n' .. S('Bouncy net that completely negates fall damage when landing on it.'),
+    description = S('Safety Net') .. '\n' ..
+        core.colorize(x_farming.colors.gray, S('Bouncy net that completely negates fall damage when landing on it.')),
     short_description = S('Safety Net'),
     drawtype = 'nodebox',
     node_box = {
@@ -233,7 +235,8 @@ core.register_node('x_farming:safety_net', {
 })
 
 core.register_node('x_farming:rope_fence', {
-    description = S('Rope Fence') .. '\n' .. S('Climbable decorative fence woven from strong ropes.'),
+    description = S('Rope Fence') .. '\n' ..
+        core.colorize(x_farming.colors.gray, S('Climbable decorative fence woven from strong ropes.')),
     short_description = S('Rope Fence'),
     drawtype = 'nodebox',
     paramtype = 'light',

@@ -20,8 +20,8 @@ local S = core.get_translator(core.get_current_modname())
 
 core.register_node('x_farming:christmas_tree_sapling', {
     description = S('Christmas Tree Sapling') .. '\n'
-        .. S('Festive conifer sapling. Grows into a towering illuminated holiday tree.') .. '\n'
-        .. S('Compost chance') .. ': 30%',
+        .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Festive conifer sapling. Grows into a towering illuminated holiday tree.')),
     short_description = S('Christmas Tree Sapling'),
     drawtype = 'plantlike',
     tiles = { 'x_farming_christmas_tree_sapling.png' },
@@ -77,8 +77,8 @@ core.register_node('x_farming:christmas_tree_sapling', {
 -- Decorated Pine Leaves
 core.register_node('x_farming:christmas_tree_leaves', {
     description = S('Decorated Pine Leaves') .. '\n'
-        .. S('Festive pine foliage with blinking colorful lights.') .. '\n'
-        .. S('Compost chance') .. ': 30%',
+        .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Festive pine foliage with blinking colorful lights.')),
     short_description = S('Decorated Pine Leaves'),
     drawtype = 'allfaces_optional',
     tiles = {

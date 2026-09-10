@@ -22,7 +22,7 @@ local maxlight = 14
 
 ---BEETROOT
 x_farming.register_plant('x_farming:beetroot', {
-    description = S('Beetroot Seed') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Beetroot Seed') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%'),
     short_description = S('Beetroot Seed'),
     paramtype2 = 'meshoptions',
     inventory_image = 'x_farming_beetroot_seed.png',
@@ -36,9 +36,9 @@ x_farming.register_plant('x_farming:beetroot', {
 
 ---needed
 local beetroot_def = {
-    description = S('Beetroot') .. '\n' .. S('Compost chance') .. ': 65%\n'
+    description = S('Beetroot') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 3') .. '\n'
-        .. S('Sweet root vegetable. Cook with a bowl to prepare hearty Beetroot Soup.'),
+        .. core.colorize(x_farming.colors.gray, S('Sweet root vegetable. Cook with a bowl to prepare hearty Beetroot Soup.')),
     short_description = S('Beetroot'),
     groups = {
         -- X Farming

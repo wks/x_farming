@@ -394,7 +394,8 @@ local function init_stove_grid_matrix(pos, node)
 end
 
 core.register_node('x_farming:stove', {
-    description = S('Stove') .. '\n' .. S('Cooks up to 6 food items simultaneously on top. Light with a torch or flint and steel, extinguish with a shovel.'),
+    description = S('Stove') .. '\n' ..
+        core.colorize(x_farming.colors.gray, S('Cooks up to 6 food items simultaneously on top. Light with a torch or flint and steel, extinguish with a shovel.')),
     short_description = S('Stove'),
     tiles = {
         'x_farming_stove_top.png',
@@ -466,7 +467,8 @@ core.register_node('x_farming:stove', {
 
 -- Active stove
 core.register_node('x_farming:stove_active', {
-    description = S('Stove (Active)') .. '\n' .. S('Actively cooking food placed on top. Extinguish with a shovel.'),
+    description = S('Stove (Active)') .. '\n' ..
+        core.colorize(x_farming.colors.gray, S('Actively cooking food placed on top. Extinguish with a shovel.')),
     short_description = S('Stove (Active)'),
     tiles = {
         {

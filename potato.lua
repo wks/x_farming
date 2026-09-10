@@ -22,7 +22,7 @@ local maxlight = 14
 
 -- POTATO
 x_farming.register_plant('x_farming:potato', {
-    description = S('Planting Potato') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Planting Potato') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%'),
     short_description = S('Planting Potato'),
     paramtype2 = 'meshoptions',
     inventory_image = 'x_farming_potato_seed.png',
@@ -36,9 +36,9 @@ x_farming.register_plant('x_farming:potato', {
 
 -- needed
 local potato_def = {
-    description = S('Potato') .. '\n' .. S('Compost chance') .. ': 65%\n'
+    description = S('Potato') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2') .. '\n'
-        .. S('Can be eaten or planted directly on farmland.'),
+        .. core.colorize(x_farming.colors.gray, S('Can be eaten or planted directly on farmland.')),
     short_description = S('Potato'),
     groups = {
         -- X Farming
@@ -114,7 +114,7 @@ core.override_item('x_farming:potato_8', {
 
 -- Baked Potato
 local baked_potato_def = {
-    description = S('Baked Potato') .. '\n' .. S('Compost chance') .. ': 85%\n'
+    description = S('Baked Potato') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 85%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 6'),
     short_description = S('Baked Potato'),
     groups = {

@@ -20,7 +20,7 @@ local S = core.get_translator(core.get_current_modname())
 
 -- BARLEY
 x_farming.register_plant('x_farming:barley', {
-    description = S('Barley Seed') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Barley Seed') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%'),
     short_description = S('Barley Seed'),
     paramtype2 = 'meshoptions',
     inventory_image = 'x_farming_barley_seed.png',
@@ -34,8 +34,8 @@ x_farming.register_plant('x_farming:barley', {
 
 -- needed
 local override_def = {
-    description = S('Barley') .. '\n' .. S('Compost chance') .. ': 50%\n'
-        .. S('Hardy grain crop. Used for brewing, flour, and animal feed.'),
+    description = S('Barley') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 50%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Hardy grain crop. Used for brewing, flour, and animal feed.')),
     short_description = S('Barley'),
     groups = {
         -- X Farming

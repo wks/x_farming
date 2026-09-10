@@ -48,7 +48,7 @@ core.register_node('x_farming:pine_nut_tree', {
 
 -- leaves
 core.register_node('x_farming:pine_nut_leaves', {
-    description = S('Pine Nut Needles') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Pine Nut Needles') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%'),
     short_description = S('Pine Nut Needles'),
     drawtype = 'allfaces_optional',
     waving = 1,
@@ -99,7 +99,7 @@ core.register_node('x_farming:pine_nut_leaves', {
 
 -- sapling
 core.register_node('x_farming:pine_nut_sapling', {
-    description = S('Pine Nut Sapling') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Pine Nut Sapling') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%'),
     short_description = S('Pine Nut Sapling'),
     drawtype = 'plantlike',
     tiles = { 'x_farming_pine_nut_sapling.png' },
@@ -154,8 +154,8 @@ core.register_node('x_farming:pine_nut_sapling', {
 
 -- fruit
 local pine_nut_def = {
-    description = S('Pine Nut') .. '\n' .. S('Compost chance') .. ': 65%\n'
-        .. S('Edible nut harvested from pine cones. Roast in a furnace or stove to eat.'),
+    description = S('Pine Nut') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%') .. '\n'
+        .. core.colorize(x_farming.colors.gray, S('Edible nut harvested from pine cones. Roast in a furnace or stove to eat.')),
     short_description = S('Pine Nut'),
     drawtype = 'plantlike',
     tiles = { 'x_farming_pine_nut.png' },
@@ -217,9 +217,9 @@ local pine_nut_def = {
 core.register_node('x_farming:pine_nut', pine_nut_def)
 
 local pine_nut_roasted_def = {
-    description = S('Roasted Pine Nut') .. '\n' .. S('Compost chance') .. ': 85%\n'
+    description = S('Roasted Pine Nut') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 85%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2') .. '\n'
-        .. S('Crunchy and nutritious roasted snack.'),
+        .. core.colorize(x_farming.colors.gray, S('Crunchy and nutritious roasted snack.')),
     short_description = S('Roasted Pine Nut'),
     inventory_image = 'x_farming_pine_nut_roasted.png',
     groups = {

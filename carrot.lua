@@ -22,7 +22,7 @@ local maxlight = 14
 
 -- carrot
 x_farming.register_plant('x_farming:carrot', {
-    description = S('Planting Carrot') .. '\n' .. S('Compost chance') .. ': 30%',
+    description = S('Planting Carrot') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%'),
     short_description = S('Planting Carrot'),
     paramtype2 = 'meshoptions',
     inventory_image = 'x_farming_carrot_seed.png',
@@ -36,9 +36,9 @@ x_farming.register_plant('x_farming:carrot', {
 
 -- needed
 local carrot_def = {
-    description = S('Carrot') .. '\n' .. S('Compost chance') .. ': 65%\n'
+    description = S('Carrot') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 3') .. '\n'
-        .. S('Can be eaten or planted directly on farmland.'),
+        .. core.colorize(x_farming.colors.gray, S('Can be eaten or planted directly on farmland.')),
     short_description = S('Carrot'),
     groups = {
         -- X Farming
@@ -102,7 +102,7 @@ core.override_item('x_farming:carrot', carrot_def)
 -- Golden carrot
 local golden_carrot_def = {
     description = S('Golden Carrot') .. '\n' .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 10')
-        .. '\n' .. S('Golden vegetable with exceptional nourishment and healing.'),
+        .. '\n' .. core.colorize(x_farming.colors.gray, S('Golden vegetable with exceptional nourishment and healing.')),
     short_description = S('Golden Carrot'),
     inventory_image = 'x_farming_carrot_golden.png',
     wield_image = 'x_farming_carrot_golden.png',
