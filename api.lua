@@ -114,6 +114,29 @@ x_farming = {
     registered_crates = {},
     lbm_nodenames_crates = {},
     registered_plants = {},
+    farming_steps = {
+        ['farming:wheat'] = 8,
+        ['farming:cotton'] = 8,
+        ['mcl_farming:wheat'] = 8,
+        ['mcl_farming:beetroot'] = 4,
+        ['mcl_farming:carrot'] = 8,
+        ['mcl_farming:potato'] = 8,
+        ['x_farming:coffee'] = 5,
+        ['x_farming:corn'] = 10,
+        ['x_farming:obsidian_wart'] = 6,
+        ['x_farming:melon'] = 8,
+        ['x_farming:pumpkin'] = 8,
+        ['x_farming:carrot'] = 8,
+        ['x_farming:potato'] = 8,
+        ['x_farming:beetroot'] = 8,
+        ['x_farming:strawberry'] = 4,
+        ['x_farming:stevia'] = 8,
+        ['x_farming:soybean'] = 7,
+        ['x_farming:salt'] = 7,
+        ['x_farming:barley'] = 8,
+        ['x_farming:cotton'] = 8,
+        ['x_farming:rice'] = 8,
+    },
     mcl = {},
     candle_colors = {
         black = {
@@ -774,15 +797,13 @@ function x_farming.register_leafdecay(def)
     local trunk_set = {}
     for _, v in pairs(def.trunks) do
         trunk_set[v] = true
-        if core.registered_aliases then
-            local target = core.registered_aliases[v]
-            if target then
-                trunk_set[target] = true
-            end
-            for alias, tgt in pairs(core.registered_aliases) do
-                if tgt == v then
-                    trunk_set[alias] = true
-                end
+        local target = core.registered_aliases[v]
+        if target then
+            trunk_set[target] = true
+        end
+        for alias, tgt in pairs(core.registered_aliases) do
+            if tgt == v then
+                trunk_set[alias] = true
             end
         end
     end
@@ -963,6 +984,238 @@ x_farming.grow_plant = function(pos, elapsed)
     return
 end
 
+--- Bone meal callback for farming plants (Mineclonia/MineClone2 compatibility)
+--- Called when node is rightclicked with bone meal item (mcl_bone_meal:bone_meal)
+---@param itemstack ItemStack | table | nil
+---@param user ObjectRef | nil
+---@param pointed_thing table | nil
+---@param pos table | nil
+---@param node table | nil
+---@return boolean
+function x_farming.on_bone_meal_plant(itemstack, user, pointed_thing, pos, node)
+    -- Normalize pos and node across different bonemeal calling conventions
+    if not pos or not pos.x then
+        if pointed_thing and pointed_thing.under then
+            local unode = core.get_node(pointed_thing.under)
+            local udef = core.registered_nodes[unode.name]
+            if udef and (udef._on_bone_meal or udef._mcl_bonemeal_action) then
+                pos = pointed_thing.under
+                node = unode
+            elseif pointed_thing.above then
+                local anode = core.get_node(pointed_thing.above)
+                local adef = core.registered_nodes[anode.name]
+                if adef and (adef._on_bone_meal or adef._mcl_bonemeal_action) then
+                    pos = pointed_thing.above
+                    node = anode
+                else
+                    pos = pointed_thing.under
+                    node = unode
+                end
+            else
+                pos = pointed_thing.under
+                node = unode
+            end
+        elseif type(itemstack) == 'table' and itemstack.x then
+            pos = itemstack
+            node = user
+        end
+    end
+
+    if not pos then
+        return false
+    end
+
+    node = node or core.get_node(pos)
+    if not node or not node.name then
+        return false
+    end
+
+    local current_def = core.registered_nodes[node.name]
+    if not current_def then
+        return false
+    end
+
+    -- Protection check
+    local player_name = user and user:is_player() and user:get_player_name() or ''
+    if player_name ~= '' and core.is_protected(pos, player_name) then
+        core.record_protection_violation(pos, player_name)
+        return false
+    end
+
+    -- Soil / fertility check below
+    local below_pos = { x = pos.x, y = pos.y - 1, z = pos.z }
+    local below = core.get_node(below_pos)
+    local below_def = core.registered_nodes[below.name]
+    local is_fertile = false
+
+    if core.get_item_group(below.name, 'soil') > 0
+        or string.find(below.name, 'soil') ~= nil
+        or below.name == 'mcl_farming:soil'
+        or below.name == 'mcl_farming:soil_wet'
+        or below.name == 'x_farming:silt_loam_soil'
+    then
+        is_fertile = true
+    elseif current_def.fertility and below_def and below_def.groups then
+        for _, v in pairs(current_def.fertility) do
+            if below_def.groups[v] and below_def.groups[v] > 0 then
+                is_fertile = true
+                break
+            end
+        end
+    end
+
+    if not is_fertile then
+        return false
+    end
+
+    -- Determine crop base name, current step, and max steps
+    local nodename = node.name
+    local mod_plant = nodename:split(':')
+    local modname = mod_plant[1]
+    local subname = mod_plant[2] or ''
+    local current_step
+    local crop_base
+    local pname
+
+    if subname:sub(1, 5) == 'seed_' then
+        current_step = 0
+        pname = subname:sub(6)
+        crop_base = modname .. ':' .. pname
+    else
+        current_step = tonumber(subname:match('_(%d+)$'))
+        pname = subname:gsub('_%d+$', '')
+        crop_base = modname .. ':' .. pname
+    end
+
+    local max_steps = x_farming.farming_steps[crop_base]
+        or (x_farming.registered_plants[pname] and x_farming.registered_plants[pname].steps)
+        or current_def.steps
+
+    if not max_steps and current_step then
+        max_steps = current_step
+    end
+
+    if not current_step or not max_steps then
+        if current_def.next_plant and core.registered_nodes[current_def.next_plant] then
+            local placenode = { name = current_def.next_plant }
+            local next_plant_def = core.registered_nodes[current_def.next_plant]
+            if next_plant_def.place_param2 then
+                placenode.param2 = next_plant_def.place_param2
+            elseif node.param2 then
+                placenode.param2 = node.param2
+            end
+            core.swap_node(pos, placenode)
+            if next_plant_def.next_plant then
+                x_farming.tick(pos)
+            else
+                core.get_node_timer(pos):stop()
+            end
+            return true
+        end
+        return false
+    end
+
+    local available_steps = max_steps - current_step
+    if available_steps <= 0 then
+        -- Mature plant: check if it is a pumpkin or melon stem capable of growing fruit
+        local next_plant = current_def.next_plant
+        if next_plant and (next_plant == 'x_farming:pumpkin_fruit' or next_plant == 'x_farming:melon_fruit') then
+            local fruit_before = core.find_node_near(pos, 1, { next_plant })
+            if not fruit_before then
+                x_farming.grow_block(pos)
+                local fruit_after = core.find_node_near(pos, 1, { next_plant })
+                if fruit_after then
+                    return true
+                end
+            end
+        end
+        -- Normal fully grown plant: cannot grow further, do not waste bone meal
+        return false
+    end
+
+    -- Advance stage: bonemeal advances crops by 2 to 5 stages
+    local advance
+    if available_steps <= 1 then
+        advance = 1
+    else
+        advance = math.min(available_steps, math.random(2, 5))
+    end
+
+    local new_step = current_step + advance
+    local new_plant = crop_base .. '_' .. new_step
+    local new_def = core.registered_nodes[new_plant]
+
+    if not new_def then
+        if current_def.next_plant and core.registered_nodes[current_def.next_plant] then
+            new_plant = current_def.next_plant
+            new_def = core.registered_nodes[new_plant]
+        else
+            return false
+        end
+    end
+
+    local placenode = { name = new_plant }
+    if new_def.place_param2 then
+        placenode.param2 = new_def.place_param2
+    elseif node.param2 then
+        placenode.param2 = node.param2
+    end
+
+    core.swap_node(pos, placenode)
+
+    if new_def.next_plant then
+        x_farming.tick(pos)
+    else
+        core.get_node_timer(pos):stop()
+    end
+
+    return true
+end
+
+--- Bone meal callback for saplings/seedlings (Mineclonia/MineClone2 compatibility)
+---@param itemstack ItemStack | table | nil
+---@param user ObjectRef | nil
+---@param pointed_thing table | nil
+---@param pos table | nil
+---@param node table | nil
+---@return boolean
+function x_farming.on_bone_meal_tree(itemstack, user, pointed_thing, pos, node)
+    if not pos or not pos.x then
+        if pointed_thing and pointed_thing.under then
+            pos = pointed_thing.under
+        elseif type(itemstack) == 'table' and itemstack.x then
+            pos = itemstack
+        end
+    end
+    if not pos then
+        return false
+    end
+
+    node = node or core.get_node(pos)
+    if not node or not node.name then
+        return false
+    end
+
+    local player_name = user and user:is_player() and user:get_player_name() or ''
+    if player_name ~= '' and core.is_protected(pos, player_name) then
+        core.record_protection_violation(pos, player_name)
+        return false
+    end
+
+    local tree_def = x_farming.x_bonemeal.tree_defs[node.name]
+    if not tree_def or not tree_def.grow_tree then
+        return false
+    end
+
+    -- 45% chance to grow per bonemeal attempt, matching Mineclonia tree standard
+    if math.random() > 0.45 then
+        return true
+    end
+
+    local success = tree_def.grow_tree(pos)
+    return success ~= false
+end
+
 -- Register plants
 x_farming.register_plant = function(name, def)
     local mname = name:split(':')[1]
@@ -998,6 +1251,7 @@ x_farming.register_plant = function(name, def)
     end
 
     x_farming.registered_plants[pname] = def
+    x_farming.farming_steps[name] = def.steps
 
     -- Register seed
     local lbm_nodes = { mname .. ':seed_' .. pname }
@@ -1084,6 +1338,8 @@ x_farming.register_plant = function(name, def)
         maxlight = def.maxlight,
         _mcl_blast_resistance = 0,
         _mcl_hardness = 0,
+        _on_bone_meal = x_farming.on_bone_meal_plant,
+        _mcl_bonemeal_action = x_farming.on_bone_meal_plant,
     })
 
     core.register_alias(mname .. ':' .. pname .. '_seed', mname .. ':seed_' .. pname)
@@ -1186,6 +1442,8 @@ x_farming.register_plant = function(name, def)
             _mcl_blast_resistance = 0,
             _mcl_hardness = 0,
             after_destruct = def.after_destruct or nil,
+            _on_bone_meal = x_farming.on_bone_meal_plant,
+            _mcl_bonemeal_action = x_farming.on_bone_meal_plant,
         })
     end
 
@@ -2078,31 +2336,8 @@ function x_farming.x_bonemeal.is_on_sand(under)
     return true
 end
 
----Growth steps for farming plants, there is no way of getting them dynamically,
---- so they are defined in the local table variable
-local farming_steps = {
-    ['farming:wheat'] = 8,
-    ['farming:cotton'] = 8,
-    ['mcl_farming:wheat'] = 8,
-    ['mcl_farming:beetroot'] = 4,
-    ['mcl_farming:carrot'] = 8,
-    ['mcl_farming:potato'] = 8,
-    ['x_farming:coffee'] = 5,
-    ['x_farming:corn'] = 10,
-    ['x_farming:obsidian_wart'] = 6,
-    ['x_farming:melon'] = 8,
-    ['x_farming:pumpkin'] = 8,
-    ['x_farming:carrot'] = 8,
-    ['x_farming:potato'] = 8,
-    ['x_farming:beetroot'] = 8,
-    ['x_farming:strawberry'] = 4,
-    ['x_farming:stevia'] = 8,
-    ['x_farming:soybean'] = 7,
-    ['x_farming:salt'] = 7,
-    ['x_farming:barley'] = 8,
-    ['x_farming:cotton'] = 8,
-    ['x_farming:rice'] = 8,
-}
+---Growth steps for farming plants, tracked in x_farming.farming_steps
+local farming_steps = x_farming.farming_steps
 
 ---Particle and sound effect after the bone meal is successfully used
 ---@param pos Vector containing position
@@ -2654,6 +2889,12 @@ function x_farming.x_bonemeal.register_tree_defs(self, defs)
     for _, value in pairs(defs) do
         if value and value.name and not self.tree_defs[value.name] then
             self.tree_defs[value.name] = value
+            if core.registered_nodes[value.name] then
+                core.override_item(value.name, {
+                    _on_bone_meal = x_farming.on_bone_meal_tree,
+                    _mcl_bonemeal_action = x_farming.on_bone_meal_tree,
+                })
+            end
         end
     end
 end
@@ -3283,3 +3524,15 @@ function x_farming.mcl.hoe_on_place_function(uses)
         return itemstack
     end
 end
+
+core.register_on_mods_loaded(function()
+    for sapling_name, _ in pairs(x_farming.x_bonemeal.tree_defs) do
+        if core.registered_nodes[sapling_name] then
+            core.override_item(sapling_name, {
+                _on_bone_meal = x_farming.on_bone_meal_tree,
+                _mcl_bonemeal_action = x_farming.on_bone_meal_tree,
+            })
+        end
+    end
+end)
+

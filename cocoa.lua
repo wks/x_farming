@@ -70,6 +70,63 @@ function x_farming.grow_cocoa_plant(pos, elapsed)
     end
 end
 
+--- Bone meal callback for cocoa pods (Mineclonia/MineClone2 compatibility)
+---@param itemstack ItemStack | table | nil
+---@param user ObjectRef | nil
+---@param pointed_thing table | nil
+---@param pos table | nil
+---@param node table | nil
+---@return boolean
+function x_farming.on_bone_meal_cocoa(itemstack, user, pointed_thing, pos, node)
+    if not pos or not pos.x then
+        if pointed_thing and pointed_thing.under then
+            pos = pointed_thing.under
+        elseif type(itemstack) == 'table' and itemstack.x then
+            pos = itemstack
+        end
+    end
+    if not pos then
+        return false
+    end
+
+    node = node or core.get_node(pos)
+    if not node or not node.name then
+        return false
+    end
+
+    local def = core.registered_nodes[node.name]
+    if not def or not def.next_plant then
+        return false
+    end
+
+    local player_name = user and user:is_player() and user:get_player_name() or ''
+    if player_name ~= '' and core.is_protected(pos, player_name) then
+        core.record_protection_violation(pos, player_name)
+        return false
+    end
+
+    -- check if on jungletree trunk
+    local direction = core.facedir_to_dir(node.param2)
+    local trunk_pos = vector.add(pos, direction)
+    local trunk = core.get_node(trunk_pos)
+    if trunk.name ~= 'default:jungletree' and trunk.name ~= 'x_farming:jungle_tree'
+        and trunk.name ~= 'mcl_core:jungletree'
+    then
+        return false
+    end
+
+    core.swap_node(pos, { name = def.next_plant, param2 = node.param2 })
+
+    local next_def = core.registered_nodes[def.next_plant]
+    if next_def and next_def.next_plant then
+        tick(pos)
+    else
+        core.get_node_timer(pos):stop()
+    end
+
+    return true
+end
+
 function x_farming.place_cocoa_bean(itemstack, placer, pointed_thing)
     local pt = pointed_thing
     -- check if pointing at a node
@@ -232,6 +289,8 @@ core.register_node('x_farming:cocoa_1', {
     on_timer = x_farming.grow_cocoa_plant,
     minlight = 13,
     maxlight = 15,
+    _on_bone_meal = x_farming.on_bone_meal_cocoa,
+    _mcl_bonemeal_action = x_farming.on_bone_meal_cocoa,
 })
 
 -- 2
@@ -306,7 +365,9 @@ core.register_node('x_farming:cocoa_2', {
     next_plant = 'x_farming:cocoa_3',
     on_timer = x_farming.grow_cocoa_plant,
     minlight = 13,
-    maxlight = 15
+    maxlight = 15,
+    _on_bone_meal = x_farming.on_bone_meal_cocoa,
+    _mcl_bonemeal_action = x_farming.on_bone_meal_cocoa,
 })
 
 -- 3
@@ -380,7 +441,13 @@ core.register_node('x_farming:cocoa_3', {
     _mcl_hardness = 0.2,
     sounds = x_farming.node_sound_wood_defaults(),
     minlight = 13,
-    maxlight = 15
+    maxlight = 15,
+    _on_bone_meal = function()
+        return false
+    end,
+    _mcl_bonemeal_action = function()
+        return false
+    end,
 })
 
 -- replacement LBM for pre-nodetimer plants
