@@ -142,7 +142,10 @@ core.register_on_mods_loaded(function()
     -- MTG
     if core.get_modpath('default') then
         table.insert(deco_place_on, 'default:dirt_with_coniferous_litter')
+        table.insert(deco_place_on, 'default:dirt_with_grass')
         table.insert(deco_biomes, 'coniferous_forest')
+        table.insert(deco_biomes, 'deciduous_forest')
+        table.insert(deco_biomes, 'taiga')
     end
 
     -- Everness
@@ -154,8 +157,16 @@ core.register_on_mods_loaded(function()
     -- MCL
     if core.get_modpath('mcl_core') then
         table.insert(deco_place_on, 'mcl_core:podzol')
+        table.insert(deco_place_on, 'mcl_core:dirt_with_grass')
         table.insert(deco_biomes, 'MegaSpruceTaiga')
         table.insert(deco_biomes, 'MegaTaiga')
+        table.insert(deco_biomes, 'Taiga')
+        table.insert(deco_biomes, 'TaigaHills')
+        table.insert(deco_biomes, 'Forest')
+        table.insert(deco_biomes, 'ForestHills')
+        table.insert(deco_biomes, 'BirchForest')
+        table.insert(deco_biomes, 'BirchForestHills')
+        table.insert(deco_biomes, 'RoofedForest')
     end
 
     if next(deco_place_on) and next(deco_biomes) then
@@ -173,7 +184,7 @@ core.register_on_mods_loaded(function()
                 persist = 0.7
             },
             biomes = deco_biomes,
-            y_max = 30,
+            y_max = 31000,
             y_min = 1,
             decoration = {
                 'x_farming:strawberry_1',
