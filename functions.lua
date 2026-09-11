@@ -16,11 +16,11 @@
     License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
-local bee_timer_nodes = { 'x_farming:bee' }
-if core.get_modpath('everness') then
-    table.insert(bee_timer_nodes, 'everness:lotus_flower_purple')
-    table.insert(bee_timer_nodes, 'everness:lotus_flower_pink')
-end
+local bee_timer_nodes = {
+    'x_farming:bee',
+    'everness:lotus_flower_purple',
+    'everness:lotus_flower_pink',
+}
 
 core.register_lbm({
     -- Descriptive label for profiling purposes (optional).
