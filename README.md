@@ -43,7 +43,7 @@ An extensive, modular farming and survival extension for Luanti featuring divers
 ## Features
 
 - **20+ Agricultural Crops & Plants**: Diverse farming mechanics including stem-regrowing melons and pumpkins, dark-growing obsidian wart on wet obsidian soil, vertical cocoa farming on jungle wood, and wetland paddy rice.
-- **Intelligent Multi-Game Deduplication Engine**: Choose how duplicate items and blocks are handled across base games like Luanti Game / Minetest Game, VoxeLibre, and Mineclonia with zero lost functionality or missing blocks.
+- **Intelligent Multi-Game Deduplication Engine**: Choose how duplicate items and blocks are handled across base games like Luanti Game (MTG), VoxeLibre, and Mineclonia with zero lost functionality or missing blocks.
 - **Complete Apiculture System**: Naturally spawning wild beehives, ambient bee swarms, bee jar capturing, domestic beehive management, honeycomb slicing, and pure honey harvesting.
 - **Biome-Specific Ice Fishing & Utility Effects**: Drill holes into frozen lakes using the Ice Auger, place fishing rigs, and catch over 50 unique fish, crustaceans, and cephalopods with temporary consumption buffs (Speed, Jump, Water Breathing, Night Vision, Feather Fall, Magma Regeneration), plus rare sunken treasures. Can be toggled off via settings for pure farming setups.
 - **Interactive Rustic Stove**: Visual 3D wielditem entity cooking matrix that cooks up to 6 items simultaneously with real-time cooking times, torch/flint ignition, and particle flames.
@@ -64,9 +64,9 @@ An extensive, modular farming and survival extension for Luanti featuring divers
 
 ## Intelligent Deduplication & Game Settings
 
-When playing with various Luanti games (such as Luanti Game / Minetest Game, VoxeLibre, or Mineclonia), similar items (like carrots, potatoes, beetroots, cotton, wool/pillows, and cacti) can appear duplicated in inventories or creative tabs.
+When playing with various Luanti games (such as Luanti Game (MTG), VoxeLibre, or Mineclonia), similar items (like carrots, potatoes, beetroots, cotton, wool/pillows, and cacti) can appear duplicated in inventories or creative tabs.
 
-**X Farming** features an intelligent deduplication engine configured via `settingtypes.txt` or `luanti.conf` (or `minetest.conf`).
+**X Farming** features an intelligent deduplication engine configured via `settingtypes.txt` or `luanti.conf`.
 
 ### Master Mode: `x_farming_deduplication_mode`
 
@@ -102,9 +102,9 @@ When master mode is set to `game` or `x_farming`, you can customize which specif
 | **Cocoa** | `x_farming:cocoa_bean` | Jungle Tree Trunks | 3 | Vertical farming: Plant directly onto the side of jungle tree trunks. Yields cocoa beans for crafting chocolate, cookies, and donuts. |
 | **Barley** | `x_farming:seed_barley` | Wet Soil | 8 | Traditional cereal grain; can be milled into flour and baked into bread. |
 | **Rice** | `x_farming:seed_rice` | Wet / Flooded Soil | 8 | Wetland crop; craftable into bowls of steamed rice, sushi maki, and sushi nigiri. |
-| **Soybean** | `x_farming:seed_soybean` | Wet Soil | 8 | High-protein legume; extracted into Raw Soymilk and cooked into wholesome drinkable Soymilk Bottles. |
+| **Soybean** | `x_farming:seed_soybean` | Wet Soil | 7 | High-protein legume; extracted into Raw Soymilk and cooked into wholesome drinkable Soymilk Bottles. |
 | **Stevia** | `x_farming:seed_stevia` | Wet Soil | 8 | Natural sweetener; alternative ingredient for sugar in baking recipes. |
-| **Strawberry** | `x_farming:seed_strawberry` | Wet Soil | 8 | Delicate berries; eaten raw, baked into artisan pies, cooked into Strawberry Jam, or crafted into Chocolate-Covered Strawberries and Fruit Bowls. |
+| **Strawberry** | `x_farming:seed_strawberry` | Wet Soil | 4 | Delicate berries; eaten raw, baked into artisan pies, cooked into Strawberry Jam, or crafted into Chocolate-Covered Strawberries and Fruit Bowls. |
 | **Cotton** | `x_farming:seed_cotton` | Wet Soil | 8 | Produces cotton balls and string for crafting ropes, safety nets, Medical Bandages (restores HP & stamina), and woven Canvas blocks. |
 | **Obsidian Wart** | `x_farming:obsidian_wart` | Wet Obsidian Soil | 6 | **Dark Farming**: Grows in complete darkness without sunlight. Cultivated using an Obsidian Hoe. Harvested to craft Wart Bricks, Wart Blocks, and Wartrack. |
 
@@ -339,7 +339,7 @@ Plants, wild beehives, and trees naturally decorate the world based on temperatu
 
 ## Configuration Reference
 
-All settings can be configured through the Luanti "Settings" -> "All Settings" -> "Mods" -> "x_farming" menu or manually specified in `luanti.conf` (or `minetest.conf`):
+All settings can be configured through the Luanti "Settings" -> "All Settings" -> "Mods" -> "x_farming" menu or manually specified in `luanti.conf`:
 
 ```ini
 # Deduplication mode: 'both' (default), 'game' (fallback to base game), or 'x_farming'
@@ -407,12 +407,13 @@ For complete function signatures and TypeScript type definitions, see [API.md](A
 ## Compatibility & Supported Games
 
 **Supported Games**:
-- **Luanti Game / Minetest Game** (`default`, `farming`, `wool`, `dye`, `stairs`)
+- **Luanti Game (MTG)** (`default`, `farming`, `wool`, `dye`, `stairs`)
 - **VoxeLibre** (`mcl_core`, `mcl_farming`, `mcl_stairs`, `mcl_dye`)
 - **Mineclonia** (`mcl_core`, `mcl_farming`, `mcl_stairs`, `mcl_dye`)
 - **Everness** (Native biome spawning and decoration registration)
 
 **Supported Optional Mods**:
+- `mcl_bone_meal` (Seamless bonemeal growth advancement for all x_farming crops and cocoa)
 - `hbhunger` & `hunger_ng` & `stamina` (Full nutritional satiation and healing data)
 - `candles_3d` (Upgrades candle visuals to detailed 3D meshes)
 - `dungeon_loot` (Integrates seeds and farming loot into world dungeons)
