@@ -118,7 +118,7 @@ elseif core.get_modpath('mcl_core') then
         description = S('Obsidian Soil'),
         short_description = S('Obsidian Soil'),
         drop = 'mcl_core:obsidian',
-        tiles = { 'x_farming_obsidian_soil.png', 'mcl_core_obsidian.png' },
+        tiles = { 'x_farming_obsidian_soil.png', 'default_obsidian.png' },
         groups = {
             pickaxey = 5,
             building_block = 1,
@@ -143,7 +143,7 @@ elseif core.get_modpath('mcl_core') then
         description = S('Wet Obsidian Soil'),
         short_description = S('Wet Obsidian Soil'),
         drop = 'mcl_core:obsidian',
-        tiles = { 'x_farming_obsidian_soil_wet.png', 'mcl_core_obsidian.png^x_farming_soil_wet_side.png' },
+        tiles = { 'x_farming_obsidian_soil_wet.png', 'default_obsidian.png^x_farming_soil_wet_side.png' },
         groups = {
             pickaxey = 5,
             building_block = 1,
@@ -398,7 +398,7 @@ core.register_node('x_farming:obsidian_wart_decor', {
     drawtype = 'plantlike_rooted',
     waving = 1,
     paramtype = 'light',
-    tiles = { core.get_modpath('mcl_core') and 'mcl_core_obsidian.png' or 'default_obsidian.png' },
+    tiles = { 'default_obsidian.png' },
     special_tiles = { { name = 'x_farming_obsidian_wart_6.png', tileable_vertical = true } },
     inventory_image = 'x_farming_obsidian_wart_6.png',
     groups = {
