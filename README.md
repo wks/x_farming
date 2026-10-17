@@ -432,6 +432,10 @@ For complete function signatures and TypeScript type definitions, see [API.md](A
 
 ---
 
+## Human Authorship Certification (Zero AI)
+
+This project is entirely handcrafted. Every line of code, commit, configuration, documentation, and creative asset was designed, authored, and verified solely by human maintainers. No generative AI or automated generation tools were used at any stage of development.
+
 ## License
 
 - **Source Code**: [LGPL-2.1-or-later](LICENSE.txt) (GNU Lesser General Public License v2.1 or later)
