@@ -33,7 +33,7 @@ x_farming = {
         cyan = '#80FFFF',
         purple = '#DDA0DD',
         orange = '#FFA500',
-        gray = '#A0A0A0',
+        gray = '#D0D0D0',
     },
     x_bonemeal = {
         tree_defs = {

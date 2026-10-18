@@ -710,7 +710,7 @@ for i = 1, 4 do
     -- OFF
     core.register_node('x_farming:candle_off_' .. i, {
         description = S('Candle') .. '\n'
-            .. core.colorize(x_farming.colors.gray, S('Stack up to 4 per block. Light with a torch or flint and steel; right-click to extinguish.')),
+            .. core.colorize(x_farming.colors.gray, S('Stack up to 4 per block. Light with a torch or flint and steel, right-click to extinguish.')),
         short_description = S('Candle'),
         drawtype = 'mesh',
         mesh = 'x_farming_candle_' .. i .. '.obj',
@@ -804,7 +804,7 @@ for i = 1, 4 do
     -- ON
     core.register_node('x_farming:candle_on_' .. i, {
         description = S('Candle') .. '\n'
-            .. core.colorize(x_farming.colors.gray, S('Stack up to 4 per block. Light with a torch or flint and steel; right-click to extinguish.')),
+            .. core.colorize(x_farming.colors.gray, S('Stack up to 4 per block. Light with a torch or flint and steel, right-click to extinguish.')),
         short_description = S('Candle'),
         drawtype = 'mesh',
         mesh = 'x_farming_candle_' .. i .. '.obj',
@@ -908,7 +908,7 @@ for color_id, color_def in pairs(x_farming.candle_colors) do
         -- OFF
         core.register_node('x_farming:candle_' .. color_id .. '_off_' .. i, {
             description = color_def.name .. ' ' .. S('Candle') .. '\n'
-                .. core.colorize(x_farming.colors.gray, S('Stack up to 4 per block. Light with a torch or flint and steel; right-click to extinguish.')),
+                .. core.colorize(x_farming.colors.gray, S('Stack up to 4 per block. Light with a torch or flint and steel, right-click to extinguish.')),
             short_description = color_def.name .. ' ' .. S('Candle'),
             drawtype = 'mesh',
             mesh = 'x_farming_candle_' .. i .. '.obj',
@@ -1006,7 +1006,7 @@ for color_id, color_def in pairs(x_farming.candle_colors) do
         -- ON
         core.register_node('x_farming:candle_' .. color_id .. '_on_' .. i, {
             description = color_def.name .. ' ' .. S('Candle') .. '\n'
-                .. core.colorize(x_farming.colors.gray, S('Stack up to 4 per block. Light with a torch or flint and steel; right-click to extinguish.')),
+                .. core.colorize(x_farming.colors.gray, S('Stack up to 4 per block. Light with a torch or flint and steel, right-click to extinguish.')),
             short_description = color_def.name .. ' ' .. S('Candle'),
             drawtype = 'mesh',
             mesh = 'x_farming_candle_' .. i .. '.obj',

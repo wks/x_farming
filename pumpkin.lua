@@ -33,12 +33,16 @@ x_farming.register_plant('x_farming:pumpkin', {
 
 local function is_shears(item)
     if not item then return false end
-    local name = item:get_name()
+    local name = (type(item) == 'string' and item) or (item.get_name and item:get_name()) or ''
     return core.get_item_group(name, 'shears') > 0
         or name == 'default:shears'
         or name == 'mcl_tools:shears'
+        or name == 'mobs:shears'
         or string.find(name, 'shears') ~= nil
+        or name == 'x_farming:honeycomb_saw'
 end
+
+x_farming.is_shears = is_shears
 
 local function is_torch(item)
     if not item then return false end
@@ -449,7 +453,7 @@ core.register_node('x_farming:pumpkin_lantern', {
 local pumpkin_mash_def = {
     description = S('Pumpkin Mash') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 65%') .. '\n'
         .. core.colorize(x_farming.colors.brown, S('Hunger') .. ': 2') .. '\n'
-        .. core.colorize(x_farming.colors.gray, S('Carved from pumpkins; cooked into Pumpkin Soup or baked into pies.')),
+        .. core.colorize(x_farming.colors.gray, S('Carved from pumpkins with shears, cooked into Pumpkin Soup or baked into pies.')),
     short_description = S('Pumpkin Mash'),
     inventory_image = 'x_farming_pumpkin_mash.png',
     groups = {
@@ -553,6 +557,28 @@ x_farming.register_item_deduplication('food', {
 })
 
 core.register_on_mods_loaded(function()
+    -- Ensure common shears items belong to group:shears for crafting compatibility
+    local common_shears = {
+        'default:shears',
+        'mcl_tools:shears',
+        'mobs:shears',
+        'vines:shears',
+        'animalia:shears',
+        'everness:vine_shears',
+        'x_farming:honeycomb_saw',
+    }
+    for _, sname in ipairs(common_shears) do
+        local sdef = core.registered_items[sname]
+        if sdef then
+            local g = sdef.groups or {}
+            if not g.shears or g.shears == 0 then
+                local new_g = table.copy(g)
+                new_g.shears = 1
+                core.override_item(sname, { groups = new_g })
+            end
+        end
+    end
+
     local deco_place_on = {}
     local deco_biomes = {}
 

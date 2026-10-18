@@ -25,6 +25,7 @@ core.register_tool('x_farming:honeycomb_saw', {
     inventory_image = 'x_farming_honeycomb_saw.png',
     wield_image = 'x_farming_honeycomb_saw.png',
     wield_scale = { x = 2, y = 2, z = 1 },
+    groups = { shears = 1, tool = 1 },
     tool_capabilities = {
         full_punch_interval = 0.9,
         max_drop_level = 0,

@@ -322,6 +322,96 @@ core.register_craft({
     },
 })
 
+-- pumpkin carving crafting recipe (shapeless: pumpkin block + shears)
+-- Yields: 2x Pumpkin Mash (output), transforms the pumpkin block into a Carved Pumpkin,
+-- and yields 4x Pumpkin Seeds while applying wear to the shears.
+core.register_craft({
+    type = 'shapeless',
+    output = 'x_farming:pumpkin_mash 2',
+    recipe = { 'x_farming:pumpkin_block', 'group:shears' },
+    replacements = {
+        { 'x_farming:pumpkin_block', 'x_farming:pumpkin_carved' },
+    },
+})
+
+core.register_on_craft(function(itemstack, player, old_craft_grid, craft_inv)
+    if not itemstack or itemstack:get_name() ~= 'x_farming:pumpkin_mash' then
+        return
+    end
+
+    local shears_stack = nil
+    local shears_index = nil
+    local has_pumpkin = false
+
+    for i, stack in pairs(old_craft_grid) do
+        if not stack:is_empty() then
+            local name = stack:get_name()
+            if ((x_farming.is_shears and x_farming.is_shears(stack))
+                or core.get_item_group(name, 'shears') > 0
+                or string.find(name, 'shears') ~= nil)
+                and not shears_stack
+            then
+                shears_stack = ItemStack(stack)
+                shears_index = i
+            elseif name == 'x_farming:pumpkin_block'
+                or name == 'x_farming:pumpkin'
+                or core.get_item_group(name, 'pumpkin') > 0
+            then
+                has_pumpkin = true
+            end
+        end
+    end
+
+    if shears_stack and has_pumpkin then
+        local is_creative = player and player:is_player() and core.is_creative_enabled(player:get_player_name())
+        if not is_creative then
+            shears_stack:add_wear_by_uses(238)
+            if shears_stack:get_count() == 0 then
+                local wdef = core.registered_items[shears_stack:get_name()]
+                local break_sound = (wdef and wdef.sound and wdef.sound.breaks) or 'x_farming_tool_breaks'
+                if player and player:is_player() then
+                    core.sound_play(break_sound, { pos = player:get_pos(), gain = 0.5 }, true)
+                end
+            end
+        end
+
+        -- Return worn shears to crafting grid or player inventory
+        if shears_stack:get_count() > 0 then
+            local put_back = false
+            if craft_inv and shears_index and craft_inv:get_stack('craft', shears_index):is_empty() then
+                craft_inv:set_stack('craft', shears_index, shears_stack)
+                put_back = true
+            end
+            if not put_back and player and player:is_player() then
+                local pinv = player:get_inventory()
+                if pinv:room_for_item('main', shears_stack) then
+                    pinv:add_item('main', shears_stack)
+                else
+                    core.add_item(player:get_pos(), shears_stack)
+                end
+            end
+        end
+
+        -- Give Pumpkin Seeds (4 seeds, matching in-world carving drops)
+        local seed_stack = ItemStack('x_farming:seed_pumpkin 4')
+        if player and player:is_player() then
+            local pinv = player:get_inventory()
+            if pinv:room_for_item('main', seed_stack) then
+                pinv:add_item('main', seed_stack)
+            else
+                core.add_item(player:get_pos(), seed_stack)
+            end
+        elseif craft_inv then
+            for i = 1, craft_inv:get_size('craft') do
+                if craft_inv:get_stack('craft', i):is_empty() then
+                    craft_inv:set_stack('craft', i, seed_stack)
+                    break
+                end
+            end
+        end
+    end
+end)
+
 -- pumpkin pie crafting recipe (with pumpkin mash or pumpkin block)
 core.register_craft({
     type = 'shapeless',

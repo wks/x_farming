@@ -62,7 +62,7 @@ core.register_craftitem('x_farming:bread', bread_def)
 -- String
 core.register_craftitem('x_farming:string', {
     description = S('Cotton String') .. '\n' ..
-        core.colorize(x_farming.colors.gray, S('Spun from cotton fibers; used to craft fishing line, bows, and ropes.')),
+        core.colorize(x_farming.colors.gray, S('Spun from cotton fibers, used to craft fishing line, bows, and ropes.')),
     short_description = S('Cotton String'),
     inventory_image = 'x_farming_string.png',
     groups = { flammable = 2 },
@@ -131,7 +131,7 @@ core.register_alias('x_farming:honey_bottle', 'x_farming:bottle_honey')
 -- Honeycomb
 core.register_craftitem('x_farming:honeycomb', {
     description = S('Honeycomb') .. '\n' ..
-        core.colorize(x_farming.colors.gray, S('Harvested from bee hives; used to craft candles and wax blocks.')),
+        core.colorize(x_farming.colors.gray, S('Harvested from bee hives, used to craft candles and wax blocks.')),
     short_description = S('Honeycomb'),
     inventory_image = 'x_farming_honeycomb.png',
 })
