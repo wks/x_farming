@@ -21,13 +21,24 @@ globals = {
     'mobs',
     'hbhunger',
     'creative',
-    'dungeon_loot'
+    'dungeon_loot',
+    'farming',
+    'x_obsidianmese'
 }
 
 read_globals = {
     'DIR_DELIM', 'INIT',
 
-    'minetest', 'core',
+    'minetest',
+    core = {
+        other_fields = true,
+        fields = {
+            registered_abms = {
+                read_only = false,
+                other_fields = true,
+            }
+        }
+    },
     'dump', 'dump2',
 
     'Raycast',

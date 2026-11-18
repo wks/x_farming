@@ -429,7 +429,7 @@ end
 x_farming.hoe_on_use = function(itemstack, user, pointed_thing, uses)
     local pt = pointed_thing
     -- check if pointing at a node
-    if not pt or pt.type ~= 'node' then
+    if not pt or pt.type ~= 'node' or not pt.under then
         return itemstack
     end
 
@@ -449,8 +449,10 @@ x_farming.hoe_on_use = function(itemstack, user, pointed_thing, uses)
         return itemstack
     end
 
-    -- check if pointing at soil
-    if core.get_item_group(under.name, 'soil') ~= 1 then
+    -- check if pointing at soil or tillable obsidian base
+    if core.get_item_group(under.name, 'soil') ~= 1
+        and core.get_item_group(under.name, 'obsidian_soil_base') ~= 1
+    then
         return itemstack
     end
 
@@ -466,7 +468,14 @@ x_farming.hoe_on_use = function(itemstack, user, pointed_thing, uses)
         return itemstack
     end
 
-    if core.is_protected(pt.above, player_name) then
+    if core.is_protected(p, player_name) then
+        core.record_protection_violation(p, player_name)
+        return itemstack
+    end
+
+    if pt.above and (pt.above.x ~= p.x or pt.above.y ~= p.y or pt.above.z ~= p.z)
+        and core.is_protected(pt.above, player_name)
+    then
         core.record_protection_violation(pt.above, player_name)
         return itemstack
     end
@@ -476,16 +485,22 @@ x_farming.hoe_on_use = function(itemstack, user, pointed_thing, uses)
     core.sound_play('x_farming_dirt_hit', {
         pos = pt.under,
         gain = 0.3,
+        max_hear_distance = 16,
     }, true)
 
     if not core.is_creative_enabled(player_name) then
         -- wear tool
         local wdef = itemstack:get_definition()
-        itemstack:add_wear_by_uses(uses)
+        if uses and uses > 0 then
+            itemstack:add_wear_by_uses(uses)
+        end
         -- tool break sound
         if itemstack:get_count() == 0 and wdef.sound and wdef.sound.breaks then
-            core.sound_play(wdef.sound.breaks, {pos = pt.above,
-                gain = 0.5}, true)
+            core.sound_play(wdef.sound.breaks, {
+                pos = pt.above or p,
+                gain = 0.5,
+                max_hear_distance = 16,
+            }, true)
         end
     end
     return itemstack

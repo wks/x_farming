@@ -241,6 +241,7 @@ local function watering_can_water(itemstack, user, pointed_thing)
         soil_node = node_under
     elseif node_under.name == 'farming:soil' or node_under.name == 'mcl_farming:soil'
         or node_under.name == 'farming:soil_wet' or node_under.name == 'mcl_farming:soil_wet'
+        or (core.get_item_group(node_under.name, 'field') > 0 and core.get_item_group(node_under.name, 'soil') >= 2)
     then
         soil_pos = under
         soil_node = node_under
@@ -263,13 +264,21 @@ local function watering_can_water(itemstack, user, pointed_thing)
     local crop_watered_today = false
 
     -- 1. Hydrate dry soil
-    if soil_node and soil_pos then
+    if soil_node and soil_pos and not core.is_protected(soil_pos, p_name) then
         if soil_node.name == 'farming:soil' then
             core.swap_node(soil_pos, { name = 'farming:soil_wet' })
             did_hydrate_soil = true
         elseif soil_node.name == 'mcl_farming:soil' then
             core.swap_node(soil_pos, { name = 'mcl_farming:soil_wet' })
             did_hydrate_soil = true
+        elseif core.get_item_group(soil_node.name, 'field') > 0
+            and core.get_item_group(soil_node.name, 'wet') == 0
+        then
+            local sdef = core.registered_nodes[soil_node.name]
+            if sdef and sdef.soil and sdef.soil.wet and sdef.soil.wet ~= soil_node.name then
+                core.swap_node(soil_pos, { name = sdef.soil.wet })
+                did_hydrate_soil = true
+            end
         end
     end
 

@@ -23,7 +23,7 @@ local maxlight = 14
 -- OBSIDIAN WART
 x_farming.register_plant('x_farming:obsidian_wart', {
     description = S('Obsidian Wart Seed') .. '\n' .. core.colorize(x_farming.colors.green, S('Compost chance') .. ': 30%') .. '\n'
-        .. core.colorize(x_farming.colors.gray, S('Plant on tilled obsidian soil hydrated by nearby lava.')),
+        .. core.colorize(x_farming.colors.gray, S('Plant on tilled obsidian soil hydrated by water.')),
     short_description = S('Obsidian Wart Seed'),
     paramtype2 = 'meshoptions',
     inventory_image = 'x_farming_obsidian_wart_seed.png',
@@ -48,22 +48,72 @@ core.override_item('x_farming:obsidian_wart', {
     },
 })
 
+local obsidian_soil_def
+local obsidian_extra_def
+
+---Configures a base obsidian node for hoe tilling while preserving existing groups.
+---@param soil_def { base: string, dry: string, wet: string }
+---@param extra_def table<string, any>|nil
+local function configure_obsidian_base(soil_def, extra_def)
+    local nodename = soil_def.base
+    local def = core.registered_nodes[nodename]
+    if not def then
+        return
+    end
+
+    local groups = table.copy(def.groups or {})
+    groups.soil = nil
+    groups.obsidian_soil_base = 1
+    groups.underground = 1
+
+    local override = {
+        groups = groups,
+        soil = table.copy(soil_def),
+    }
+
+    if extra_def then
+        for k, v in pairs(extra_def) do
+            override[k] = v
+        end
+    end
+
+    core.override_item(nodename, override)
+end
+
+local mcl_obsidian_extra = {
+    _on_hoe_place = function(itemstack, placer, pointed_thing)
+        if not pointed_thing or pointed_thing.type ~= 'node' or not pointed_thing.under then
+            return nil
+        end
+        local pos = pointed_thing.under
+        local above_pos = { x = pos.x, y = pos.y + 1, z = pos.z }
+        local player_name = placer and placer:is_player() and placer:get_player_name() or ''
+        if core.is_protected(pos, player_name) then
+            core.record_protection_violation(pos, player_name)
+            return itemstack, true
+        end
+        if core.is_protected(above_pos, player_name) then
+            core.record_protection_violation(above_pos, player_name)
+            return itemstack, true
+        end
+        if core.get_node(above_pos).name == 'air' then
+            core.set_node(pos, { name = 'x_farming:mcl_obsidian_soil' })
+            core.sound_play('x_farming_dirt_hit', { pos = pos, gain = 0.3, max_hear_distance = 16 }, true)
+            return itemstack, false
+        end
+        return nil
+    end,
+}
+
 if core.get_modpath('default') then
+    obsidian_soil_def = {
+        base = 'default:obsidian',
+        dry = 'x_farming:obsidian_soil',
+        wet = 'x_farming:obsidian_soil_wet',
+    }
+
     -- default obsidian
-    core.override_item('default:obsidian', {
-        groups = {
-            -- MTG
-            cracky = 1,
-            level = 2,
-            soil = 1,
-            underground = 1
-        },
-        soil = {
-            base = 'default:obsidian',
-            dry = 'x_farming:obsidian_soil',
-            wet = 'x_farming:obsidian_soil_wet'
-        },
-    })
+    configure_obsidian_base(obsidian_soil_def)
 
     -- obsidian - soil
     core.register_node('x_farming:obsidian_soil', {
@@ -73,11 +123,7 @@ if core.get_modpath('default') then
         tiles = { 'x_farming_obsidian_soil.png', 'default_obsidian.png' },
         groups = { cracky = 1, level = 2, soil = 2, underground = 1, field = 1, not_in_creative_inventory = 1 },
         sounds = x_farming.node_sound_stone_defaults(),
-        soil = {
-            base = 'default:obsidian',
-            dry = 'x_farming:obsidian_soil',
-            wet = 'x_farming:obsidian_soil_wet'
-        }
+        soil = table.copy(obsidian_soil_def),
     })
 
     -- obsidian - soil - wet
@@ -88,30 +134,18 @@ if core.get_modpath('default') then
         tiles = { 'x_farming_obsidian_soil_wet.png', 'default_obsidian.png^x_farming_soil_wet_side.png' },
         groups = { cracky = 1, level = 2, soil = 3, wet = 1, underground = 1, field = 1, not_in_creative_inventory = 1 },
         sounds = x_farming.node_sound_stone_defaults(),
-        soil = {
-            base = 'default:obsidian',
-            dry = 'x_farming:obsidian_soil',
-            wet = 'x_farming:obsidian_soil_wet'
-        }
+        soil = table.copy(obsidian_soil_def),
     })
 elseif core.get_modpath('mcl_core') then
+    obsidian_soil_def = {
+        base = 'mcl_core:obsidian',
+        dry = 'x_farming:mcl_obsidian_soil',
+        wet = 'x_farming:mcl_obsidian_soil_wet',
+    }
+    obsidian_extra_def = mcl_obsidian_extra
+
     -- mcl_core obsidian
-    core.override_item('mcl_core:obsidian', {
-        groups = {
-            pickaxey = 5,
-            building_block = 1,
-            material_stone = 1,
-            soil = 1,
-            underground = 1,
-        },
-        soil = {
-            base = 'mcl_core:obsidian',
-            dry = 'x_farming:mcl_obsidian_soil',
-            wet = 'x_farming:mcl_obsidian_soil_wet'
-        },
-        _mcl_blast_resistance = 1200,
-        _mcl_hardness = 50,
-    })
+    configure_obsidian_base(obsidian_soil_def, obsidian_extra_def)
 
     -- mcl_core obsidian - soil
     core.register_node('x_farming:mcl_obsidian_soil', {
@@ -129,11 +163,7 @@ elseif core.get_modpath('mcl_core') then
             underground = 1
         },
         sounds = x_farming.node_sound_stone_defaults(),
-        soil = {
-            base = 'mcl_core:obsidian',
-            dry = 'x_farming:mcl_obsidian_soil',
-            wet = 'x_farming:mcl_obsidian_soil_wet'
-        },
+        soil = table.copy(obsidian_soil_def),
         _mcl_blast_resistance = 1200,
         _mcl_hardness = 50,
     })
@@ -155,11 +185,7 @@ elseif core.get_modpath('mcl_core') then
             underground = 1
         },
         sounds = x_farming.node_sound_stone_defaults(),
-        soil = {
-            base = 'mcl_core:obsidian',
-            dry = 'x_farming:mcl_obsidian_soil',
-            wet = 'x_farming:mcl_obsidian_soil_wet'
-        },
+        soil = table.copy(obsidian_soil_def),
         _mcl_blast_resistance = 1200,
         _mcl_hardness = 50,
     })
@@ -455,6 +481,113 @@ x_farming.register_crate('crate_obsidian_wart_3', {
 })
 
 core.register_on_mods_loaded(function()
+    if obsidian_soil_def then
+        local base_name = obsidian_soil_def.base
+        local def = core.registered_nodes[base_name]
+        if def and (
+            core.get_item_group(base_name, 'obsidian_soil_base') ~= 1
+            or core.get_item_group(base_name, 'soil') ~= 0
+            or not def.soil
+            or (obsidian_extra_def and obsidian_extra_def._on_hoe_place and not def._on_hoe_place)
+        ) then
+            configure_obsidian_base(obsidian_soil_def, obsidian_extra_def)
+        end
+    end
+
+    if core.get_modpath('farming') and core.global_exists('farming') and farming.hoe_on_use then
+        local old_farming_hoe_on_use = farming.hoe_on_use
+        farming.hoe_on_use = function(itemstack, user, pointed_thing, uses)
+            if pointed_thing and pointed_thing.type == 'node' and pointed_thing.under then
+                local under = core.get_node(pointed_thing.under)
+                if core.get_item_group(under.name, 'obsidian_soil_base') == 1 then
+                    return x_farming.hoe_on_use(itemstack, user, pointed_thing, uses)
+                end
+            end
+            return old_farming_hoe_on_use(itemstack, user, pointed_thing, uses)
+        end
+    end
+
+    if core.get_modpath('x_obsidianmese') and core.global_exists('x_obsidianmese') and x_obsidianmese.hoe_on_use then
+        local old_obsidianmese_hoe_on_use = x_obsidianmese.hoe_on_use
+        x_obsidianmese.hoe_on_use = function(itemstack, user, pointed_thing)
+            if pointed_thing and pointed_thing.type == 'node' and pointed_thing.under then
+                local under_pos = pointed_thing.under
+                local under = core.get_node(under_pos)
+                if core.get_item_group(under.name, 'obsidian_soil_base') == 1 then
+                    local above_pos = { x = under_pos.x, y = under_pos.y + 1, z = under_pos.z }
+                    local above = core.get_node(above_pos)
+                    local under_def = core.registered_nodes[under.name]
+                    local player_name = user and user:is_player() and user:get_player_name() or ''
+                    if core.is_protected(under_pos, player_name) then
+                        core.record_protection_violation(under_pos, player_name)
+                        return
+                    end
+                    if core.is_protected(above_pos, player_name) then
+                        core.record_protection_violation(above_pos, player_name)
+                        return
+                    end
+                    if above.name == 'air' and under_def and under_def.soil and under_def.soil.dry and under_def.soil.wet then
+                        core.set_node(under_pos, { name = under_def.soil.dry })
+                        core.sound_play('x_farming_dirt_hit', {
+                            pos = under_pos,
+                            gain = 0.5,
+                            max_hear_distance = 16,
+                        }, true)
+                        core.add_particlespawner({
+                            amount = 10,
+                            time = 0.5,
+                            pos = {
+                                min = vector.new(above_pos.x - 0.4, above_pos.y - 0.5, above_pos.z - 0.4),
+                                max = vector.new(above_pos.x + 0.4, above_pos.y - 0.4, above_pos.z + 0.4),
+                            },
+                            vel = {
+                                min = vector.new(0, 1, 0),
+                                max = vector.new(0, 2, 0),
+                            },
+                            acc = {
+                                min = vector.new(0, -8, 0),
+                                max = vector.new(0, -4, 0),
+                            },
+                            exptime = { min = 1, max = 1.5 },
+                            size = { min = 1, max = 2 },
+                            minpos = { x = above_pos.x - 0.4, y = above_pos.y - 0.5, z = above_pos.z - 0.4 },
+                            maxpos = { x = above_pos.x + 0.4, y = above_pos.y - 0.4, z = above_pos.z + 0.4 },
+                            minvel = { x = 0, y = 1, z = 0 },
+                            maxvel = { x = 0, y = 2, z = 0 },
+                            minacc = { x = 0, y = -8, z = 0 },
+                            maxacc = { x = 0, y = -4, z = 0 },
+                            minexptime = 1,
+                            maxexptime = 1.5,
+                            minsize = 1,
+                            maxsize = 2,
+                            node = { name = under_def.soil.dry },
+                            collisiondetection = true,
+                            object_collision = true,
+                        })
+                    end
+                    return
+                end
+            end
+            return old_obsidianmese_hoe_on_use(itemstack, user, pointed_thing)
+        end
+    end
+
+    if core.get_modpath('magma_conduits') then
+        for i = 1, #core.registered_abms do
+            local abm = core.registered_abms[i]
+            if abm.label == 'soil burning' and abm.action then
+                local old_action = abm.action
+                abm.action = function(pos, node, ...)
+                    local current = node or core.get_node(pos)
+                    if core.get_item_group(current.name, 'underground') > 0 then
+                        return
+                    end
+                    return old_action(pos, node, ...)
+                end
+            end
+        end
+    end
+
     core.register_decoration({
         name = 'x_farming:obsidian_wart_decor',
         deco_type = 'simple',
