@@ -20,6 +20,7 @@ local S = core.get_translator(core.get_current_modname())
 
 -- main class
 x_farming = {
+    asuna = {}, -- for Asuna extensions
     hunger_ng = core.get_modpath('hunger_ng'),
     hbhunger = core.get_modpath('hbhunger') ~= nil,
     vessels = core.get_modpath('vessels'),

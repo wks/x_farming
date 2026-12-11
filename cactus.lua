@@ -126,7 +126,7 @@ core.register_node('x_farming:cactus_fruit_mark', {
     on_timer = function(pos, elapsed)
         local n = core.get_node({ x = pos.x, y = pos.y - 1, z = pos.z })
 
-        if n.name ~= 'x_farming:cactus' then
+        if not x_farming.asuna.is_cactus(n.name) then
             core.remove_node(pos)
         elseif core.get_node_light(pos) < 11 then
             core.get_node_timer(pos):start(200)
