@@ -62,3 +62,81 @@ if core.get_modpath("default") then
         return retval
     end
 end
+
+--- Cocoa: We use the jungle tree and related items from default,
+--- but we cocoa beans grow on the default jungle trees, too.
+if core.get_modpath("default") then
+    -- Alias
+    core.register_alias_force("x_farming:jungle_tree", "default:jungletree")
+    core.register_alias_force("x_farming:jungle_wood", "default:junglewood")
+    core.register_alias_force("x_farming:jungle_leaves", "default:jungleleaves")
+    core.register_alias_force("x_farming:jungle_with_cocoa_sapling", "default:junglesapling")
+    core.register_alias_force("stairs:stair_jungle_wood", "stairs:stair_junglewood")
+    core.register_alias_force("stairs:stair_inner_jungle_wood", "stairs:stair_inner_junglewood")
+    core.register_alias_force("stairs:stair_outer_jungle_wood", "stairs:stair_outer_junglewood")
+    core.register_alias_force("stairs:slab_jungle_wood", "stairs:slab_junglewood")
+
+    -- Use mapgen to add cocoa beans on jungle trees.
+    local c_jungletree = core.get_content_id("default:jungletree")
+    local c_cocoa2 = core.get_content_id("x_farming:cocoa_2")
+    local c_cocoa3 = core.get_content_id("x_farming:cocoa_3")
+
+    abdecor.register_advanced_decoration("x_farming_cocoa", {
+        target = {
+            place_on = "default:jungletree",
+            fill_ratio = 0.0075,
+            biomes = asuna.features.crops.cocoa,
+            y_min = 6,
+            y_max = 31000,
+        },
+        fn = function(mapgen)
+            -- Get provided values
+            local pos = mapgen.pos
+            local va = mapgen.voxelarea
+            local vdata = mapgen.data
+            local vparam2 = mapgen.param2
+
+            -- Get stride values and adjust position
+            local ystride = va.ystride
+            local zstride = va.zstride
+            pos = va:index(pos.x, pos.y + 2, pos.z)
+
+            -- Get adjacent tree trunk direction
+            local cardinal = {
+                zstride,
+                1,
+                -zstride,
+                -1,
+            }
+            for i = 1, 4 do
+                local treepos = pos + cardinal[i]
+                if vdata[treepos] == c_jungletree then
+                    for j = 2, 6 do
+                        pos = pos + ystride
+                        treepos = treepos + ystride
+                        if j % 2 == 0 and vdata[treepos] == c_jungletree and vdata[pos] == core.CONTENT_AIR then
+                            vdata[pos] = (pos + 2 * j) % 7 == 0 and c_cocoa2 or c_cocoa3
+                            vparam2[pos] = i - 1
+                        end
+                    end
+                end
+            end
+        end,
+        flags = {
+            param2 = true,
+        },
+    })
+
+    -- Sapling growth.
+    local odgnjt = default.grow_new_jungle_tree
+    function default.grow_new_jungle_tree(pos, bad)
+        -- Randomly choose between default and x_farming's schematics.
+        if math.random(2) == 1 then
+            x_farming.grow_jungle_tree(pos)
+            -- It already contains cocoa beans.
+        else
+            odgnjt(pos, bad)
+            -- TODO: Attach cocoa beans.
+        end
+    end
+end
