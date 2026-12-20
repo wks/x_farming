@@ -155,4 +155,11 @@ if core.get_modpath("default") then
     end
 end
 
+-- Cotton and string aliases
+if core.get_modpath("default") then
+    core.register_alias_force("x_farming:cotton", "farming:cotton")
+    core.register_alias_force("x_farming:seed_cotton", "farming:seed_cotton")
+    core.register_alias_force("x_farming:string", "farming:string")
+end
+
 print("[x_farming] End Asuna-specific late changes.")
