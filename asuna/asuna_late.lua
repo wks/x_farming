@@ -63,6 +63,18 @@ if core.get_modpath("default") then
 
         return retval
     end
+
+    -- Let mapgen put dragon fruit on cactus.
+    core.register_decoration({
+        deco_type = "simple",
+        decoration = "x_farming:cactus_fruit",
+        param2 = 20, -- Leave a "x_farming:cactus_fruit_mark" when dug.
+        place_on = "default:cactus",
+        sidelen = 80,
+        y_min = 4,
+        y_max = 31000,
+        fill_ratio = 0.05,
+    })
 end
 
 --- Cocoa: We use the jungle tree and related items from default,
