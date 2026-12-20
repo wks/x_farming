@@ -162,4 +162,67 @@ if core.get_modpath("default") then
     core.register_alias_force("x_farming:string", "farming:string")
 end
 
+-- Crafting
+do
+    -- Extra rope recipies
+    core.register_craft({
+        output = 'x_farming:rope',
+        recipe = {
+            { '', 'group:vine', '' },
+            { '', 'group:vine', '' },
+            { '', 'group:vine', '' }
+        }
+    })
+
+    -- X Farming doesn't have ethereal dependency.
+    -- We register these recipies when mods are loaded.
+    core.register_on_mods_loaded(function()
+        if core.get_modpath("ethereal") then
+            core.register_craft({
+                output = 'x_farming:rope',
+                recipe = {
+                    { '', 'ethereal:vine', '' },
+                    { '', 'ethereal:vine', '' },
+                    { '', 'ethereal:vine', '' }
+                }
+            })
+        end
+    end)
+
+    -- Alias the ropes.
+    -- TODO: Move it to asuna_alias.
+    if core.get_modpath("farming") and farming.mod == "redo" then
+        core.register_alias_force("farming:hemp_rope", "x_farming:rope")
+    end
+
+    -- Rejected recipies
+    if false then
+        -- In older versions, pumpkin_fruit was uncarved, and pumpkin_block was carved.
+        -- This recipe was used to carve pumpkin without shears.
+        -- But now pumpkin_block is uncarved, and there is pumpkin_carved.
+        -- pumpkin_fruit drops pumpkin_block when dug.
+        -- So this recipe is useless now.
+        core.register_craft({
+            type = 'shapeless',
+            output = 'x_farming:pumpkin_block',
+            recipe = { 'x_farming:pumpkin_fruit' }
+        })
+
+        -- Farming Redo already has a recipes of
+        -- 6 * hemp_fibre + 3 * cotton  -> 6 * rope
+        -- Since we made farming:hemp_rope an alias of x_farming:rope,
+        -- this recipe is not very useful now.
+        if core.get_modpath("farming") and farming.mod == "redo" then
+            core.register_craft({
+                output = 'x_farming:rope',
+                recipe = {
+                    { '', 'farming:hemp_fibre', '' },
+                    { '', 'farming:hemp_fibre', '' },
+                    { '', 'farming:hemp_fibre', '' }
+                }
+            })
+        end
+    end
+end
+
 print("[x_farming] End Asuna-specific late changes.")
