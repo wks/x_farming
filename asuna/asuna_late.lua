@@ -16,6 +16,8 @@
     License along with this library; if not, see <https://www.gnu.org/licenses/>.
 --]]
 
+print("[x_farming] Begin Asuna-specific late changes...")
+
 -- Asuna bundles the bonemeal mod.  Prefer `bonemeal:bonemeal` if available.
 if core.get_modpath("bonemeal") then
     -- Alias
@@ -140,3 +142,5 @@ if core.get_modpath("default") then
         end
     end
 end
+
+print("[x_farming] End Asuna-specific late changes.")

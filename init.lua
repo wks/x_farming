@@ -103,8 +103,8 @@ if core.get_modpath('mcl_mobs') or core.global_exists('mcl_mobs') or core.get_mo
     dofile(path .. '/mod_support_mobs.lua')
 end
 
--- Asuna-specific modifications
-dofile(path .. '/asuna.lua')
+-- Asuna-specific late modifications
+dofile(path .. '/asuna/asuna_late.lua')
 
 local mod_end_time = (core.get_us_time() - mod_start_time) / 1000000
 
