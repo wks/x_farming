@@ -225,4 +225,111 @@ do
     end
 end
 
+-- Pine: We use the pine tree in default, but let it grow pine nuts.
+if core.get_modpath("default") then
+    -- Alias blocks and saplings.
+    core.register_alias_force("x_farming:pine_nut_tree", "default:pine_tree")
+    core.register_alias_force("x_farming:pine_nut_leaves", "default:pine_needles")
+    core.register_alias_force("x_farming:pine_nut_sapling", "default:pine_sapling")
+    core.register_alias_force("x_farming:pine_nut_wood", "default:pine_wood")
+    core.register_alias_force("stairs:stair_pine_nut_wood", "stairs:stair_pine_wood")
+    core.register_alias_force("stairs:stair_inner_pine_nut_wood", "stairs:stair_inner_pine_wood")
+    core.register_alias_force("stairs:stair_outer_pine_nut_wood", "stairs:stair_outer_pine_wood")
+    core.register_alias_force("stairs:slab_pine_nut_wood", "slab:stair_pine_wood")
+
+    -- TODO: Override sapling growth to add pine nuts, too.
+
+    -- Let mapgen put pine nuts on pine trees.
+    local c_pine_nut = core.get_content_id("x_farming:pine_nut")
+
+    local c_pine_tree = {}
+    for _, tree in ipairs({
+        "default:pine_tree",
+        "naturalbiomes:alppine1_trunk",
+        "naturalbiomes:alppine2_trunk",
+    }) do
+        c_pine_tree[core.get_content_id(tree)] = true
+    end
+
+    local c_pine_needles = {}
+    for _, needles in ipairs({
+        "default:pine_needles",
+        "naturalbiomes:alppine1_leaves",
+        "naturalbiomes:alppine2_leaves",
+    }) do
+        c_pine_needles[core.get_content_id(needles)] = true
+    end
+
+    abdecor.register_advanced_decoration("x_farming_pine_nut", {
+        target = {
+            place_on = {
+                "default:dirt_with_coniferous_litter",
+                "default:dirt_with_snow",
+                "naturalbiomes:alpine_litter",
+            },
+            spawn_by = {
+                "default:pine_tree",
+                "naturalbiomes:alppine1_trunk",
+                "naturalbiomes:alppine2_trunk",
+            },
+            num_spawn_by = 1,
+            fill_ratio = 0.0275,
+            biomes = asuna.features.crops.pine_nut,
+            y_min = 5,
+            y_max = 31000,
+            sidelen = 80,
+        },
+        fn = function(mapgen)
+            -- Get provided values
+            local pos = mapgen.pos
+            local va = mapgen.voxelarea
+            local vdata = mapgen.data
+
+            -- Get stride values and adjust position
+            local ystride = va.ystride
+            local zstride = va.zstride
+            pos = va:index(pos.x, pos.y + 1, pos.z)
+
+            -- Align pos with center of tree if possible
+            local tpos
+            for x = -1, 1, 1 do
+                for z = -zstride, zstride, zstride do
+                    tpos = pos + x + z
+                    if c_pine_tree[vdata[tpos]] then
+                        pos = tpos
+                        break
+                    end
+                end
+            end
+
+            -- Scan nodes for pine nut placement
+            local pnpos
+            local place = {}
+            for x = -2, 2, 1 do
+                for z = -2 * zstride, 2 * zstride, zstride do
+                    for y = 0, 11 * ystride, ystride do
+                        pnpos = pos + x + z + y
+                        if vdata[pnpos] == core.CONTENT_AIR and c_pine_needles[vdata[pnpos + ystride]] then
+                            table.insert(place, pnpos)
+                            y = y + ystride
+                        end
+                    end
+                end
+            end
+
+            -- Ensure that placement locations exist
+            local p = #place
+            if p == 0 then
+                return
+            end
+
+            -- Place pine nuts at random placement locations
+            local pcgr = PcgRandom(mapgen.seed)
+            for i = 1, pcgr:next(1, math.ceil(p / 7)) do
+                vdata[place[pcgr:next(1, p)]] = c_pine_nut
+            end
+        end,
+    })
+end
+
 print("[x_farming] End Asuna-specific late changes.")
