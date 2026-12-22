@@ -332,4 +332,291 @@ if core.get_modpath("default") then
     })
 end
 
+-- mapgen for crops
+do
+    core.register_decoration(asuna.features.crops.barley.inject_decoration({
+        deco_type = "simple",
+        sidelen = 8,
+        noise_params = {
+            offset = -0.4125,
+            scale = 0.3575,
+            spread = { x = 14, y = 14, z = 14 },
+            seed = 1100,
+            octaves = 2,
+            persist = 0.62,
+            lacunarity = 0.675,
+        },
+        y_max = 31000,
+        y_min = 5,
+        decoration = {
+            "x_farming:barley_5",
+            "x_farming:barley_6",
+            "x_farming:barley_7",
+            "x_farming:barley_8",
+        },
+    }))
+
+    core.register_decoration(asuna.features.crops.beetroot.inject_decoration({
+        deco_type = "simple",
+        sidelen = 8,
+        noise_params = {
+            offset = -0.4125,
+            scale = 0.3575,
+            spread = { x = 14, y = 14, z = 14 },
+            seed = 1101,
+            octaves = 2,
+            persist = 0.62,
+            lacunarity = 0.675,
+        },
+        y_max = 31000,
+        y_min = 5,
+        decoration = {
+            "x_farming:beetroot_5",
+            "x_farming:beetroot_6",
+            "x_farming:beetroot_7",
+            "x_farming:beetroot_8",
+        },
+    }))
+
+    -- No decoration for x_farming_large_cactus.mts
+
+    core.register_decoration(asuna.features.crops.carrot.inject_decoration({
+        deco_type = "simple",
+        sidelen = 8,
+        noise_params = {
+            offset = -0.4125,
+            scale = 0.3575,
+            spread = { x = 14, y = 14, z = 14 },
+            seed = 1103,
+            octaves = 2,
+            persist = 0.62,
+            lacunarity = 0.675,
+        },
+        y_max = 31000,
+        y_min = 5,
+        decoration = {
+            "x_farming:carrot_5",
+            "x_farming:carrot_6",
+            "x_farming:carrot_7",
+            "x_farming:carrot_8",
+        },
+    }))
+
+    -- Cocoa just uses the jungle tree from default.  No decoration needed.
+
+    core.register_decoration(asuna.features.crops.coffee.inject_decoration({
+        deco_type = "simple",
+        sidelen = 8,
+        noise_params = {
+            offset = -0.4125,
+            scale = 0.3575,
+            spread = { x = 14, y = 14, z = 14 },
+            seed = 1104,
+            octaves = 2,
+            persist = 0.62,
+            lacunarity = 0.675,
+        },
+        y_max = 31000,
+        y_min = 5,
+        decoration = {
+            "x_farming:coffee_3",
+            "x_farming:coffee_4",
+            "x_farming:coffee_5",
+        },
+    }))
+
+    core.register_decoration(asuna.features.crops.corn.inject_decoration({
+        deco_type = "simple",
+        sidelen = 8,
+        noise_params = {
+            offset = -0.4125,
+            scale = 0.3575,
+            spread = { x = 14, y = 14, z = 14 },
+            seed = 1105,
+            octaves = 2,
+            persist = 0.62,
+            lacunarity = 0.675,
+        },
+        y_max = 31000,
+        y_min = 5,
+        decoration = {
+            "x_farming:corn_6",
+            "x_farming:corn_7",
+            "x_farming:corn_8",
+            "x_farming:corn_9",
+            "x_farming:corn_10",
+        },
+    }))
+
+    -- We use cotton from Farming Redo.  No decoration here.
+
+    core.register_decoration(asuna.features.crops.kiwi.inject_decoration({
+        deco_type = "schematic",
+        sidelen = 16,
+        noise_params = {
+            offset = -0.0005,
+            scale = 0.001,
+            spread = { x = 80, y = 80, z = 80 },
+            seed = 2,
+            octaves = 1,
+            persist = 0.66
+        },
+        y_max = 31000,
+        y_min = 5,
+        schematic = core.get_modpath("x_farming") .. '/schematics/x_farming_kiwi_tree.mts',
+        flags = 'place_center_x, place_center_z',
+        rotation = 'random',
+    }))
+
+    core.register_decoration(asuna.features.crops.melon.inject_decoration({
+        deco_type = "simple",
+        sidelen = 8,
+        noise_params = {
+            offset = -0.4125,
+            scale = 0.3575,
+            spread = { x = 14, y = 14, z = 14 },
+            seed = 1107,
+            octaves = 2,
+            persist = 0.62,
+            lacunarity = 0.675,
+        },
+        y_max = 31000,
+        y_min = 5,
+        decoration = {
+            "x_farming:melon_5",
+            "x_farming:melon_6",
+            "x_farming:melon_7",
+            "x_farming:melon_8",
+            "x_farming:melon_block",
+        },
+    }))
+
+    core.register_decoration({
+        deco_type = "simple",
+        place_on = { "default:obsidian" },
+        biomes = { "fiery", "fiery_below" },
+        sidelen = 8,
+        fill_ratio = 0.1,
+        y_max = 31000,
+        y_min = -31000,
+        place_offset_y = -1,
+        flags = "force_placement",
+        decoration = "x_farming:obsidian_wart_decor",
+    })
+
+    -- We use the pine trees from default and naturalbiomes.  No decoration needed here.
+
+    core.register_decoration(asuna.features.crops.potato.inject_decoration({
+        deco_type = "simple",
+        sidelen = 8,
+        noise_params = {
+            offset = -0.4125,
+            scale = 0.3575,
+            spread = { x = 14, y = 14, z = 14 },
+            seed = 1109,
+            octaves = 2,
+            persist = 0.62,
+            lacunarity = 0.675,
+        },
+        y_max = 31000,
+        y_min = 5,
+        decoration = {
+            "x_farming:potato_5",
+            "x_farming:potato_6",
+            "x_farming:potato_7",
+            "x_farming:potato_8",
+        },
+    }))
+
+    core.register_decoration(asuna.features.crops.pumpkin.inject_decoration({
+        deco_type = "simple",
+        sidelen = 8,
+        noise_params = {
+            offset = -0.4125,
+            scale = 0.3575,
+            spread = { x = 14, y = 14, z = 14 },
+            seed = 1110,
+            octaves = 2,
+            persist = 0.62,
+            lacunarity = 0.675,
+        },
+        y_max = 31000,
+        y_min = 5,
+        decoration = {
+            "x_farming:pumpkin_5",
+            "x_farming:pumpkin_6",
+            "x_farming:pumpkin_7",
+            "x_farming:pumpkin_fruit",
+        },
+    }))
+
+    -- We use the rice from Farming Redo.
+    -- TODO: Rename and re-enable the rice from X Farming.
+
+    core.register_decoration(asuna.features.crops.soybean.inject_decoration({
+        deco_type = "simple",
+        sidelen = 8,
+        noise_params = {
+            offset = -0.4125,
+            scale = 0.3575,
+            spread = { x = 14, y = 14, z = 14 },
+            seed = 1112,
+            octaves = 2,
+            persist = 0.62,
+            lacunarity = 0.675,
+        },
+        y_max = 31000,
+        y_min = 5,
+        decoration = {
+            "x_farming:soybean_5",
+            "x_farming:soybean_6",
+            "x_farming:soybean_7",
+        },
+    }))
+
+    core.register_decoration(asuna.features.crops.stevia.inject_decoration({
+        deco_type = "simple",
+        sidelen = 8,
+        noise_params = {
+            offset = -0.4125,
+            scale = 0.3575,
+            spread = { x = 14, y = 14, z = 14 },
+            seed = 1113,
+            octaves = 2,
+            persist = 0.62,
+            lacunarity = 0.675,
+        },
+        y_max = 31000,
+        y_min = 5,
+        decoration = {
+            "x_farming:stevia_5",
+            "x_farming:stevia_6",
+            "x_farming:stevia_7",
+            "x_farming:stevia_8",
+        },
+    }))
+
+    core.register_decoration(asuna.features.crops.strawberry.inject_decoration({
+        deco_type = "simple",
+        sidelen = 8,
+        noise_params = {
+            offset = -0.4125,
+            scale = 0.3575,
+            spread = { x = 14, y = 14, z = 14 },
+            seed = 1114,
+            octaves = 2,
+            persist = 0.62,
+            lacunarity = 0.675,
+        },
+        y_max = 31000,
+        y_min = 5,
+        decoration = {
+            "x_farming:strawberry_1",
+            "x_farming:strawberry_2",
+            "x_farming:strawberry_3",
+            "x_farming:strawberry_4",
+        },
+    }))
+end
+
 print("[x_farming] End Asuna-specific late changes.")
