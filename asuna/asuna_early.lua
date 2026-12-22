@@ -21,4 +21,9 @@ print("[x_farming] Begin Asuna-specific early changes...")
 -- The presence of this field means we have Asuna-specific modifications.
 x_farming.asuna = {}
 
+-- Use this to override the existing crops decorations.
+function x_farming.asuna.disabled_decoration(callback)
+    -- Do nothing.
+end
+
 print("[x_farming] End Asuna-specific early changes.")

@@ -372,7 +372,7 @@ x_farming.register_crate('crate_kiwi_fruit_3', {
     }
 })
 
-core.register_on_mods_loaded(function()
+x_farming.asuna.disabled_decoration(function()
     local deco_place_on = {}
     local deco_biomes = {}
 

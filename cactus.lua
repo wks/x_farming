@@ -306,7 +306,7 @@ x_farming.register_item_deduplication('cactus', {
     mcl_name = 'mcl_core:cactus',
 })
 
-core.register_on_mods_loaded(function()
+x_farming.asuna.disabled_decoration(function()
     local deco_place_on = {}
     local deco_biomes = {}
 

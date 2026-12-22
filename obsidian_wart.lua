@@ -480,7 +480,7 @@ x_farming.register_crate('crate_obsidian_wart_3', {
     }
 })
 
-core.register_on_mods_loaded(function()
+x_farming.asuna.disabled_decoration(function()
     if obsidian_soil_def then
         local base_name = obsidian_soil_def.base
         local def = core.registered_nodes[base_name]

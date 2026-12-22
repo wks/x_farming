@@ -135,7 +135,7 @@ local fruit_bowl_def = {
 
 core.register_craftitem('x_farming:fruit_bowl', fruit_bowl_def)
 
-core.register_on_mods_loaded(function()
+x_farming.asuna.disabled_decoration(function()
     local deco_place_on = {}
     local deco_biomes = {}
 

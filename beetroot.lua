@@ -85,7 +85,7 @@ x_farming.register_item_deduplication('food', {
     mcl_name = 'mcl_farming:beetroot_soup',
 })
 
-core.register_on_mods_loaded(function()
+x_farming.asuna.disabled_decoration(function()
     local deco_place_on = {}
     local deco_biomes = {}
 

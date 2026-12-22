@@ -556,7 +556,7 @@ x_farming.register_item_deduplication('food', {
     mcl_name = 'mcl_farming:pumpkin_soup',
 })
 
-core.register_on_mods_loaded(function()
+x_farming.asuna.disabled_decoration(function()
     -- Ensure common shears items belong to group:shears for crafting compatibility
     local common_shears = {
         'default:shears',

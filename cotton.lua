@@ -190,7 +190,7 @@ if x_farming.should_deduplicate('cotton') and core.registered_nodes['x_farming:c
     core.register_alias_force('x_farming:crate_cotton2_3', 'x_farming:crate_cotton_3')
 end
 
-core.register_on_mods_loaded(function()
+x_farming.asuna.disabled_decoration(function()
     local deco_place_on = {}
     local deco_biomes = {}
 
