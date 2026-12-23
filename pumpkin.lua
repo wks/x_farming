@@ -25,7 +25,7 @@ x_farming.register_plant('x_farming:pumpkin', {
     inventory_image = 'x_farming_pumpkin_seed.png',
     steps = 8,
     minlight = 13,
-    maxlight = 14,
+    maxlight = 15,
     fertility = { 'grassland', 'desert' },
     groups = { flammable = 4 },
     place_param2 = 3,

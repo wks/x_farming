@@ -134,7 +134,7 @@ type PlantDef = {
     inventory_image?: string        // Seed inventory texture
     steps: number                   // Total count of growth stages (e.g. 8)
     minlight?: number               // Minimum light required for growth (default: 1)
-    maxlight?: number               // Maximum light required for growth (default: 14)
+    maxlight?: number               // Maximum light required for growth (default: 15)
     fertility?: string[]            // Required soil groups, e.g. {'soil', 'sand'}
     groups?: { [key: string]: number } // Additional node groups
 }
@@ -150,7 +150,7 @@ x_farming.register_plant('mymod:cabbage', {
     inventory_image = 'mymod_cabbage_seed.png',
     steps = 8,
     minlight = 3,
-    maxlight = 14,
+    maxlight = 15,
     fertility = { 'soil' },
 })
 ```

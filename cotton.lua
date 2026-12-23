@@ -26,7 +26,7 @@ x_farming.register_plant('x_farming:cotton', {
     inventory_image = 'x_farming_cotton_seed.png',
     steps = 8,
     minlight = 13,
-    maxlight = 14,
+    maxlight = 15,
     fertility = { 'grassland' },
     groups = { flammable = 4 },
     place_param2 = 34,

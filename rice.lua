@@ -26,7 +26,7 @@ x_farming.register_plant('x_farming:rice', {
     inventory_image = 'x_farming_rice_seed_inv.png',
     steps = 8,
     minlight = 13,
-    maxlight = 14,
+    maxlight = 15,
     fertility = { 'grassland' },
     drawtype = 'mesh',
     mesh = 'x_farming_rice_plant.obj',
