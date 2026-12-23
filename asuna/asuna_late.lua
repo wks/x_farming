@@ -619,4 +619,13 @@ do
     }))
 end
 
+-- Water bottle and bowl.
+if core.get_modpath("bottles_default") then
+    core.register_alias_force("x_farming:bottle_water", "bottles:bottle_of_water")
+end
+
+if core.get_modpath("farming") then
+    core.register_alias_force("x_farming:bowl", "farming:bowl")
+end
+
 print("[x_farming] End Asuna-specific late changes.")
