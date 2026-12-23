@@ -19,7 +19,9 @@
 print("[x_farming] Begin Asuna-specific early changes...")
 
 -- The presence of this field means we have Asuna-specific modifications.
-x_farming.asuna = {}
+x_farming.asuna = {
+    dedup_pillows = true,
+}
 
 -- Use this to override the existing crops decorations.
 function x_farming.asuna.disabled_decoration(callback)

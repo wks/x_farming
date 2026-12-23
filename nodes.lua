@@ -1237,7 +1237,7 @@ for _, def in ipairs(pillow_colors) do
     local color_group = 'color_' .. def.name
 
     local target_wool = nil
-    if x_farming.should_deduplicate('pillows') and x_farming.dedup.mode == 'game' then
+    if x_farming.asuna.dedup_pillows or x_farming.should_deduplicate('pillows') and x_farming.dedup.mode == 'game' then
         if x_farming.dedup.is_mcl and core.registered_nodes['mcl_wool:' .. def.name] then
             target_wool = 'mcl_wool:' .. def.name
         elseif core.registered_nodes['wool:' .. def.name] then
