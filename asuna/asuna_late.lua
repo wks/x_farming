@@ -628,4 +628,64 @@ if core.get_modpath("farming") then
     core.register_alias_force("x_farming:bowl", "farming:bowl")
 end
 
+-- Crates for Farming Redo crops
+if farming.mod == "redo" then
+    -- Register crates for Farming Redo crops
+    for crop, name in pairs({
+        artichoke = "Artichoke",
+        asparagus = "Asparagus",
+        barley = "Barley",
+        beans = "Beans",
+        beetroot = "Beetroot",
+        blackberry = "Blackberry",
+        blueberry = "Blueberry",
+        cabbage = "Cabbage",
+        carrot = "Carrot",
+        chili_pepper = "Chili",
+        cocoa_beans = "Cocoa",
+        coffee_beans = "Coffee",
+        corn = "Corn",
+        cucumber = "Cucumber",
+        eggplant = "Eggplant",
+        garlic = "Garlic",
+        ginger = "Ginger",
+        grapes = "Grapes",
+        hemp_leaf = "Hemp",
+        lettuce = "Lettuce",
+        melon = "Melon",
+        mint_leaf = "Mint",
+        oat = "Oat",
+        onion = "Onion",
+        parsley = "Parsley",
+        pea_pod = "Peas",
+        pepper = "Pepper",
+        pepper_yellow = "Yellow Pepper",
+        pepper_red = "Red Pepper",
+        pineapple = "Pineapple",
+        potato = "Potato",
+        pumpkin = "Pumpkin",
+        raspberry = "Raspberry",
+        rhubarb = "Rhubarb",
+        rice = "Rice",
+        rye = "Rye",
+        soy_pod = "Soy",
+        spinach = "Spinach",
+        strawberry = "Strawberry",
+        sunflower = "Sunflower",
+        tomato = "Tomato",
+        vanilla = "Vanilla",
+    }) do
+        if core.registered_items["farming:" .. crop] then
+            x_farming.register_crate("crate_" .. crop .. "_3", {
+                description = name .. " Crate",
+                short_description = name .. " Crate",
+                tiles = { "x_farming_crate_" .. crop .. "_3.png" },
+                _custom = {
+                    crate_item = "farming:" .. crop,
+                },
+            })
+        end
+    end
+end
+
 print("[x_farming] End Asuna-specific late changes.")
