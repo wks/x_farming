@@ -1262,7 +1262,7 @@ x_farming.register_plant = function(name, def)
         def.minlight = 1
     end
     if not def.maxlight then
-        def.maxlight = 14
+        def.maxlight = 15
     end
     if not def.fertility then
         def.fertility = {}

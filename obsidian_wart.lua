@@ -18,7 +18,7 @@
 
 local S = core.get_translator(core.get_current_modname())
 local minlight = 0
-local maxlight = 14
+local maxlight = 15
 
 -- OBSIDIAN WART
 x_farming.register_plant('x_farming:obsidian_wart', {

@@ -26,7 +26,7 @@ x_farming.register_plant('x_farming:soybean', {
     inventory_image = 'x_farming_soybean_seed.png',
     steps = 7,
     minlight = 13,
-    maxlight = 14,
+    maxlight = 15,
     fertility = { 'grassland' },
     groups = { flammable = 4 },
     place_param2 = 3,

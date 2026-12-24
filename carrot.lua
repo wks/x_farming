@@ -18,7 +18,7 @@
 
 local S = core.get_translator(core.get_current_modname())
 local minlight = 13
-local maxlight = 14
+local maxlight = 15
 
 -- carrot
 x_farming.register_plant('x_farming:carrot', {
