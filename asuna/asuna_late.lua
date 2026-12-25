@@ -593,64 +593,79 @@ if core.get_modpath("farming") then
     core.register_alias_force("x_farming:bowl", "farming:bowl")
 end
 
+local function register_crate(mod, crop)
+    local item_name = mod .. ":" .. crop
+    local item_def = core.registered_items[item_name]
+
+    if not item_def then
+        error("Item doesn't exist: " .. item_name)
+    end
+
+    local simple_desc = item_def.description:gsub("\n.*", "")
+    local crate_desc = simple_desc .. " Crate"
+
+    local crate_name = "crate_" .. crop .. "_3"
+    local texture = "x_farming_crate_" .. crop .. "_3.png"
+
+    x_farming.register_crate(crate_name, {
+        description = crate_desc,
+        short_description = crate_desc,
+        tiles = { texture },
+        _custom = {
+            crate_item = item_name,
+        },
+    })
+end
+
 -- Crates for Farming Redo crops
 if farming.mod == "redo" then
     -- Register crates for Farming Redo crops
-    for crop, name in pairs({
-        artichoke = "Artichoke",
-        asparagus = "Asparagus",
-        -- barley = "Barley", -- Aliased to x_farming:barley
-        beans = "Beans",
-        -- beetroot = "Beetroot", -- Aliased to x_farming:beetroot
-        -- blackberry = "Blackberry", -- Aliased to naturalbiomes:blackberry
-        blueberry = "Blueberry",
-        cabbage = "Cabbage",
-        carrot = "Carrot",
-        chili_pepper = "Chili",
-        -- cocoa_beans = "Cocoa", -- Aliased to x_farming:cocoa_bean
-        -- coffee_beans = "Coffee", -- Aliased to x_farming:coffee_beans
-        corn = "Corn",
-        cucumber = "Cucumber",
-        eggplant = "Eggplant",
-        garlic = "Garlic",
-        ginger = "Ginger",
-        grapes = "Grapes",
-        hemp_leaf = "Hemp",
-        lettuce = "Lettuce",
-        melon = "Melon",
-        mint_leaf = "Mint",
-        oat = "Oat",
-        onion = "Onion",
-        parsley = "Parsley",
-        pea_pod = "Peas",
-        pepper = "Pepper",
-        pepper_yellow = "Yellow Pepper",
-        pepper_red = "Red Pepper",
-        pineapple = "Pineapple",
-        potato = "Potato",
-        -- pumpkin = "Pumpkin", -- Aliased to x_farming:pumpkin_block
-        raspberry = "Raspberry",
-        rhubarb = "Rhubarb",
-        -- rice = "Rice", -- You can't put rice grains into the leaky crate.
-        rye = "Rye",
-        -- soy_pod = "Soy", -- Aliased to x_farming:soybean
-        spinach = "Spinach",
-        -- strawberry = "Strawberry", -- Aliased to x_farming:strawberry
-        sunflower = "Sunflower",
-        tomato = "Tomato",
-        vanilla = "Vanilla",
-    }) do
-        if core.registered_items["farming:" .. crop] then
-            x_farming.register_crate("crate_" .. crop .. "_3", {
-                description = name .. " Crate",
-                short_description = name .. " Crate",
-                tiles = { "x_farming_crate_" .. crop .. "_3.png" },
-                _custom = {
-                    crate_item = "farming:" .. crop,
-                },
-            })
-        end
-    end
+    register_crate("farming", "artichoke")
+    register_crate("farming", "asparagus")
+    --register_crate("farming", "barley") -- Aliased to x_farming:barley
+    register_crate("farming", "beans")
+    --register_crate("farming", "beetroot") -- Aliased to x_farming:beetroot
+    --register_crate("farming", "blackberry") -- Aliased to naturalbiomes:blackberry
+    register_crate("farming", "blueberries")
+    register_crate("farming", "cabbage")
+    register_crate("farming", "carrot")
+    register_crate("farming", "chili_pepper")
+    --register_crate("farming", "cocoa_beans") -- Aliased to x_farming:cocoa_bean
+    --register_crate("farming", "coffee_beans") -- Aliased to x_farming:coffee_beans
+    register_crate("farming", "corn")
+    register_crate("farming", "cucumber")
+    register_crate("farming", "eggplant")
+    register_crate("farming", "garlic")
+    register_crate("farming", "ginger")
+    register_crate("farming", "grapes")
+    register_crate("farming", "hemp_leaf")
+    register_crate("farming", "lettuce")
+    --register_crate("farming", "melon") -- Aliased to x_farming:melon_block
+    register_crate("farming", "mint_leaf")
+    register_crate("farming", "oat")
+    register_crate("farming", "onion")
+    register_crate("farming", "parsley")
+    register_crate("farming", "pea_pod")
+    register_crate("farming", "pepper")
+    register_crate("farming", "pepper_yellow")
+    register_crate("farming", "pepper_red")
+    register_crate("farming", "pineapple")
+    register_crate("farming", "potato")
+    --register_crate("farming", "pumpkin") -- Aliased to x_farming:pumpkin_block
+    -- register_crate("farming", "raspberry") -- Missing texture
+    register_crate("farming", "rhubarb")
+    --register_crate("farming", "rice") -- You can't put rice grains into the leaky crate.
+    register_crate("farming", "rye")
+    --register_crate("farming", "soy_pod") -- Aliased to x_farming:soybean
+    register_crate("farming", "spinach")
+    --register_crate("farming", "strawberry") -- Aliased to x_farming:strawberry
+    register_crate("farming", "sunflower")
+    register_crate("farming", "tomato")
+    register_crate("farming", "vanilla")
+end
+
+if core.get_modpath("naturalbiomes") then
+    register_crate("naturalbiomes", "blackberry")
 end
 
 print("[x_farming] End Asuna-specific late changes.")
