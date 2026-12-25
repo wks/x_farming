@@ -188,41 +188,6 @@ do
             })
         end
     end)
-
-    -- Alias the ropes.
-    -- TODO: Move it to asuna_alias.
-    if core.get_modpath("farming") and farming.mod == "redo" then
-        core.register_alias_force("farming:hemp_rope", "x_farming:rope")
-    end
-
-    -- Rejected recipies
-    if false then
-        -- In older versions, pumpkin_fruit was uncarved, and pumpkin_block was carved.
-        -- This recipe was used to carve pumpkin without shears.
-        -- But now pumpkin_block is uncarved, and there is pumpkin_carved.
-        -- pumpkin_fruit drops pumpkin_block when dug.
-        -- So this recipe is useless now.
-        core.register_craft({
-            type = 'shapeless',
-            output = 'x_farming:pumpkin_block',
-            recipe = { 'x_farming:pumpkin_fruit' }
-        })
-
-        -- Farming Redo already has a recipes of
-        -- 6 * hemp_fibre + 3 * cotton  -> 6 * rope
-        -- Since we made farming:hemp_rope an alias of x_farming:rope,
-        -- this recipe is not very useful now.
-        if core.get_modpath("farming") and farming.mod == "redo" then
-            core.register_craft({
-                output = 'x_farming:rope',
-                recipe = {
-                    { '', 'farming:hemp_fibre', '' },
-                    { '', 'farming:hemp_fibre', '' },
-                    { '', 'farming:hemp_fibre', '' }
-                }
-            })
-        end
-    end
 end
 
 -- Pine: We use the pine tree in default, but let it grow pine nuts.
